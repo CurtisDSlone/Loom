@@ -1,0 +1,11 @@
+{
+  "go.lintTool": "staticcheck",
+  "go.vetOnSave": "package",
+  "go.formatTool": "gofmt",
+  "editor.formatOnSave": true,
+  "[go]": {
+    "editor.insertSpaces": false,
+    "editor.defaultFormatter": "golang.go"
+  },
+  "files.eol": "\n"
+}

@@ -1,0 +1,7 @@
+# The built binary takes the module's name.
+{{name}}
+
+# Go's own leavings.
+*.test
+*.out
+vendor/

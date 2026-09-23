@@ -31,13 +31,17 @@ tools:
   # the code was committed), or current. The model names a unit; the script decides every path.
   - name: spec_new
     description: >
-      Create a new project in the workspace, ready for specs. Use it when the task asks for a new
-      program rather than a change to one.
+      Create a new project in the workspace from a template, ready for specs. Use it when the task
+      asks for a new program rather than a change to one.
     script: tools/spec/spec_new.sh
     args:
       name:
         description: The project name, lower-case letters, digits and underscores, such as todo or log_parser.
         pattern: "^[a-z][a-z0-9_]{0,30}$"
+      template:
+        description: Which template under templates/ to copy. go is a standard-library Go program.
+        enum: [go]
+        default: go
 
   - name: spec_list
     description: Print every unit a project already has, with its intent and role.

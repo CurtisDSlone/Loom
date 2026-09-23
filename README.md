@@ -144,6 +144,7 @@ says whether a key is set and how long it is, never what it is.
 ```
 loom/         the Go source
 recipes/      one recipe per file; the file name is the recipe name
+templates/    what a new project starts as; spec_new copies one
 tools/        tools.yaml and the scripts it names
 context/      runbooks bound into steps; prompts/ holds instruction files
 kb/           corpora a `find` binding searches
