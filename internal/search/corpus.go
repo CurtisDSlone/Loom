@@ -12,7 +12,7 @@ import (
 
 // MaxUnindexedDocs is how many documents may be ranked by reading them all.
 //
-// Measured on lcl's corpus: 1,000 documents take 0.6s, 9,990 take 2.4s, and 48,210 take 12.1s and
+// Measured: 1,000 documents take 0.6s, 9,990 take 2.4s, and 48,210 take 12.1s and
 // 1.12 GB. Past this a search has to use an index, and refusing is better than a run that stalls
 // for a quarter of a minute with no explanation.
 const MaxUnindexedDocs = 1000

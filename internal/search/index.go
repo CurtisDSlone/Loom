@@ -15,7 +15,7 @@ import (
 // Index is a postings index over one corpus: for each term, which documents hold it and how often.
 //
 // This is what makes a large corpus searchable. Ratchet caches the corpus TEXT and rescores all of
-// it per query, which for lcl's 30,668 documents meant 1.12 GB and 12 seconds. Postings are 18% of
+// it per query, which for 30,668 documents meant 1.12 GB and 12 seconds. Postings are 18% of
 // the text, and a query reads only the documents its own words appear in.
 type Index struct {
 	Dir      string            `json:"dir"`  // the corpus directory, relative to the root

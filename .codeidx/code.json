@@ -1298,12 +1298,12 @@
           "line": 28,
           "doc": "EstimateTokens is the engine's one estimate, used by the budget and the fit stage alike so the two never disagree about whether something fits.",
           "keywords": [
-            "2026-09-16",
             "about",
             "alike",
             "budget",
             "characters",
             "code",
+            "counting",
             "estimate",
             "token"
           ]
@@ -2092,7 +2092,7 @@
             "extractcodeblock",
             "fenced",
             "keeps",
-            "lcl"
+            "local"
           ]
         },
         {
@@ -5579,7 +5579,7 @@
           "line": 36,
           "doc": "A word in more than this share of a corpus this size tells you nothing about which document you want.",
           "keywords": [
-            "537",
+            "537-document",
             "627",
             "about",
             "common",
@@ -5690,9 +5690,9 @@
             "210",
             "990",
             "better",
-            "corpus",
             "docs",
             "documents",
+            "explanation",
             "take"
           ]
         },

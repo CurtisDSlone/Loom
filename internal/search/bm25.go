@@ -31,7 +31,7 @@ const (
 	B  = 0.75
 
 	// A word in more than this share of a corpus this size tells you nothing about which document
-	// you want. Measured on lcl's kb: "how do I P/Invoke GetWindowText" matched 8,627 of 24,537
+	// you want. Measured on a 24,537-document corpus: "how do I P/Invoke GetWindowText" matched 8,627
 	// documents, with "how", "do" and "i" outweighing the words that meant something.
 	CommonWordShare   = 0.10
 	CommonWordMinDocs = 50

@@ -621,7 +621,7 @@ func traceContext(env *StepEnv, items []ResolvedItem) {
 
 // ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.
 //
-// Measured on lcl: the model fenced its code in 3 of 3 runs even when told not to.
+// Measured: a local model fenced its code in 3 of 3 runs even when told not to.
 func ExtractCodeBlock(s string) string {
 	lines := strings.Split(s, "\n")
 	start := -1

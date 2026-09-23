@@ -164,7 +164,7 @@ func hasCodeFlag(text string, short, long []string) bool {
 	return false
 }
 
-// psSafeBeforeFile are the only switches allowed before -File. Measured on Windows PowerShell 5.1:
+// psSafeBeforeFile are the only switches allowed before -File. Measured on Windows PowerShell:
 // -c, -co, -com, -e, -en, -ec and -enc all run the next token as code, and an unrecognised leading
 // switch drops PowerShell into command mode - so this is an allowlist, never a denylist.
 var psSafeBeforeFile = map[string]bool{

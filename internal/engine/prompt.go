@@ -22,7 +22,7 @@ type Prompt struct {
 // EstimateTokens is the engine's one estimate, used by the budget and the fit stage alike so the
 // two never disagree about whether something fits.
 //
-// Measured on Qwen3 (lcl, 2026-09-16): prose, code and markdown run at 3.5 characters per token or
+// Measured on Qwen3: prose, code and markdown run at 3.5 characters per token or
 // more, but digit-heavy text falls to 1.6. Counting digits as a token each and everything else at
 // 3.2 keeps the estimate on the safe side for both.
 func EstimateTokens(s string) int {

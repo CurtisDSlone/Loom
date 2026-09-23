@@ -116,9 +116,9 @@ func (f flagSet) all(name string) []string { return f[name] }
 
 // valueFlags take a value. Every other flag is a switch.
 //
-// This has to be a list rather than "the next word if it does not start with --": lcl recorded a
-// `--config release` that silently became the flag's value and never reached the tool it was meant
-// for, and a switch that eats the following word does exactly that.
+// This has to be a list rather than "the next word if it does not start with --". A switch that
+// eats the following word loses it: a `--config release` silently became the flag's value and
+// never reached the tool it was meant for.
 var valueFlags = map[string]bool{
 	"root": true, "ws": true, "trace": true, "model": true, "ctx": true, "in": true, "step": true,
 }

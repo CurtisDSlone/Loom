@@ -60,6 +60,30 @@ runaway `read` or `find` costs nothing rather than the whole window.
 Constrained decoding (`fills` and `choose`) needs a model that supports `response_format`. Most do;
 some `:free` variants on OpenRouter do not, and they will fail those step kinds.
 
+## Working from your own terminal
+
+loom is a program you pipe into, not a shell it replaces. Source the profile from `~/.bashrc` and
+you get the aliases, tab completion over your own recipe names, and the API key read from a file
+rather than written into a dotfile:
+
+```sh
+source /path/to/loom/tools/loom-profile.sh
+```
+
+```
+lrun go a function that reverses a string     # run a recipe
+lgen go a function that reverses a string > main.go   # the result alone, for redirecting
+lrecipes · ltools · llint                     # what is declared, and the checker
+ltrace run.jsonl --step code                  # replay a saved run
+lstats traces/                                # totals across runs
+lindex                                        # build the search index
+lwhich                                        # root, models, and whether a key is set
+```
+
+It sets `LOOM_ROOT`, so all of it works from any directory. The key comes from
+`~/.secret/openrouter` by default; point `LOOM_KEY_FILE` somewhere else to change that. `lwhich`
+says whether a key is set and how long it is, never what it is.
+
 ## Layout
 
 ```
@@ -166,8 +190,8 @@ There is no agent loop. Routes go forward and a step cannot read its own output,
 shapes are `generate(fills) -> tool -> generate`, `choose` to route, `foreach` to fan out, and
 `recipe:` to buy another round.
 
-That is a deliberate trade, inherited from the C# engine this is a port of: a local model does not
-drive an agent loop reliably, and a recipe that cannot loop is one you can read and predict.
+That is a deliberate trade: a local model does not drive an agent loop reliably, and a recipe that
+cannot loop is one you can read and predict.
 
 ## Running against a local model
 
