@@ -1,0 +1,4 @@
+bin/
+.index/
+workspace/
+*.jsonl
