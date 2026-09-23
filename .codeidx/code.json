@@ -107,6 +107,235 @@
       "symbols": null
     },
     {
+      "path": "loom/internal/cli/buffer.go",
+      "package": "cli",
+      "summary": "",
+      "keywords": [
+        "context",
+        "buffer",
+        "session",
+        "pin",
+        "block",
+        "marker",
+        "label",
+        "drop",
+        "clear",
+        "edit",
+        "shared",
+        "operator",
+        "scratch"
+      ],
+      "symbols": [
+        {
+          "name": "Marker",
+          "kind": "const",
+          "line": 18,
+          "doc": "Marker is what a pin writes above a block.",
+          "keywords": [
+            "above",
+            "block",
+            "breaks",
+            "editor",
+            "marker",
+            "move",
+            "nothing",
+            "pin"
+          ]
+        },
+        {
+          "name": "MarkerEnd",
+          "kind": "const",
+          "line": 19,
+          "doc": "The buffer is a plain markdown file you and the model share.",
+          "keywords": [
+            "appends",
+            "between",
+            "block",
+            "buffer",
+            "else",
+            "end",
+            "file",
+            "labelled"
+          ]
+        },
+        {
+          "name": "DefaultPinMax",
+          "kind": "const",
+          "line": 23,
+          "doc": "DefaultPinMax is where a pinned block is cut.",
+          "keywords": [
+            "200",
+            "block",
+            "bounded",
+            "build",
+            "cut",
+            "default",
+            "defaultpinmax",
+            "log"
+          ]
+        },
+        {
+          "name": "DefaultBufferPath",
+          "kind": "const",
+          "line": 26,
+          "doc": "DefaultBufferPath is the buffer under the root when no session overrides it.",
+          "keywords": [
+            "buffer",
+            "default",
+            "defaultbufferpath",
+            "overrides",
+            "path",
+            "root",
+            "session"
+          ]
+        },
+        {
+          "name": "Block",
+          "kind": "type",
+          "line": 30,
+          "doc": "Block is one labelled section of the buffer, and exactly where it sits in the file's text.",
+          "keywords": [
+            "block",
+            "buffer",
+            "exactly",
+            "file",
+            "labelled",
+            "section",
+            "sits",
+            "text"
+          ]
+        },
+        {
+          "name": "Chars",
+          "kind": "method",
+          "line": 39,
+          "doc": "Chars is what this block costs.",
+          "keywords": [
+            "block",
+            "chars",
+            "costs"
+          ]
+        },
+        {
+          "name": "Buffer",
+          "kind": "type",
+          "line": 42,
+          "doc": "Buffer is the file, its text, and where it came from.",
+          "keywords": [
+            "buffer",
+            "came",
+            "file",
+            "text"
+          ]
+        },
+        {
+          "name": "ParseBlocks",
+          "kind": "func",
+          "line": 53,
+          "doc": "ParseBlocks returns the blocks in order.",
+          "keywords": [
+            "after",
+            "apart",
+            "before",
+            "belongs",
+            "block",
+            "blocks",
+            "text",
+            "typed"
+          ]
+        },
+        {
+          "name": "cutForPin",
+          "kind": "func",
+          "line": 159,
+          "doc": "cutForPin trims a pinned block and says so, so the operator can see the model got less than they did.",
+          "keywords": [
+            "block",
+            "cut",
+            "cutforpin",
+            "got",
+            "max",
+            "means",
+            "model",
+            "pin"
+          ]
+        },
+        {
+          "name": "OpenBuffer",
+          "kind": "func",
+          "line": 170,
+          "doc": "OpenBuffer resolves which file the buffer is, without creating it.",
+          "keywords": [
+            "anything",
+            "ask",
+            "before",
+            "below",
+            "buffer",
+            "checks",
+            "creating",
+            "file"
+          ]
+        },
+        {
+          "name": "Add",
+          "kind": "method",
+          "line": 204,
+          "doc": "Add appends a labelled block.",
+          "keywords": [
+            "add",
+            "appends",
+            "block",
+            "labelled"
+          ]
+        },
+        {
+          "name": "Drop",
+          "kind": "method",
+          "line": 231,
+          "doc": "Drop removes one block by its number, as `loom ctx` prints them.",
+          "keywords": [
+            "blank",
+            "block",
+            "bom",
+            "byte",
+            "crlf",
+            "ctx",
+            "drop",
+            "else"
+          ]
+        },
+        {
+          "name": "Clear",
+          "kind": "method",
+          "line": 242,
+          "doc": "Clear empties the buffer without deleting the file.",
+          "keywords": [
+            "buffer",
+            "clear",
+            "deleting",
+            "empties",
+            "file",
+            "without"
+          ]
+        },
+        {
+          "name": "Tokens",
+          "kind": "method",
+          "line": 255,
+          "doc": "Tokens estimates what the whole buffer costs, with the same estimate the budget uses.",
+          "keywords": [
+            "budget",
+            "buffer",
+            "costs",
+            "estimate",
+            "estimates",
+            "tokens",
+            "whole"
+          ]
+        }
+      ]
+    },
+    {
       "path": "loom/internal/cli/cli.go",
       "package": "cli",
       "summary": "Package cli holds loom's verbs.",
@@ -207,7 +436,7 @@
         {
           "name": "Main",
           "kind": "func",
-          "line": 38,
+          "line": 39,
           "doc": "Main runs one verb and returns the exit code.",
           "keywords": [
             "code",
@@ -220,7 +449,7 @@
         {
           "name": "Get",
           "kind": "method",
-          "line": 106,
+          "line": 111,
           "doc": "Get returns the last value for a flag, which is what a single-valued flag means.",
           "keywords": [
             "flag",
@@ -230,6 +459,28 @@
           ]
         }
       ]
+    },
+    {
+      "path": "loom/internal/cli/ctx.go",
+      "package": "cli",
+      "summary": "",
+      "keywords": [
+        "ctx",
+        "ask",
+        "verb",
+        "buffer",
+        "pin",
+        "add",
+        "edit",
+        "drop",
+        "clear",
+        "show",
+        "session",
+        "one-shot",
+        "prompt",
+        "bare"
+      ],
+      "symbols": null
     },
     {
       "path": "loom/internal/cli/run.go",

@@ -71,6 +71,30 @@ rather than written into a dotfile:
 source /path/to/loom/tools/loom-profile.sh
 ```
 
+### The shared buffer
+
+`.session/context.md` is an ordinary markdown file you and the model both read. Pipe something into
+it, look at what it costs, then ask against it:
+
+```
+cd loom && go test ./... 2>&1 | pin tests    # whatever you just ran, into the buffer
+ctx                                          # what the model is being given, and what it costs
+q "which test is failing and why"            # ask, with all of it in front of the model
+ctx drop 1                                   # or `ctx clear`
+```
+
+A pinned block is cut at 4,000 characters with a visible marker: you read the whole output on your
+terminal, the model gets a bounded slice. `--max 0` pins all of it.
+
+Anything you type into the file between blocks is context too. `ctx edit` opens it in `$EDITOR` so
+you can curate it before it costs window, and `ctx drop <n>` removes exactly what one pin added —
+the file comes back byte for byte, your own text untouched.
+
+`session .` points `pin`, `ctx` and `q` at a project's own `session.md` instead; `session --off`
+goes back to the root's buffer.
+
+### The rest
+
 ```
 lrun go a function that reverses a string     # run a recipe
 lgen go a function that reverses a string > main.go   # the result alone, for redirecting
@@ -113,6 +137,8 @@ workspace; `loom index` is the one verb that writes more.
 | `loom trace <file> [--step id]` | replays a saved run; `--step` shows its full prompts |
 | `loom stats <file\|dir\|glob>...` | totals across saved runs |
 | `loom index [dir...]` | builds the search index for every corpus the recipes search |
+| `loom ctx [add\|edit\|drop\|clear]` | the buffer you and the model share |
+| `loom ask <question>` | one question, answered with whatever is pinned in front of it |
 
 Exit codes: `0` success, `1` the run failed, `2` nothing ran (a usage error, or a recipe or tool
 that would not load), `130` interrupted.

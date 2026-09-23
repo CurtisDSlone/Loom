@@ -36,6 +36,25 @@ Command loom runs recipes: the operator writes the steps, the model produces val
 
 > Package cli holds loom's verbs.
 
+### `loom/internal/cli/buffer.go`
+
+**kw:** context · buffer · session · pin · block · marker · label · drop · clear · edit · shared · operator · scratch
+
+- `Marker` (const :18) — Marker is what a pin writes above a block.
+- `MarkerEnd` (const :19) — The buffer is a plain markdown file you and the model share.
+- `DefaultPinMax` (const :23) — DefaultPinMax is where a pinned block is cut.
+- `DefaultBufferPath` (const :26) — DefaultBufferPath is the buffer under the root when no session overrides it.
+- `Block` (type :30) — Block is one labelled section of the buffer, and exactly where it sits in the file's text.
+- `Chars` (method :39) — Chars is what this block costs.
+- `Buffer` (type :42) — Buffer is the file, its text, and where it came from.
+- `ParseBlocks` (func :53) — ParseBlocks returns the blocks in order.
+- `cutForPin` (func :159) — cutForPin trims a pinned block and says so, so the operator can see the model got less than they did.
+- `OpenBuffer` (func :170) — OpenBuffer resolves which file the buffer is, without creating it.
+- `Add` (method :204) — Add appends a labelled block.
+- `Drop` (method :231) — Drop removes one block by its number, as `loom ctx` prints them.
+- `Clear` (method :242) — Clear empties the buffer without deleting the file.
+- `Tokens` (method :255) — Tokens estimates what the whole buffer costs, with the same estimate the budget uses.
+
 ### `loom/internal/cli/cli.go`
 
 Package cli holds loom's verbs.
@@ -47,8 +66,13 @@ Package cli holds loom's verbs.
 - `ExitUsage` (const :24) — Exit codes.
 - `ExitInterrupted` (const :25) — Exit codes.
 - `Env` (type :29) — Env is what the verbs read and write, so they can be driven by a test.
-- `Main` (func :38) — Main runs one verb and returns the exit code.
-- `Get` (method :106) — Get returns the last value for a flag, which is what a single-valued flag means.
+- `Main` (func :39) — Main runs one verb and returns the exit code.
+- `Get` (method :111) — Get returns the last value for a flag, which is what a single-valued flag means.
+
+### `loom/internal/cli/ctx.go`
+
+**kw:** ctx · ask · verb · buffer · pin · add · edit · drop · clear · show · session · one-shot · prompt · bare
+
 
 ### `loom/internal/cli/run.go`
 

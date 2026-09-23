@@ -173,3 +173,118 @@ func TestSplitFlags(t *testing.T) {
 		t.Errorf("repeated --in = %v", got)
 	}
 }
+
+// runIn is run() with something on stdin, for `ctx add`.
+func runIn(t *testing.T, root, stdin string, args ...string) (int, string, string) {
+	t.Helper()
+	var out, errb bytes.Buffer
+	code := Main(Env{
+		Args:   append(args, "--root", root),
+		Stdin:  strings.NewReader(stdin),
+		Stdout: &out, Stderr: &errb,
+		Getenv: func(string) string { return "" },
+		Cwd:    root,
+	})
+	return code, out.String(), errb.String()
+}
+
+func TestCtxAddShowDropClear(t *testing.T) {
+	root := fixture(t)
+
+	// Empty to start.
+	if code, out, _ := runIn(t, root, "", "ctx"); code != ExitOK || !strings.Contains(out, "empty") {
+		t.Fatalf("empty: %d %q", code, out)
+	}
+	// Pin something from stdin.
+	code, _, errb := runIn(t, root, "error CS1002\n", "ctx", "add", "build")
+	if code != ExitOK || !strings.Contains(errb, `pinned "build"`) {
+		t.Fatalf("add: %d %q", code, errb)
+	}
+	// It shows up with its label and its cost.
+	code, out, _ := runIn(t, root, "", "ctx")
+	if code != ExitOK {
+		t.Fatalf("show: %d", code)
+	}
+	for _, want := range []string{"build", "error CS1002", "1 block"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("show missing %q: %q", want, out)
+		}
+	}
+	// Drop it.
+	if code, _, _ := runIn(t, root, "", "ctx", "drop", "1"); code != ExitOK {
+		t.Errorf("drop: %d", code)
+	}
+	if _, out, _ := runIn(t, root, "", "ctx"); !strings.Contains(out, "empty") {
+		t.Errorf("after drop = %q", out)
+	}
+	// Clear works on an empty buffer too.
+	if code, _, _ := runIn(t, root, "", "ctx", "clear"); code != ExitOK {
+		t.Errorf("clear: %d", code)
+	}
+}
+
+func TestCtxRefusals(t *testing.T) {
+	root := fixture(t)
+	// Nothing on stdin is nothing to pin.
+	if code, _, _ := runIn(t, root, "   \n", "ctx", "add", "x"); code == ExitOK {
+		t.Error("pinning whitespace should fail")
+	}
+	// A block that is not there.
+	if code, _, _ := runIn(t, root, "", "ctx", "drop", "9"); code == ExitOK {
+		t.Error("dropping a missing block should fail")
+	}
+	if code, _, _ := runIn(t, root, "", "ctx", "drop", "notanumber"); code != ExitUsage {
+		t.Error("a non-numeric drop should be a usage error")
+	}
+	// An unknown subcommand.
+	if code, _, _ := runIn(t, root, "", "ctx", "frobnicate"); code != ExitUsage {
+		t.Error("an unknown ctx action should be a usage error")
+	}
+	// --max takes a number.
+	if code, _, _ := runIn(t, root, "text", "ctx", "add", "x", "--max", "lots"); code != ExitUsage {
+		t.Error("a non-numeric --max should be a usage error")
+	}
+}
+
+func TestCtxAddCuts(t *testing.T) {
+	root := fixture(t)
+	big := strings.Repeat("x", 9000)
+	if code, _, _ := runIn(t, root, big, "ctx", "add", "log", "--max", "100"); code != ExitOK {
+		t.Fatal("add should succeed")
+	}
+	_, out, _ := runIn(t, root, "", "ctx")
+	// The block is bounded, and the listing says what it costs.
+	if strings.Contains(out, "9000") {
+		t.Errorf("the whole thing was pinned: %q", out)
+	}
+}
+
+// ask needs a question, and says so rather than asking an empty one.
+func TestAskNeedsAQuestion(t *testing.T) {
+	root := fixture(t)
+	if code, _, errb := runIn(t, root, "", "ask"); code != ExitUsage {
+		t.Errorf("empty ask: %d %q", code, errb)
+	}
+}
+
+// Short flags are the few worth typing: -f, -m, -v, -q.
+func TestShortFlags(t *testing.T) {
+	flags, words := splitFlags([]string{"go", "-f", "notes.md", "-m", "fast", "-q", "a", "task"})
+	if flags.Get("f") != "notes.md" {
+		t.Errorf("-f = %q", flags.Get("f"))
+	}
+	if flags.Get("model") != "fast" {
+		t.Errorf("-m = %q", flags.Get("model"))
+	}
+	if flags.Get("quiet") != "true" {
+		t.Errorf("-q = %q", flags.Get("quiet"))
+	}
+	if strings.Join(words, ",") != "go,a,task" {
+		t.Errorf("words = %v", words)
+	}
+	// A bare word starting with a dash is still a word, not a flag.
+	_, words = splitFlags([]string{"run", "go", "-5", "degrees"})
+	if strings.Join(words, ",") != "run,go,-5,degrees" {
+		t.Errorf("words = %v", words)
+	}
+}

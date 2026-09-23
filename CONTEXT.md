@@ -45,7 +45,7 @@ loom/               ALL the Go source, and nothing else
     model/          the providers: openai and claude, behind one interface
     search/         BM25 and the postings index
     engine/         context, prompt, fit, env, tool runner, steps, the run loop, the trace
-    cli/            the verbs
+    cli/            the verbs, and the shared context buffer
 
 recipes/            one recipe per file; the file name is the recipe name
 tools/              tools.yaml, the scripts it names, and the shell profile

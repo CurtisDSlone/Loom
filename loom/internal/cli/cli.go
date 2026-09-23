@@ -28,6 +28,7 @@ const (
 // Env is what the verbs read and write, so they can be driven by a test.
 type Env struct {
 	Args   []string
+	Stdin  io.Reader
 	Stdout io.Writer
 	Stderr io.Writer
 	Getenv func(string) string
@@ -52,6 +53,10 @@ func Main(e Env) int {
 		return cmdStats(e, flags, words)
 	case "index":
 		return cmdIndex(e, flags, words)
+	case "ctx":
+		return cmdCtx(e, flags, words)
+	case "ask":
+		return cmdAsk(e, flags, words)
 	case "lint":
 		return cmdLint(e, flags, words)
 	case "recipes":
@@ -119,8 +124,14 @@ func (f flagSet) all(name string) []string { return f[name] }
 // This has to be a list rather than "the next word if it does not start with --". A switch that
 // eats the following word loses it: a `--config release` silently became the flag's value and
 // never reached the tool it was meant for.
+// shortFlags are the abbreviations, mapped to the long name they mean.
+var shortFlags = map[string]string{
+	"-f": "f", "-m": "model", "-v": "verbose", "-q": "quiet",
+}
+
 var valueFlags = map[string]bool{
 	"root": true, "ws": true, "trace": true, "model": true, "ctx": true, "in": true, "step": true,
+	"label": true, "max": true, "f": true,
 }
 
 func splitFlags(args []string) (flagSet, []string) {
@@ -128,6 +139,11 @@ func splitFlags(args []string) (flagSet, []string) {
 	var words []string
 	for i := 0; i < len(args); i++ {
 		a := args[i]
+		// Short flags are the few an operator types often enough to want one: -f, -m, -v, -q.
+		// Everything else is --long, so a bare word starting with a dash stays a word.
+		if short, ok := shortFlags[a]; ok {
+			a = "--" + short
+		}
 		if !strings.HasPrefix(a, "--") {
 			words = append(words, a)
 			continue

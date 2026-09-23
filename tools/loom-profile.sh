@@ -71,6 +71,67 @@ lstats() { command "$LOOM_EXE" stats "$@"; }
 # Build the search index for every corpus the recipes name.
 lindex() { command "$LOOM_EXE" index "$@"; }
 
+# ---- the shared buffer -------------------------------------------------------------------------
+# The buffer is a plain markdown file you and the model both read. Pipe something into it, look at
+# what it costs, then ask against it.
+#
+#   cd loom && go build ./... 2>&1 | pin build
+#   go test ./... 2>&1 | pin tests
+#   ctx                                   # what the model would be given, and what it costs
+#   q "which test is failing and why"
+#   ctx drop 1                            # or `ctx clear`
+
+# Pin piped output under a label.
+#   make build 2>&1 | pin build
+#   cat big.log | pin log --max 0         # no cut
+pin() {
+    local label="${1:-pin}"; shift 2>/dev/null || true
+    command "$LOOM_EXE" ctx add "$label" "$@"
+}
+
+# The buffer: show it, edit it, drop a block, clear it.
+ctx() { command "$LOOM_EXE" ctx "$@"; }
+
+# Ask, with whatever is pinned in front of the question.
+#   q "why did the build fail"
+#   q --bare "what is a goroutine"
+#   cat err.txt | q -f - "explain this"
+q() { command "$LOOM_EXE" ask "$@"; }
+
+# Point pin, ctx and q at a project's own file, or show which one they use.
+#   session .                    # ./session.md
+#   session notes/triage.md
+#   session                      # which one is active
+#   session --off                # back to the root's own buffer
+session() {
+    if [ "${1:-}" = "--off" ] || [ "${1:-}" = "-off" ]; then
+        unset LOOM_SESSION
+        echo "session: the root's buffer ($LOOM_ROOT/.session/context.md)"
+        return 0
+    fi
+    if [ -z "${1:-}" ]; then
+        if [ -n "${LOOM_SESSION:-}" ]; then echo "session: $LOOM_SESSION"
+        else echo "session: the root's buffer ($LOOM_ROOT/.session/context.md)"; fi
+        return 0
+    fi
+
+    # Every check runs BEFORE the variable changes, so a path that cannot be used leaves the
+    # current session exactly as it was.
+    local target="$1"
+    [ -d "$target" ] && target="$target/session.md"
+    local dir; dir="$(cd "$(dirname "$target")" 2>/dev/null && pwd)" || {
+        echo "session: no such folder: $(dirname "$target")" >&2; return 1; }
+    local full="$dir/$(basename "$target")"
+    case "${full,,}" in
+        *.md|*.markdown|*.txt|*.text) ;;
+        *) echo "session: must end in .md, .markdown, .txt or .text, so a mistyped name cannot aim pin and clear at source code" >&2; return 1 ;;
+    esac
+
+    export LOOM_SESSION="$full"
+    if [ -e "$full" ]; then echo "session: $full (existing)"
+    else echo "session: $full (new - created on the first pin)"; fi
+}
+
 # Which root, model file and key are in force. Prints whether a key is set, never the key.
 lwhich() {
     echo "root:   ${LOOM_ROOT:-<none>}"
@@ -131,4 +192,7 @@ if [ -n "${BASH_VERSION:-}" ]; then
 fi
 
 unset _loom_profile_dir
-echo "loom: lrun lgen lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})"
+_loom_session_note=""
+[ -n "${LOOM_SESSION:-}" ] && _loom_session_note="  session $LOOM_SESSION"
+echo "loom: pin ctx q session · lrun lgen lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})${_loom_session_note}"
+unset _loom_session_note

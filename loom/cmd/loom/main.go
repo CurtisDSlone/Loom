@@ -12,6 +12,7 @@ func main() {
 	cwd, _ := os.Getwd()
 	os.Exit(cli.Main(cli.Env{
 		Args:   os.Args[1:],
+		Stdin:  os.Stdin,
 		Stdout: os.Stdout,
 		Stderr: os.Stderr,
 		Getenv: os.Getenv,
