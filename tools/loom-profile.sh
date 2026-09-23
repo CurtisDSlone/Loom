@@ -77,6 +77,29 @@ lindex() { command "$LOOM_EXE" index "$@"; }
 #   go build ./... 2>&1 | ltool go_check --pin
 ltool() { command "$LOOM_EXE" tool "$@"; }
 
+# ---- the spec workflow ----------------------------------------------------------------------
+# A unit is described in pseudocode, then written from it. Git decides a unit's state, never the
+# model, and a failed build puts every file back.
+#
+#   lspec new todo                        # a project
+#   lspec write todo "one item on a list"  # the model writes its spec; read and edit it
+#   lspec code todo TodoItem               # write it in Go, build, commit
+#   lspec review todo TodoItem             # where the code and the spec disagree
+#   lspec status todo                      # new / changed / current, per unit
+lspec() {
+    local action="${1:-status}"; shift 2>/dev/null || true
+    case "$action" in
+        new)     command "$LOOM_EXE" tool spec_new "$@" ;;
+        write)   command "$LOOM_EXE" run spec_new "$@" ;;
+        code)    command "$LOOM_EXE" run spec_unit "$@" ;;
+        review)  command "$LOOM_EXE" run spec_review "$@" ;;
+        status)  command "$LOOM_EXE" tool spec_status "$@" ;;
+        list)    command "$LOOM_EXE" tool spec_list "$@" ;;
+        read)    command "$LOOM_EXE" tool spec_read "$@" ;;
+        *) echo "lspec: new | write | code | review | status | list | read" >&2; return 2 ;;
+    esac
+}
+
 # ---- the shared buffer -------------------------------------------------------------------------
 # The buffer is a plain markdown file you and the model both read. Pipe something into it, look at
 # what it costs, then ask against it.
@@ -208,5 +231,5 @@ fi
 unset _loom_profile_dir
 _loom_session_note=""
 [ -n "${LOOM_SESSION:-}" ] && _loom_session_note="  session $LOOM_SESSION"
-echo "loom: pin ctx q session · lrun lgen ltool lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})${_loom_session_note}"
+echo "loom: pin ctx q session lspec · lrun lgen ltool lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})${_loom_session_note}"
 unset _loom_session_note

@@ -1,0 +1,40 @@
+recipe: spec_review
+summary: Read one unit's code against its spec and report where they disagree.
+inputs: [project, unit]
+options: {temperature: 0.4}
+
+# loom run spec_review todo Task
+#
+# The check between "it compiles" and "it behaves". The build proves the code is valid Go; between
+# that and correct sits every unit that builds clean and does nothing.
+#
+# It reads and reports. It writes nothing and fixes nothing: what it finds is for you to act on, by
+# changing the spec, or by running spec_unit again once the spec says what you meant.
+#
+# It is the same model that wrote the code, so it catches what it knows is wrong and not what it
+# misunderstood - the misunderstanding is shared. A second opinion from the same head is still
+# worth having; it is not an independent one.
+
+steps:
+  - id: spec
+    kind: tool
+    tool: spec_read
+    args: {project: input.project, unit: input.unit, part: {value: spec}}
+    on_fail: no_unit
+
+  - id: code
+    kind: tool
+    tool: spec_read
+    args: {project: input.project, unit: input.unit, part: {value: source}}
+    on_fail: no_unit
+
+  - id: findings
+    kind: generate
+    instruction_file: context/prompts/spec-review.md
+    context:
+      spec: spec
+      code: code
+      format: {file: context/spec-format.md, max_chars: 5000, fit: cut}
+
+  - {id: done,    kind: exit, output: findings}
+  - {id: no_unit, kind: exit, status: failure, message: "no such unit in that project"}

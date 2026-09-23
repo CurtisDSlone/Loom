@@ -1,0 +1,52 @@
+recipe: spec_unit
+summary: Write one unit of a workspace project from its pseudocode spec, build it, and commit it.
+inputs: [project, unit]
+options: {temperature: 0.2}
+
+# loom run spec_unit todo Task
+#
+# Git decides the state, never the model:
+#   new      no source file yet - the model writes it whole
+#   changed  the spec moved since the code was committed
+#   current  it has not, and there is nothing to do
+#
+# spec_write builds what comes back, and puts every file back if the build fails: a failed build
+# leaving half-written source behind is worse than no change, because the next run would read it as
+# the current state.
+
+steps:
+  - id: spec
+    kind: tool
+    tool: spec_read
+    args: {project: input.project, unit: input.unit, part: {value: spec}}
+    on_fail: no_unit
+
+  - id: code
+    kind: generate
+    instruction_file: context/prompts/spec-unit.md
+    extract: code_block
+    context:
+      spec: spec
+      format: {file: context/spec-format.md, max_chars: 6000, fit: cut}
+      rules: {file: context/runbooks/go.md, max_chars: 4000, fit: cut}
+      supplemental:
+        find: context/runbooks/supplemental
+        query: spec
+        k: 1
+        max_chars: 2500
+        fit: drop
+    check:
+      tool: spec_write
+      stdin: code
+      args: {project: input.project, unit: input.unit}
+      repair: {attempts: 1}
+    on_fail: failed
+
+  - id: commit
+    kind: tool
+    tool: spec_commit
+    args: {project: input.project, unit: input.unit}
+
+  - {id: done,      kind: exit, output: code}
+  - {id: no_unit,   kind: exit, status: failure, message: "no such unit; run `loom run spec_new` first"}
+  - {id: failed,    kind: exit, status: failure, message: "the unit did not build after one repair"}

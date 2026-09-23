@@ -1,0 +1,42 @@
+recipe: spec_new
+summary: Write a new unit's spec into a workspace project from a description of what it should do.
+inputs: [project, request]
+options: {temperature: 0.3}
+
+# loom run spec_new todo "one item on the list, with its text and whether it is done"
+#
+# The spec, not the code: this writes workspace/<project>/specs/<Unit>.spec and stops. What the
+# unit is called, what it holds and what it does are the model's to decide; where the file goes and
+# what a spec must have are spec_save's, and a spec that would not hold together comes back rather
+# than being saved - a name already taken, a uses: naming a unit that does not exist, a second
+# entry unit.
+#
+# Then read it. It is a page of pseudocode, and editing it by hand is expected: it is the thing the
+# code is held to. When it says what you meant: loom run spec_unit <project> <Unit>.
+
+steps:
+  # In full, not as a listing: a new unit that names another on uses: has to fit beside what is
+  # actually there.
+  - id: units
+    kind: tool
+    tool: spec_list
+    args: {project: input.project}
+    on_fail: no_project
+
+  - id: spec
+    kind: generate
+    instruction_file: context/prompts/spec-new.md
+    context:
+      request: input.request
+      existing: units
+      format: {file: context/spec-format.md, max_chars: 8000, fit: cut}
+    check:
+      tool: spec_save
+      stdin: spec
+      args: {project: input.project}
+      repair: {attempts: 1}
+    on_fail: failed
+
+  - {id: done,       kind: exit, output: spec}
+  - {id: no_project, kind: exit, status: failure, message: "no such project; run `loom tool spec_new <name>` first"}
+  - {id: failed,     kind: exit, status: failure, message: "the spec did not hold together after one repair"}

@@ -24,3 +24,69 @@ tools:
         description: cmd builds a program with main; library builds an importable package.
         enum: [cmd, library]
         default: cmd
+
+  # ---- The spec workflow: a unit is described in pseudocode, then written from it.
+  #
+  # Git decides a unit's state, never the model: new (no source yet), changed (the spec moved since
+  # the code was committed), or current. The model names a unit; the script decides every path.
+  - name: spec_new
+    description: >
+      Create a new project in the workspace, ready for specs. Use it when the task asks for a new
+      program rather than a change to one.
+    script: tools/spec/spec_new.sh
+    args:
+      name:
+        description: The project name, lower-case letters, digits and underscores, such as todo or log_parser.
+        pattern: "^[a-z][a-z0-9_]{0,30}$"
+
+  - name: spec_list
+    description: Print every unit a project already has, with its intent and role.
+    script: tools/spec/spec_list.sh
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+
+  - name: spec_status
+    description: Print every unit of a project with its state - new, changed or current.
+    script: tools/spec/spec_status.sh
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+
+  - name: spec_read
+    description: >
+      Print one unit's spec, or its role, state, current source, or the change to its spec since
+      the code was committed.
+    script: tools/spec/spec_read.sh
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+      unit:    {description: The unit's name., pattern: "^[A-Za-z][A-Za-z0-9_]{0,40}$"}
+      part:
+        description: spec, role, state, source or diff.
+        enum: [spec, role, state, source, diff]
+        default: spec
+
+  - name: spec_save
+    description: >
+      Add one new unit's spec to a project. stdin holds the spec, starting with its name, intent,
+      uses, constraints and role lines. Refuses a name already taken, a uses line naming a unit that
+      does not exist, and a second entry unit.
+    script: tools/spec/spec_save.sh
+    stdin: true
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+
+  - name: spec_write
+    description: >
+      Write a unit's Go source into a project and build it. stdin holds the whole file. Prints OK,
+      or the build errors - and if the build fails, puts every file back as it was.
+    script: tools/spec/spec_write.sh
+    stdin: true
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+      unit:    {description: The unit's name., pattern: "^[A-Za-z][A-Za-z0-9_]{0,40}$"}
+
+  - name: spec_commit
+    description: Commit a unit's spec and code together, so a later run can tell them apart.
+    script: tools/spec/spec_commit.sh
+    args:
+      project: {description: The project's name., pattern: "^[a-z][a-z0-9_]{0,30}$"}
+      unit:    {description: The unit's name., pattern: "^[A-Za-z][A-Za-z0-9_]{0,40}$"}

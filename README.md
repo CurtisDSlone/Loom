@@ -93,6 +93,36 @@ the file comes back byte for byte, your own text untouched.
 `session .` points `pin`, `ctx` and `q` at a project's own `session.md` instead; `session --off`
 goes back to the root's buffer.
 
+### The spec workflow
+
+A unit is described in pseudocode, then written from it — so what the code is held to is a page you
+can read and edit, not a prompt you half-remember.
+
+```
+lspec new todo                                  # a project in the workspace
+lspec write todo "one item on a list, with its text and whether it is done"
+lspec code todo TodoItem                        # write it in Go, build it, commit it
+lspec review todo TodoItem                      # where the code and the spec disagree
+lspec status todo                               # new / changed / current, per unit
+```
+
+Three things hold it together:
+
+- **Git decides a unit's state, never the model.** `new` (no source yet), `changed` (the spec moved
+  since the code was committed), `current` (it has not). The project keeps its own history.
+- **The model names a unit; the script decides every path.** A name is checked against a pattern
+  before the process starts, and `spec_write` puts the file where the unit's role says it goes.
+- **A failed build puts every file back.** Half-written source left behind is worse than no change,
+  because the next run reads it as the current state.
+
+`spec_review` is the check between "it compiles" and "it behaves" — it reads and reports, and writes
+nothing. It is the same model that wrote the code, so it catches what it knows is wrong rather than
+what it misunderstood; a second opinion from the same head is worth having, but it is not an
+independent one.
+
+The spec format is `context/spec-format.md`: a language-neutral pseudocode with a table saying what
+each construct becomes in Go.
+
 ### The rest
 
 ```
