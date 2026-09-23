@@ -40,6 +40,30 @@ WSL2 (Linux 6.6.87.2-microsoft-standard-WSL2), Go 1.26.4 linux/amd64, Ollama on 
 | `/api/show` | Reports `qwen3moe.context_length: 262144` and `capabilities: [tools, completion]` | Optional window discovery when the endpoint is Ollama. No `thinking` capability — matches lcl's finding |
 | `pwsh` present, `ollama` not on PATH | `/usr/local/sbin/pwsh` exists | `.ps1` stays possible but is not a default interpreter |
 
+## Adversarial pass (2026-09-22)
+
+The security boundary was attacked rather than reasoned about. Every attempt below was run against
+the built binary.
+
+**Tool declarations — 12 of 12 refused at load:**
+`bash -c {cmd}`, `sh -c "echo {cmd}"`, `env {cmd}`, `sudo ls {cmd}`, `python3 -c {cmd}`,
+`ssh host {cmd}`, `{cmd} arg` (placeholder as the program), `xargs {cmd}`, `timeout 5 {cmd}`,
+`node -e {cmd}`, `perl -e {cmd}`, and `find . -exec {cmd} ;`.
+
+`find -exec` is not in the launcher list; it was caught by the placeholder-position rules, which is
+the sign the check generalizes rather than matching a list of known names.
+
+**Values through a legitimate tool — nothing executed.** `; touch X`, `$(touch X)`, `` `touch X` ``,
+`&& touch X` and `| touch X` all arrived as literal text. No file was created. That is the
+argv-array guarantee under attack.
+
+**Values against a declared pattern — refused before the process started.** `../../escaped`,
+`/tmp/escaped`, `../..`, `a; rm -rf /` and `UPPER` were each rejected by the argument's own pattern;
+only the legitimate name created anything, and it landed under the workspace.
+
+**Recipe-level escapes — refused at load:** a `file:` binding climbing above the root, a `file_at:`
+fed from a model-produced step output, and a backward `goto` that would have made a loop.
+
 ## Reuse — two existing Go codebases
 
 **Ratchet** (`/home/local/Ratchet-All/Ratchet/go_src`, 58 Go files, `go 1.26`)
