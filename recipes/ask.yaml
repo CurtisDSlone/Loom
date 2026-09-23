@@ -1,0 +1,15 @@
+recipe: ask
+summary: Answer a Go question, with the knowledge base searched for what is relevant.
+inputs: [question]
+options: {temperature: 0.1}
+
+steps:
+  - id: answer
+    kind: generate
+    instruction: >
+      Answer the question using the reference material. Two or three sentences.
+      If the reference does not cover it, say so rather than guessing.
+    context:
+      question: input.question
+      reference: {find: kb/go, query: input.question, k: 1, max_chars: 2000}
+  - {id: done, kind: exit, output: answer}
