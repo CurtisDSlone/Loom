@@ -8,6 +8,14 @@ import (
 	"github.com/CurtisDSlone/loom/internal/config"
 )
 
+// Clients resolves a profile name to a client and its window. Router is the real one; a test
+// supplies its own rather than reaching the network.
+type Clients interface {
+	For(name string) (Client, int, error)
+	// Default is the profile used when nothing names one: the first configured, or "".
+	Default() string
+}
+
 // Router turns a configured profile into a client. A name with no profile is an error rather than
 // a guess: silently talking to a different model than the recipe named would make a run
 // unreproducible in a way no trace could show.
@@ -43,6 +51,14 @@ func (r Router) For(name string) (Client, int, error) {
 	default:
 		return nil, 0, fmt.Errorf("model %q: unknown kind %q", p.Name, p.Kind)
 	}
+}
+
+// Default is the first configured profile, so a root with one model needs no model: line anywhere.
+func (r Router) Default() string {
+	if r.Models == nil || len(r.Models.Profiles) == 0 {
+		return ""
+	}
+	return r.Models.Profiles[0].Name
 }
 
 func join(names []string) string {

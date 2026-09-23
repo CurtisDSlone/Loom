@@ -298,3 +298,12 @@ func cut(r Resolved, maxChars int, from recipes.CutFrom) Resolved {
 	}
 	return r
 }
+
+// readRooted reads a file named relative to the root, checking containment.
+func readRooted(root, rel string) ([]byte, error) {
+	p, err := pathx.Parse(root, rel)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(filepath.Join(root, p.Rel))
+}

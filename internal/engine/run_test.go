@@ -1,0 +1,507 @@
+package engine
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/CurtisDSlone/loom/internal/model"
+	"github.com/CurtisDSlone/loom/internal/recipes"
+	"github.com/CurtisDSlone/loom/internal/tools"
+)
+
+// scriptedClient replies from a list, so a whole run is deterministic.
+type scriptedClient struct {
+	replies []string
+	calls   int
+	lastReq model.Request
+}
+
+func (c *scriptedClient) Name() string { return "scripted" }
+
+func (c *scriptedClient) Generate(ctx context.Context, r model.Request) (model.Reply, error) {
+	c.lastReq = r
+	if c.calls >= len(c.replies) {
+		return model.Reply{}, &model.Error{Model: "scripted", Message: "no more scripted replies"}
+	}
+	text := c.replies[c.calls]
+	c.calls++
+	return model.Reply{Text: text, PromptTokens: 10, ReplyTokens: 5, FinishReason: "stop"}, nil
+}
+
+// fixedClients hands every call the same scripted client, so a run touches no network.
+type fixedClients struct {
+	client model.Client
+	window int
+}
+
+func (f fixedClients) For(string) (model.Client, int, error) { return f.client, f.window, nil }
+func (f fixedClients) Default() string                       { return "test" }
+
+// fixture builds a root with the given recipes and tool scripts.
+type fixture struct {
+	root   string
+	runner *Runner
+	sink   *MemorySink
+	client *scriptedClient
+}
+
+func newFixture(t *testing.T, client *scriptedClient, files map[string]string) *fixture {
+	t.Helper()
+	root := t.TempDir()
+	for rel, body := range files {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		mode := os.FileMode(0o644)
+		if strings.HasSuffix(rel, ".sh") {
+			mode = 0o755
+		}
+		if err := os.WriteFile(p, []byte(body), mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "tools", "tools.yaml")); err != nil {
+		if err := os.MkdirAll(filepath.Join(root, "tools"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, "tools", "tools.yaml"), []byte("tools: []\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	cat, ps := recipes.LoadCatalog(root)
+	if ps.HasError() {
+		t.Fatalf("recipes: %v", ps)
+	}
+	tb, err := os.ReadFile(filepath.Join(root, "tools", "tools.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tcat, tps := tools.Load(root, "tools/tools.yaml", string(tb))
+	if tps.HasError() {
+		t.Fatalf("tools: %v", tps)
+	}
+
+	sink := &MemorySink{}
+	f := &fixture{root: root, sink: sink, client: client}
+	f.runner = &Runner{
+		Recipes: cat, Tools: tcat,
+		Models: fixedClients{client: client, window: 8192},
+		Hub:    NewHub(sink),
+		Getenv: func(string) (string, bool) { return "", false },
+		Now:    func() time.Time { return time.Unix(0, 0) },
+	}
+	return f
+}
+
+// run executes a recipe against the scripted client.
+func (f *fixture) run(t *testing.T, recipe string, words ...string) Result {
+	t.Helper()
+	return f.runner.Run(context.Background(), Request{Root: f.root, Recipe: recipe, Words: words})
+}
+
+func TestGenerateAndExit(t *testing.T) {
+	client := &scriptedClient{replies: []string{"the answer"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+inputs: [task]
+steps:
+  - {id: code, kind: generate, instruction: Write it., context: {task: input.task}}
+  - {id: done, kind: exit, output: code}
+`,
+	})
+	res := f.run(t, "a", "do", "a", "thing")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v, message %q", res.Status, res.Message)
+	}
+	if res.Output == nil || res.Output.Text != "the answer" {
+		t.Errorf("output = %+v", res.Output)
+	}
+	// The last input takes the rest of the words.
+	if !strings.Contains(client.lastReq.Input, "do a thing") {
+		t.Errorf("input = %q", client.lastReq.Input)
+	}
+	if res.Totals.ModelCalls != 1 {
+		t.Errorf("model calls = %d", res.Totals.ModelCalls)
+	}
+}
+
+func TestGotoAndFallThrough(t *testing.T) {
+	client := &scriptedClient{replies: []string{"one", "two"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: first, kind: generate, instruction: i, goto: third}
+  - {id: second, kind: generate, instruction: i}
+  - {id: third, kind: generate, instruction: i}
+  - {id: done, kind: exit, output: third}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	// goto skipped `second`, so only two calls were made.
+	if client.calls != 2 {
+		t.Errorf("calls = %d, want 2 (second should be skipped)", client.calls)
+	}
+}
+
+func TestOnFailRoutes(t *testing.T) {
+	// The scripted client runs out of replies, so the step fails.
+	client := &scriptedClient{replies: []string{}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: code, kind: generate, instruction: i, on_fail: failed}
+  - {id: done, kind: exit}
+  - {id: failed, kind: exit, status: failure, message: "it did not work"}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure || res.Message != "it did not work" {
+		t.Errorf("status = %v, message = %q", res.Status, res.Message)
+	}
+}
+
+func TestFailureWithoutOnFailNamesTheStep(t *testing.T) {
+	client := &scriptedClient{replies: []string{}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: code, kind: generate, instruction: i}
+  - {id: done, kind: exit}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure || !strings.Contains(res.Message, `step "code"`) {
+		t.Errorf("status = %v, message = %q", res.Status, res.Message)
+	}
+}
+
+func TestToolStepAndCheckRepair(t *testing.T) {
+	// First reply fails the check, the repair passes.
+	client := &scriptedClient{replies: []string{"bad", "good"}}
+	f := newFixture(t, client, map[string]string{
+		"tools/check.sh": "#!/bin/sh\nread line\n[ \"$line\" = good ] && echo OK && exit 0\necho 'not good'\nexit 1\n",
+		"tools/tools.yaml": `
+tools:
+  - name: checker
+    description: Checks the text is good.
+    script: tools/check.sh
+    stdin: true
+`,
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: code, kind: generate, instruction: i, check: {tool: checker, stdin: code, repair: {attempts: 1}}, on_fail: failed}
+  - {id: done, kind: exit, output: code}
+  - {id: failed, kind: exit, status: failure, message: nope}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if res.Output.Text != "good" {
+		t.Errorf("output = %q", res.Output.Text)
+	}
+	if res.Totals.Repairs != 1 {
+		t.Errorf("repairs = %d, want 1", res.Totals.Repairs)
+	}
+	// The repair is visible in the trace.
+	if len(f.sink.Named("repair.started")) != 1 {
+		t.Error("the repair should be traced")
+	}
+	checks := f.sink.Named("check.result")
+	if len(checks) != 2 {
+		t.Errorf("check results = %d, want 2", len(checks))
+	}
+}
+
+// A check that never passes keeps the last attempt, so on_fail can carry it.
+func TestCheckFailureKeepsOutput(t *testing.T) {
+	client := &scriptedClient{replies: []string{"bad", "still bad"}}
+	f := newFixture(t, client, map[string]string{
+		"tools/check.sh":   "#!/bin/sh\ncat >/dev/null\necho 'no'\nexit 1\n",
+		"tools/tools.yaml": "tools:\n  - {name: checker, description: Checks., script: tools/check.sh, stdin: true}\n",
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: code, kind: generate, instruction: i, check: {tool: checker, stdin: code, repair: {attempts: 1}}, on_fail: failed}
+  - {id: done, kind: exit, output: code}
+  - {id: failed, kind: exit, status: failure, message: "never passed", output: code}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure {
+		t.Fatalf("status = %v", res.Status)
+	}
+	// The last attempt survives into the exit.
+	if res.Output == nil || res.Output.Text != "still bad" {
+		t.Errorf("output = %+v, want the last attempt", res.Output)
+	}
+}
+
+func TestChooseRoutes(t *testing.T) {
+	client := &scriptedClient{replies: []string{`{"reason":"it is code","choice":"code"}`}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - id: route
+    kind: choose
+    instruction: pick
+    default: unclear
+    choices:
+      code: {when: "about code", goto: answer}
+      none: {when: "nothing fits", goto: unclear}
+  - {id: answer,  kind: exit, output: route}
+  - {id: unclear, kind: exit, status: failure, message: "unclear"}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if res.Output.Text != "code" {
+		t.Errorf("output = %q", res.Output.Text)
+	}
+	made := f.sink.Named("choice.made")
+	if len(made) != 1 || made[0].Fields["choice"] != "code" {
+		t.Errorf("choice.made = %+v", made)
+	}
+}
+
+// Anything not on the list is not a choice: the default is where that goes.
+func TestChooseFallsBackToDefault(t *testing.T) {
+	client := &scriptedClient{replies: []string{`{"reason":"r","choice":"invented"}`}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - id: route
+    kind: choose
+    instruction: pick
+    default: unclear
+    choices:
+      code: {when: "about code", goto: answer}
+      none: {when: "nothing fits", goto: unclear}
+  - {id: answer,  kind: exit}
+  - {id: unclear, kind: exit, status: failure, message: "took the default"}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure || res.Message != "took the default" {
+		t.Errorf("status = %v message = %q", res.Status, res.Message)
+	}
+}
+
+func TestBranchIsDeterministic(t *testing.T) {
+	client := &scriptedClient{replies: []string{"release"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: mode, kind: generate, instruction: i}
+  - id: pick
+    kind: branch
+    value: mode
+    cases:
+      debug:   dbg
+      release: rel
+    default: {goto: unknown}
+  - {id: dbg,     kind: exit, message: "debug"}
+  - {id: rel,     kind: exit, message: "release"}
+  - {id: unknown, kind: exit, status: failure, message: "unknown"}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Message != "release" {
+		t.Errorf("message = %q, want release", res.Message)
+	}
+	// No model call was needed for the branch itself.
+	if client.calls != 1 {
+		t.Errorf("calls = %d, want 1", client.calls)
+	}
+}
+
+func TestRecipeCallAndForeach(t *testing.T) {
+	client := &scriptedClient{replies: []string{"a-out", "b-out"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/main.yaml": `
+recipe: main
+summary: s
+inputs: [items]
+steps:
+  - {id: each, kind: foreach, items: input.items, recipe: child, inputs: {thing: item}}
+  - {id: done, kind: exit, output: each}
+`,
+		"recipes/child.yaml": `
+recipe: child
+summary: s
+inputs: [thing]
+steps:
+  - {id: work, kind: generate, instruction: i, context: {t: input.thing}}
+  - {id: out,  kind: exit, output: work}
+`,
+	})
+	res := f.run(t, "main", "- one\n- two")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if client.calls != 2 {
+		t.Errorf("calls = %d, want 2 (one per item)", client.calls)
+	}
+	if !strings.Contains(res.Output.Text, "a-out") || !strings.Contains(res.Output.Text, "b-out") {
+		t.Errorf("output = %q", res.Output.Text)
+	}
+}
+
+func TestBudgetStopsTheRun(t *testing.T) {
+	client := &scriptedClient{replies: []string{"1", "2", "3", "4", "5"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+limits: {steps: 2}
+steps:
+  - {id: one,   kind: generate, instruction: i}
+  - {id: two,   kind: generate, instruction: i}
+  - {id: three, kind: generate, instruction: i}
+  - {id: done,  kind: exit}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure || !strings.Contains(res.Message, "budget: steps") {
+		t.Errorf("status = %v message = %q", res.Status, res.Message)
+	}
+}
+
+func TestTokenBudgetStopsBeforeTheNextCall(t *testing.T) {
+	client := &scriptedClient{replies: []string{"1", "2", "3"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+limits: {tokens: 10}
+steps:
+  - {id: one, kind: generate, instruction: i}
+  - {id: two, kind: generate, instruction: i}
+  - {id: done, kind: exit}
+`,
+	})
+	res := f.run(t, "a")
+	if !strings.Contains(res.Message, "budget: tokens") {
+		t.Errorf("message = %q", res.Message)
+	}
+	// The budget stopped the second call rather than reporting it after the tokens were spent.
+	if client.calls != 1 {
+		t.Errorf("calls = %d, want 1", client.calls)
+	}
+}
+
+func TestInterruptionEndsTheRun(t *testing.T) {
+	client := &scriptedClient{replies: []string{"one"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": "recipe: a\nsummary: s\nsteps:\n  - {id: one, kind: generate, instruction: i}\n  - {id: done, kind: exit}\n",
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	res := f.runner.Run(ctx, Request{Root: f.root, Recipe: "a"})
+	if !res.Interrupted || res.Message != "interrupted" {
+		t.Errorf("res = %+v", res)
+	}
+}
+
+func TestSplitInputs(t *testing.T) {
+	two := &recipes.Recipe{Name: "r", Inputs: []recipes.Input{{Name: "kind"}, {Name: "task"}}}
+	got, err := SplitInputs(two, []string{"app", "make", "a", "thing"}, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Every input but the last takes one word; the last takes the rest.
+	if got["kind"] != "app" || got["task"] != "make a thing" {
+		t.Errorf("got %+v", got)
+	}
+
+	// An input with a default is optional and never filled positionally.
+	withDef := &recipes.Recipe{Name: "r", Inputs: []recipes.Input{
+		{Name: "task"}, {Name: "mode", Default: "debug", HasDef: true},
+	}}
+	got, err = SplitInputs(withDef, []string{"do", "it"}, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["task"] != "do it" || got["mode"] != "debug" {
+		t.Errorf("got %+v", got)
+	}
+	// --in fills it.
+	got, _ = SplitInputs(withDef, []string{"do", "it"}, map[string]string{"mode": "release"}, "")
+	if got["mode"] != "release" {
+		t.Errorf("--in should win: %+v", got)
+	}
+	// -f joins the last input.
+	got, _ = SplitInputs(withDef, []string{"do"}, nil, "extra text")
+	if !strings.Contains(got["mode"], "extra") && !strings.Contains(got["task"], "extra") {
+		t.Errorf("-f text should join an input: %+v", got)
+	}
+	// A missing required input says how to call it.
+	if _, err := SplitInputs(two, nil, nil, ""); err == nil || !strings.Contains(err.Error(), "Usage:") {
+		t.Errorf("err = %v", err)
+	}
+	// --in for an undeclared input is an error.
+	if _, err := SplitInputs(two, []string{"a", "b"}, map[string]string{"nope": "x"}, ""); err == nil {
+		t.Error("an undeclared --in must be refused")
+	}
+}
+
+func TestSplitItems(t *testing.T) {
+	cases := []struct {
+		in   string
+		want []string
+	}{
+		{"one\ntwo", []string{"one", "two"}},
+		{"- one\n- two", []string{"one", "two"}},
+		{"* one\n+ two", []string{"one", "two"}},
+		{"1. one\n2) two", []string{"one", "two"}},
+		{"one\n\n\ntwo\n", []string{"one", "two"}},
+		{`["one","two"]`, []string{"one", "two"}},
+		{"  one  \n  two  ", []string{"one", "two"}},
+	}
+	for _, c := range cases {
+		got := SplitItems(c.in)
+		if strings.Join(got, "|") != strings.Join(c.want, "|") {
+			t.Errorf("SplitItems(%q) = %v, want %v", c.in, got, c.want)
+		}
+	}
+}
+
+func TestExtractCodeBlock(t *testing.T) {
+	in := "Here it is:\n```go\npackage main\n```\nThat's all."
+	if got := ExtractCodeBlock(in); got != "package main" {
+		t.Errorf("got %q", got)
+	}
+	// No fence: the reply is unchanged.
+	if got := ExtractCodeBlock("package main"); got != "package main" {
+		t.Errorf("got %q", got)
+	}
+}
