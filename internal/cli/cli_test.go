@@ -156,14 +156,20 @@ func TestLintOneRecipe(t *testing.T) {
 
 func TestSplitFlags(t *testing.T) {
 	flags, words := splitFlags([]string{"demo", "--root", "/x", "--verbose", "extra"})
-	if flags["root"] != "/x" || flags["verbose"] != "true" {
+	if flags.Get("root") != "/x" || flags.Get("verbose") != "true" {
 		t.Errorf("flags = %v", flags)
 	}
 	if strings.Join(words, ",") != "demo,extra" {
 		t.Errorf("words = %v", words)
 	}
 	flags, _ = splitFlags([]string{"--root=/y"})
-	if flags["root"] != "/y" {
+	if flags.Get("root") != "/y" {
 		t.Errorf("--name=value: %v", flags)
+	}
+
+	// --in is repeatable, so every value is kept.
+	flags, _ = splitFlags([]string{"--in", "a=1", "--in", "b=2"})
+	if got := flags.all("in"); len(got) != 2 || got[0] != "a=1" || got[1] != "b=2" {
+		t.Errorf("repeated --in = %v", got)
 	}
 }

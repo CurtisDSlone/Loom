@@ -1,0 +1,11 @@
+[
+  {
+    "name": "native",
+    "kind": "openai",
+    "baseUrl": "http://172.18.160.1:11434/v1",
+    "model": "native",
+    "apiKey": "ollama",
+    "numCtx": 16384,
+    "timeoutSeconds": 180
+  }
+]

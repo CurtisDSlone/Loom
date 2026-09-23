@@ -42,6 +42,14 @@ func Main(e Env) int {
 	flags, words := splitFlags(rest)
 
 	switch verb {
+	case "run":
+		return cmdRun(e, flags, words)
+	case "trace":
+		return cmdTrace(e, flags, words)
+	case "stats":
+		return cmdStats(e, flags, words)
+	case "index":
+		return cmdIndex(e, flags, words)
 	case "lint":
 		return cmdLint(e, flags, words)
 	case "recipes":
@@ -61,17 +69,48 @@ func Main(e Env) int {
 func usage(w io.Writer) {
 	fmt.Fprint(w, `loom - a recipe engine for local and hosted models
 
-  loom lint [recipe] [--root dir]    check every recipe and tool without running anything
-  loom recipes [--root dir]          what is declared
-  loom tools [--root dir]            what is declared
+You write the steps. At each one the model produces a value - text, JSON for a
+tool's arguments, or a choice from a list you wrote - and loom decides what
+happens with it. The model never runs a tool or picks a path you did not offer.
 
-The root is --root, else LOOM_ROOT, else the nearest directory at or above
-this one holding both recipes/ and tools/tools.yaml.
+  loom run <recipe> [words...]   run it; the result on stdout, progress on stderr
+      -f <file> | -f -           append a file, or stdin, to the last input
+      --in name=value            fill an input by name (repeatable)
+      --model <name>  --ctx <n>  override the model or the window
+      --ws <path>                the workspace, relative to the root
+      --trace <file>             save every event as JSONL
+      --quiet | --verbose        less, or every prompt and reply
+
+  loom lint [recipe]             check everything without running anything
+  loom recipes                   what is declared
+  loom tools                     what is declared
+  loom trace <file> [--step id]  replay a saved run
+  loom stats <file|dir|glob>...  totals across saved runs
+  loom index [dir...] [--force]  build the search index for a corpus
+
+  --root <dir> applies to all of them. The root is --root, else LOOM_ROOT, else
+  the nearest directory at or above this one holding recipes/ and tools/tools.yaml.
+
+Models are configured in models.json: a list of profiles, each with a name, a
+kind (openai or claude), a model, and an apiKey or apiKeyEnv.
 `)
 }
 
-// flagSet is the parsed --name value / --name=value pairs.
-type flagSet map[string]string
+// flagSet is the parsed --name value / --name=value pairs. A flag given more than once keeps
+// every value, since --in is repeatable.
+type flagSet map[string][]string
+
+// Get returns the last value for a flag, which is what a single-valued flag means.
+func (f flagSet) Get(name string) string {
+	v := f[name]
+	if len(v) == 0 {
+		return ""
+	}
+	return v[len(v)-1]
+}
+
+// all returns every value given for a flag.
+func (f flagSet) all(name string) []string { return f[name] }
 
 // valueFlags take a value. Every other flag is a switch.
 //
@@ -93,15 +132,15 @@ func splitFlags(args []string) (flagSet, []string) {
 		}
 		name := strings.TrimPrefix(a, "--")
 		if eq := strings.IndexByte(name, '='); eq >= 0 {
-			flags[name[:eq]] = name[eq+1:]
+			flags[name[:eq]] = append(flags[name[:eq]], name[eq+1:])
 			continue
 		}
 		if valueFlags[name] && i+1 < len(args) {
-			flags[name] = args[i+1]
+			flags[name] = append(flags[name], args[i+1])
 			i++
 			continue
 		}
-		flags[name] = "true"
+		flags[name] = append(flags[name], "true")
 	}
 	return flags, words
 }
@@ -115,7 +154,7 @@ type loaded struct {
 }
 
 func load(e Env, flags flagSet) (*loaded, int) {
-	root, err := config.FindRoot(flags["root"], e.Getenv, e.Cwd)
+	root, err := config.FindRoot(flags.Get("root"), e.Getenv, e.Cwd)
 	if err != nil {
 		fmt.Fprintf(e.Stderr, "loom: %v\n", err)
 		return nil, ExitUsage
