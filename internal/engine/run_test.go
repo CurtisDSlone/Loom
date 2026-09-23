@@ -612,3 +612,45 @@ steps:
 		t.Errorf("message = %q, want the choice's own target to win", res.Message)
 	}
 }
+
+// A defaulted argument the model leaves out must still be readable as <id>.<arg> by a later step.
+// The model is not asked for it (it is not in the schema's required list), so a recipe that reads
+// the field would otherwise fail over a value that was never in doubt.
+func TestFillsAppliesDefaultsToOutput(t *testing.T) {
+	// The reply gives `name` only; `kind` has a default.
+	client := &scriptedClient{replies: []string{`{"name":"log_parser"}`}}
+	f := newFixture(t, client, map[string]string{
+		"tools/mk.sh": "#!/bin/sh\necho \"made $*\"\n",
+		"tools/tools.yaml": `
+tools:
+  - name: mk
+    description: Make a project.
+    script: tools/mk.sh
+    args:
+      name:
+        description: The name.
+        pattern: "^[a-z][a-z0-9_]*$"
+      kind:
+        description: cmd or library.
+        enum: [cmd, library]
+        default: cmd
+`,
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+inputs: [task]
+steps:
+  - {id: plan,   kind: generate, instruction: i, fills: mk, context: {t: input.task}}
+  - {id: create, kind: tool, tool: mk, args: {name: plan.name, kind: plan.kind}}
+  - {id: done,   kind: exit, output: create}
+`,
+	})
+	res := f.run(t, "a", "parse logs")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	// The default reached the tool through the recipe's own reference.
+	if !strings.Contains(res.Output.Text, "--kind=cmd") {
+		t.Errorf("output = %q, want the default kind to have been passed", res.Output.Text)
+	}
+}

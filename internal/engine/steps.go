@@ -136,11 +136,18 @@ func buildOutput(text string, extract recipes.Extract, tool *tools.Tool) (*StepO
 	}
 	// The same check the runner will make, made now so the failure names the step rather than
 	// the tool.
+	obj, _ := v.(map[string]any)
 	for _, a := range tool.Args {
 		val, given := values[a.Name]
 		if !given || val == "" {
 			if a.Required && !a.HasDefault {
 				return nil, fmt.Errorf("the reply has no value for %q", a.Name)
+			}
+			// A defaulted argument the model left out is filled in here, not just when the tool
+			// runs. A later step reads <id>.<arg>, and a field that exists for the tool but not
+			// for the recipe would fail a step over a value that was never in doubt.
+			if a.HasDefault && obj != nil {
+				obj[a.Name] = a.Default
 			}
 			continue
 		}

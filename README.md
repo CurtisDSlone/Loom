@@ -24,25 +24,41 @@ Go 1.26 or later. No other dependency.
 
 ## Configure a model
 
-`models.json` at the root, or `~/.config/loom/models.json`:
+`models.json` at the root, or `~/.config/loom/models.json`. It is a list of profiles:
 
 ```json
 [
-  { "name": "native", "kind": "openai", "baseUrl": "http://localhost:11434/v1",
-    "model": "qwen3-coder", "apiKey": "ollama", "numCtx": 16384 },
-  { "name": "claude", "kind": "claude", "model": "claude-opus-4-8",
-    "apiKeyEnv": "ANTHROPIC_API_KEY" }
+  { "name": "fast",  "kind": "openai", "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "deepseek/deepseek-v4.1-flash", "apiKeyEnv": "OPENROUTER_API_KEY", "numCtx": 32768 },
+  { "name": "best",  "kind": "openai", "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "anthropic/claude-opus-5.5",    "apiKeyEnv": "OPENROUTER_API_KEY", "numCtx": 200000 }
 ]
 ```
 
-`kind` is `openai` (any OpenAI-compatible endpoint, which is how loom reaches Ollama) or `claude`.
-The key is `apiKey` outright, or `apiKeyEnv` naming an environment variable.
+`kind` is `openai` — any OpenAI-compatible endpoint, which covers OpenRouter, a local Ollama's
+`/v1`, and most hosted providers — or `claude` for the Anthropic Messages API directly.
 
-`numCtx` is configured rather than negotiated: Ollama's `/v1` endpoint accepts a `num_ctx` option
-and ignores it, and the fit stage needs a number to size context against.
+The key is `apiKeyEnv` naming an environment variable (preferred: the key stays out of the file), or
+`apiKey` outright. Keep the key in a file and export it from your shell profile:
 
-> **On WSL talking to Ollama on the Windows host:** `localhost` does not reach it; the host is the
-> default gateway. `baseUrl` should be `http://$(ip route show default | awk '{print $3}'):11434/v1`.
+```sh
+export OPENROUTER_API_KEY="$(cat ~/.secret/openrouter)"    # chmod 600 that file
+```
+
+The first profile is the default. `--model <name>` picks another per run, and a recipe or a step
+can name one so a cheap model routes and an expensive one writes.
+
+### numCtx is a spending cap
+
+`numCtx` is the window the fit stage sizes context against, and on a hosted provider it is a
+budget rather than a hardware limit. A million-token window sounds free until one full prompt costs
+four dollars, so set it to what a step actually needs.
+
+Too much context is refused **before the request is sent** — the trace shows `0 model calls` — so a
+runaway `read` or `find` costs nothing rather than the whole window.
+
+Constrained decoding (`fills` and `choose`) needs a model that supports `response_format`. Most do;
+some `:free` variants on OpenRouter do not, and they will fail those step kinds.
 
 ## Layout
 
@@ -152,3 +168,18 @@ shapes are `generate(fills) -> tool -> generate`, `choose` to route, `foreach` t
 
 That is a deliberate trade, inherited from the C# engine this is a port of: a local model does not
 drive an agent loop reliably, and a recipe that cannot loop is one you can read and predict.
+
+## Running against a local model
+
+A local Ollama serves an OpenAI-compatible endpoint at `/v1`, so it is the same `openai` kind:
+
+```json
+{ "name": "local", "kind": "openai", "baseUrl": "http://localhost:11434/v1",
+  "model": "qwen3-coder", "apiKey": "ollama", "numCtx": 16384 }
+```
+
+> **On WSL talking to Ollama on the Windows host:** `localhost` does not reach it; the host is the
+> default gateway. Use `http://$(ip route show default | awk '{print $3}'):11434/v1`.
+
+Ollama's `/v1` accepts a `num_ctx` option and ignores it, which is the other reason `numCtx` is
+configured rather than negotiated.
