@@ -1,0 +1,21 @@
+recipe: go
+summary: Write a Go compilation unit for a task, check it with gofmt and vet, repair once.
+inputs: [task]
+options: {temperature: 0.2}
+
+steps:
+  - id: code
+    kind: generate
+    instruction_file: context/prompts/go.md
+    extract: code_block
+    context:
+      task: input.task
+      rules: {file: context/go-style.md, max_chars: 4000, fit: cut}
+    check:
+      tool: go_check
+      stdin: code
+      repair: {attempts: 1}
+    on_fail: failed
+
+  - {id: done,   kind: exit, output: code}
+  - {id: failed, kind: exit, status: failure, message: "did not pass gofmt and go vet after one repair"}

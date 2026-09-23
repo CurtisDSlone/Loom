@@ -1,0 +1,12 @@
+# Every command a recipe may run. The model only supplies argument values; the engine inserts them
+# and starts the process with an argv array, never through a shell.
+
+timeout: 60s
+
+tools:
+  - name: go_check
+    description: >
+      Format-check and vet a Go compilation unit read from stdin.
+      Prints OK, or the gofmt and go vet diagnostics.
+    script: tools/go_check.sh
+    stdin: true
