@@ -1,0 +1,12 @@
+recipe: search
+summary: Show the knowledge-base documents that best match a question, with no model call.
+inputs: [question]
+
+# No generate step, so no model is called and nothing is spent: the exit's output IS the search.
+# Use it to see what a corpus would hand a recipe before paying for the run.
+#
+#   loom run search how do I wrap an error
+#   loom run search --trace t.jsonl ... && loom stats t.jsonl    # the scores
+
+steps:
+  - {id: done, kind: exit, output: {find: kb/go, query: input.question, k: 3, max_chars: 4000}}

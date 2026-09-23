@@ -1,0 +1,37 @@
+recipe: gorun
+summary: Write a Go unit, with the base runbook always and the supplemental the task calls for.
+inputs: [task]
+options: {temperature: 0.2}
+
+# The layering this harness is built around, in one step:
+#
+#   rules         the base runbook, bound by NAME - read on every run, holds what is true of
+#                 every Go unit
+#   supplemental  bound by a SEARCH against the task - only the runbook the task actually calls
+#                 for is paid for, and a task about strings never pays for the goroutine rules
+#
+# See context/runbooks/README.md for the convention, and `loom stats` for which supplementals a
+# corpus is actually contributing.
+
+steps:
+  - id: code
+    kind: generate
+    instruction_file: context/prompts/go.md
+    extract: code_block
+    context:
+      task: input.task
+      rules: {file: context/runbooks/go.md, max_chars: 4000, fit: cut}
+      supplemental:
+        find: context/runbooks/supplemental
+        query: input.task
+        k: 1
+        max_chars: 3000
+        fit: drop
+    check:
+      tool: go_check
+      stdin: code
+      repair: {attempts: 1}
+    on_fail: failed
+
+  - {id: done,   kind: exit, output: code}
+  - {id: failed, kind: exit, status: failure, message: "did not pass gofmt and go vet after one repair"}

@@ -2,8 +2,12 @@
 # ./bin/loom works from the root with no --root.
 bin/
 .index/
-workspace/
 *.jsonl
+
+# The workspace holds whatever the last run made - an output, not a source. Its README is tracked
+# so the directory exists in a fresh clone and explains itself; nothing else in it is.
+workspace/*
+!workspace/README.md
 
 # Working context: notes, plans and anything else kept for the next session rather than for a
 # reader of the repo. Nothing here is the source of truth for anything.
