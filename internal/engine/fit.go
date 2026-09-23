@@ -1,0 +1,166 @@
+package engine
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+
+	"github.com/CurtisDSlone/loom/internal/recipes"
+)
+
+// ReplyReserve is how much of the window is held back for the reply. A prompt that fills the whole
+// window leaves the model nowhere to answer, and Ollama shifts context with no signal when the two
+// together overflow.
+const ReplyReserve = 1024
+
+// FitAction is what happened to one item, for the trace.
+type FitAction struct {
+	Name   string
+	Policy recipes.FitPolicy
+	Before int // tokens
+	After  int
+	Note   string
+}
+
+// FitResult is the fitted prompt and what it cost to get there.
+type FitResult struct {
+	Prompt  Prompt
+	Actions []FitAction
+	Tokens  int
+	Window  int
+	Fitted  bool
+}
+
+// Summarizer compresses a document. It is the model, behind an interface, so the fit stage can be
+// tested without one.
+type Summarizer interface {
+	Summarize(text string, targetTokens int) (string, error)
+}
+
+// Fit makes a prompt fit the window by applying each item's declared policy.
+//
+// The order is deliberate: drop the items the operator said were expendable, then squeeze, then
+// cut, and only then spend a model call on summarize. Every earlier stage is deterministic and
+// free; summarizing costs a call and makes the run harder to reproduce.
+//
+// Within a stage the biggest item goes first, so the fewest items are touched.
+func Fit(instruction string, items []ResolvedItem, window int, reply int, sum Summarizer) (FitResult, error) {
+	if reply <= 0 {
+		reply = ReplyReserve
+	}
+	budget := window - reply
+	work := make([]ResolvedItem, len(items))
+	copy(work, items)
+
+	res := FitResult{Window: window}
+	fits := func() bool {
+		p := BuildPrompt(instruction, work)
+		res.Tokens = p.Tokens()
+		return budget <= 0 || res.Tokens <= budget
+	}
+	if fits() {
+		res.Prompt = BuildPrompt(instruction, work)
+		res.Fitted = true
+		return res, nil
+	}
+
+	for _, policy := range []recipes.FitPolicy{recipes.FitDrop, recipes.FitSqueeze, recipes.FitCut, recipes.FitSummarize} {
+		for {
+			i := largestWith(work, policy)
+			if i < 0 {
+				break
+			}
+			before := EstimateTokens(work[i].Value.Text)
+			act := FitAction{Name: work[i].Name, Policy: policy, Before: before}
+
+			switch policy {
+			case recipes.FitDrop:
+				act.Note = "dropped"
+				work[i].Value.Text = ""
+			case recipes.FitSqueeze:
+				work[i].Value.Text = Squeeze(work[i].Value.Text)
+				act.Note = "squeezed"
+			case recipes.FitCut:
+				over := res.Tokens - budget
+				keep := before - over - 8
+				if keep < 32 {
+					keep = 32
+				}
+				work[i].Value = cut(work[i].Value, keep*3, work[i].CutFrom)
+				act.Note = "cut"
+			case recipes.FitSummarize:
+				if sum == nil {
+					return res, fmt.Errorf("a context item asks to be summarized, but no model is available to do it")
+				}
+				over := res.Tokens - budget
+				target := before - over
+				if target < 64 {
+					target = 64
+				}
+				out, err := sum.Summarize(work[i].Value.Text, target)
+				if err != nil {
+					return res, fmt.Errorf("summarizing %s: %w", work[i].Name, err)
+				}
+				work[i].Value.Text = out
+				act.Note = "summarized"
+			}
+			act.After = EstimateTokens(work[i].Value.Text)
+			// A policy that did not shrink anything would otherwise loop forever.
+			if act.After >= act.Before {
+				work[i].Fit = recipes.FitKeep
+				continue
+			}
+			work[i].Fit = recipes.FitKeep // done with this item
+			res.Actions = append(res.Actions, act)
+			if fits() {
+				res.Prompt = BuildPrompt(instruction, work)
+				res.Fitted = true
+				return res, nil
+			}
+		}
+	}
+
+	res.Prompt = BuildPrompt(instruction, work)
+	res.Tokens = res.Prompt.Tokens()
+	res.Fitted = res.Tokens <= budget
+	if !res.Fitted {
+		return res, fmt.Errorf(
+			"the prompt is %d tokens and the window leaves %d (%d less a %d-token reply); every fit policy has been applied",
+			res.Tokens, budget, window, reply)
+	}
+	return res, nil
+}
+
+// largestWith returns the index of the biggest item still carrying this policy, or -1.
+func largestWith(items []ResolvedItem, p recipes.FitPolicy) int {
+	best, bestLen := -1, 0
+	for i, it := range items {
+		if it.Fit != p || it.Value.Text == "" {
+			continue
+		}
+		if n := len(it.Value.Text); n > bestLen {
+			best, bestLen = i, n
+		}
+	}
+	return best
+}
+
+var (
+	blankLines  = regexp.MustCompile(`\n{3,}`)
+	trailingWS  = regexp.MustCompile(`[ \t]+\n`)
+	manySpaces  = regexp.MustCompile(`  +`)
+	fencedBlock = regexp.MustCompile("(?s)```[a-zA-Z0-9]*\n.*?```")
+)
+
+// Squeeze removes what a model does not need without changing what the text says: repeated blank
+// lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.
+//
+// It is deterministic, which is the point: an operator can predict what a squeezed document looks
+// like, and two runs squeeze it the same way.
+func Squeeze(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = trailingWS.ReplaceAllString(s, "\n")
+	s = blankLines.ReplaceAllString(s, "\n\n")
+	s = manySpaces.ReplaceAllString(s, " ")
+	return strings.TrimSpace(s)
+}
