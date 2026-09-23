@@ -10,10 +10,29 @@ import (
 	"github.com/CurtisDSlone/loom/internal/recipes"
 )
 
-// ReplyReserve is how much of the window is held back for the reply. A prompt that fills the whole
-// window leaves the model nowhere to answer, and Ollama shifts context with no signal when the two
-// together overflow.
-const ReplyReserve = 1024
+// ReplyReserve is the smallest room held back for a reply, and MaxReplyReserve the largest the
+// engine chooses on its own.
+//
+// A prompt that fills the whole window leaves the model nowhere to answer, and a server shifts
+// context mid-reply with no signal when the two together overflow - the reply simply loses its
+// beginning. The reserve scales with the window rather than being flat, because a quarter of 4k is
+// a short answer and a quarter of a million is more than any step needs.
+const (
+	ReplyReserve    = 1024
+	MaxReplyReserve = 2048
+)
+
+// ReserveFor is the room held back for a reply when a recipe does not name one.
+func ReserveFor(window int) int {
+	r := window / 4
+	if r > MaxReplyReserve {
+		r = MaxReplyReserve
+	}
+	if r < ReplyReserve {
+		r = ReplyReserve
+	}
+	return r
+}
 
 // FitAction is what happened to one item, for the trace.
 type FitAction struct {

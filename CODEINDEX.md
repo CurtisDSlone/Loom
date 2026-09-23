@@ -131,19 +131,18 @@ Package config finds the loom root and reads the model profiles.
 
 **kw:** context · binding · resolve · reference · file · read · find · env · literal · cut · label · document · file_at
 
-- `Resolved` (type :20) — Resolved is one binding turned into text, with what it cost.
-- `ResolvedItem` (type :29) — ResolvedItem is one named context item, with the policy for making it fit.
-- `Scope` (type :37) — Scope is everything resolving a binding may read.
-- `ContextError` (type :47) — ContextError is a binding that could not be resolved.
-- `Error` (method :49)
-- `ResolveValue` (func :56) — ResolveValue turns one binding into text.
-- `ResolveContext` (func :88) — ResolveContext resolves a step's context items in the order the operator wrote them.
-- `resolveRef` (func :102)
-- `resolveFileAt` (func :154) — resolveFileAt reads a file whose path came from an input.
-- `resolveRead` (func :180) — resolveRead returns whole named documents: a path, a glob, or a list of them.
-- `resolveFind` (func :224) — resolveFind ranks every document under a directory against a query and returns the best k.
-- `CutMarker` (const :305) — CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.
-- `cut` (func :308) — cut trims a value to max_chars from the declared end, leaving a visible marker.
+- `Resolved` (type :22) — Resolved is one binding turned into text, with what it cost.
+- `ResolvedItem` (type :36) — ResolvedItem is one named context item, with the policy for making it fit.
+- `Scope` (type :44) — Scope is everything resolving a binding may read.
+- `ContextError` (type :54) — ContextError is a binding that could not be resolved.
+- `Error` (method :56)
+- `ResolveValue` (func :63) — ResolveValue turns one binding into text.
+- `ResolveContext` (func :98) — ResolveContext resolves a step's context items in the order the operator wrote them.
+- `resolveRef` (func :112)
+- `resolveFileAt` (func :164) — resolveFileAt reads a file whose path came from an input.
+- `resolveRead` (func :190) — resolveRead returns whole named documents: a path, a glob, or a list of them.
+- `resolveFind` (func :234) — resolveFind ranks every document under a directory against a query and returns the best k.
+- `cut` (func :320) — cut trims a value to max_chars from the declared end, leaving a marker that says what was lost.
 
 ### `loom/internal/engine/env.go`
 
@@ -173,13 +172,15 @@ Package config finds the loom root and reads the model profiles.
 
 **kw:** fit · window · budget · drop · squeeze · cut · summarize · token · estimate · spend · overflow · context-size
 
-- `ReplyReserve` (const :16) — ReplyReserve is how much of the window is held back for the reply.
-- `FitAction` (type :19) — FitAction is what happened to one item, for the trace.
-- `FitResult` (type :28) — FitResult is the fitted prompt and what it cost to get there.
-- `Summarizer` (type :38) — Summarizer compresses a document.
-- `Fit` (func :49) — Fit makes a prompt fit the window by applying each item's declared policy.
-- `cutToFit` (func :139) — cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.
-- `Squeeze` (func :190) — Squeeze removes what a model does not need without changing what the text says: repeated blank lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.
+- `ReplyReserve` (const :21) — ReplyReserve is the smallest room held back for a reply, and MaxReplyReserve the largest the engine chooses on its own.
+- `MaxReplyReserve` (const :22) — ReplyReserve is the smallest room held back for a reply, and MaxReplyReserve the largest the engine chooses on its own.
+- `ReserveFor` (func :26) — ReserveFor is the room held back for a reply when a recipe does not name one.
+- `FitAction` (type :38) — FitAction is what happened to one item, for the trace.
+- `FitResult` (type :47) — FitResult is the fitted prompt and what it cost to get there.
+- `Summarizer` (type :57) — Summarizer compresses a document.
+- `Fit` (func :68) — Fit makes a prompt fit the window by applying each item's declared policy.
+- `cutToFit` (func :158) — cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.
+- `Squeeze` (func :209) — Squeeze removes what a model does not need without changing what the text says: repeated blank lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.
 
 ### `loom/internal/engine/gateway.go`
 
@@ -191,10 +192,10 @@ Package config finds the loom root and reads the model profiles.
 - `Defaults` (type :47) — Defaults are the settings a step inherits, most specific first.
 - `resolveModel` (method :60) — resolveModel settles which profile answers this call.
 - `Generate` (method :73) — Generate makes the call and returns the reply text.
-- `RoleTokensIn` (func :199) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
-- `looksCut` (func :215) — looksCut reports whether the server truncated the prompt before reading it.
-- `MaxSummaryChunks` (const :269) — MaxSummaryChunks bounds how much a summarize policy can cost.
-- `Summarize` (method :271)
+- `RoleTokensIn` (func :204) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
+- `looksCut` (func :220) — looksCut reports whether the server truncated the prompt before reading it.
+- `MaxSummaryChunks` (const :271) — MaxSummaryChunks bounds how much a summarize policy can cost.
+- `Summarize` (method :273)
 
 ### `loom/internal/engine/prompt.go`
 
@@ -418,7 +419,7 @@ Package lint holds the static checks that run over recipes and tools before anyt
 
 - `Claude` (type :21) — Claude talks to the Anthropic Messages API.
 - `Name` (method :28)
-- `Generate` (method :70)
+- `Generate` (method :77)
 
 ### `loom/internal/model/model.go`
 
@@ -427,13 +428,13 @@ Package model is the one way a step reaches a language model.
 **kw:** model · interface · request · reply · schema · client · error · truncated · thinking · token
 
 - `Request` (type :17) — Request is one call: a System slot the operator wrote, an Input slot the engine assembled, and the settings that apply.
-- `Schema` (type :32) — Schema is a JSON Schema for a constrained reply.
-- `Reply` (type :39) — Reply is what came back.
-- `Truncated` (method :49) — Truncated reports whether the model stopped because it ran out of room rather than because it was done.
-- `Client` (type :55) — Client is a provider.
-- `Error` (type :61) — Error is a model call that failed, with enough to tell the operator what to do.
-- `Error` (method :67)
-- `ErrTruncated` (var :76) — ErrTruncated is returned when a reply stopped for lack of room.
+- `Schema` (type :36) — Schema is a JSON Schema for a constrained reply.
+- `Reply` (type :43) — Reply is what came back.
+- `Truncated` (method :53) — Truncated reports whether the model stopped because it ran out of room rather than because it was done.
+- `Client` (type :59) — Client is a provider.
+- `Error` (type :65) — Error is a model call that failed, with enough to tell the operator what to do.
+- `Error` (method :71)
+- `ErrTruncated` (var :80) — ErrTruncated is returned when a reply stopped for lack of room.
 
 ### `loom/internal/model/openai.go`
 
@@ -441,7 +442,7 @@ Package model is the one way a step reaches a language model.
 
 - `OpenAI` (type :22) — OpenAI talks to any OpenAI-compatible chat-completions endpoint.
 - `Name` (method :29)
-- `Generate` (method :58)
+- `Generate` (method :67)
 
 ### `loom/internal/model/router.go`
 

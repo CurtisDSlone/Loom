@@ -654,3 +654,35 @@ steps:
 		t.Errorf("output = %q, want the default kind to have been passed", res.Output.Text)
 	}
 }
+
+// num_predict is always sent. A server told nothing keeps generating until it runs into the window
+// and shifts the context out from under itself, with no sign in the reply that it happened.
+func TestNumPredictIsAlwaysSent(t *testing.T) {
+	client := &scriptedClient{replies: []string{"ok"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": "recipe: a\nsummary: s\nsteps:\n  - {id: x, kind: generate, instruction: i}\n  - {id: done, kind: exit}\n",
+	})
+	if res := f.run(t, "a"); res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v", res.Status)
+	}
+	if client.lastReq.NumPredict == nil {
+		t.Fatal("num_predict must be sent even when the recipe names none")
+	}
+	if *client.lastReq.NumPredict < ReplyReserve {
+		t.Errorf("num_predict = %d, want at least the floor", *client.lastReq.NumPredict)
+	}
+}
+
+// think: reaches the provider rather than being parsed and dropped.
+func TestThinkReachesTheProvider(t *testing.T) {
+	client := &scriptedClient{replies: []string{"ok"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": "recipe: a\nsummary: s\noptions: {think: true}\nsteps:\n  - {id: x, kind: generate, instruction: i}\n  - {id: done, kind: exit}\n",
+	})
+	if res := f.run(t, "a"); res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if client.lastReq.Think == nil || !*client.lastReq.Think {
+		t.Errorf("think = %v, want true - a recipe key that does nothing is worse than none", client.lastReq.Think)
+	}
+}

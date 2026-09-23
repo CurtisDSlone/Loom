@@ -39,12 +39,21 @@ type oaRequest struct {
 	Temperature    *float64    `json:"temperature,omitempty"`
 	MaxTokens      *int        `json:"max_tokens,omitempty"`
 	ResponseFormat any         `json:"response_format,omitempty"`
+
+	// Ollama and OpenRouter both read a top-level "think" on their OpenAI-compatible endpoints;
+	// a server that does not know it ignores it.
+	Think *bool `json:"think,omitempty"`
 }
 
 type oaResponse struct {
 	Choices []struct {
-		Message      oaMessage `json:"message"`
-		FinishReason string    `json:"finish_reason"`
+		Message struct {
+			Role             string `json:"role"`
+			Content          string `json:"content"`
+			Reasoning        string `json:"reasoning"`
+			ReasoningContent string `json:"reasoning_content"`
+		} `json:"message"`
+		FinishReason string `json:"finish_reason"`
 	} `json:"choices"`
 	Usage struct {
 		PromptTokens     int `json:"prompt_tokens"`
@@ -64,6 +73,7 @@ func (c OpenAI) Generate(ctx context.Context, req Request) (Reply, error) {
 		Model:       model,
 		Temperature: req.Temperature,
 		MaxTokens:   req.NumPredict,
+		Think:       req.Think,
 	}
 	if req.System != "" {
 		body.Messages = append(body.Messages, oaMessage{Role: "system", Content: req.System})
@@ -136,6 +146,12 @@ func (c OpenAI) Generate(ctx context.Context, req Request) (Reply, error) {
 		PromptTokens: out.Usage.PromptTokens,
 		ReplyTokens:  out.Usage.CompletionTokens,
 		FinishReason: out.Choices[0].FinishReason,
+	}
+	// Providers spell separate reasoning two ways. It is shown and traced, never output.
+	if t := out.Choices[0].Message.Reasoning; t != "" {
+		r.Thinking = t
+	} else if t := out.Choices[0].Message.ReasoningContent; t != "" {
+		r.Thinking = t
 	}
 	if r.Truncated() {
 		return r, fmt.Errorf("model %s: %w after %d tokens", model, ErrTruncated, r.ReplyTokens)

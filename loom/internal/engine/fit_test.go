@@ -206,3 +206,19 @@ func TestCutKeepsTheOtherItems(t *testing.T) {
 		t.Error("a keep item was lost while cutting another")
 	}
 }
+
+// The reserve scales with the window: a quarter of 4k is a short answer, a quarter of a million is
+// more than any step needs.
+func TestReserveFor(t *testing.T) {
+	cases := map[int]int{
+		2048:    ReplyReserve,    // a small window still gets the floor
+		4096:    ReplyReserve,    // 1024 is exactly the floor
+		8192:    MaxReplyReserve, // a quarter, capped
+		200_000: MaxReplyReserve,
+	}
+	for window, want := range cases {
+		if got := ReserveFor(window); got != want {
+			t.Errorf("ReserveFor(%d) = %d, want %d", window, got, want)
+		}
+	}
+}

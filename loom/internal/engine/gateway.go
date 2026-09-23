@@ -88,10 +88,14 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		window = *opts.NumCtx
 	}
 
-	reserve := ReplyReserve
-	if opts.NumPredict != nil && *opts.NumPredict > reserve {
+	// The reserve is what the reply may spend, and it is ALWAYS sent: a server told nothing keeps
+	// generating until it runs into the window and shifts the context out from under itself, with
+	// no sign in the reply that it happened.
+	reserve := ReserveFor(window)
+	if opts.NumPredict != nil && *opts.NumPredict > 0 {
 		reserve = *opts.NumPredict
 	}
+	numPredict := reserve
 
 	// The budget is checked before the call, so it stops the call rather than reporting it after
 	// the tokens are already spent.
@@ -144,13 +148,14 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 	call.Trace.Emit("model.called", map[string]any{
 		"model": name, "promptTokens": prompt.Tokens(), "window": window,
 		"schema": call.Schema != nil, "purpose": purposeOf(call),
-		"options": optionsOf(opts, window),
+		"options": optionsOf(opts, window, reserve),
 	})
 
 	start := time.Now()
 	reply, err := client.Generate(ctx, model.Request{
 		System: prompt.System, Input: prompt.Input,
-		NumCtx: window, Temperature: opts.Temperature, NumPredict: opts.NumPredict,
+		NumCtx: window, Temperature: opts.Temperature, NumPredict: &numPredict,
+		Think:  opts.Think,
 		Schema: call.Schema,
 	})
 	if err != nil {
@@ -239,13 +244,10 @@ func purposeOf(call ModelCall) string {
 
 // optionsOf records what was actually sent, which is how an operator confirms a recipe's settings
 // took effect.
-func optionsOf(o recipes.Options, window int) map[string]any {
-	out := map[string]any{"num_ctx": window}
+func optionsOf(o recipes.Options, window, reserve int) map[string]any {
+	out := map[string]any{"num_ctx": window, "num_predict": reserve}
 	if o.Temperature != nil {
 		out["temperature"] = *o.Temperature
-	}
-	if o.NumPredict != nil {
-		out["num_predict"] = *o.NumPredict
 	}
 	if o.Think != nil {
 		out["think"] = *o.Think

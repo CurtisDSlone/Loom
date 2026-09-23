@@ -837,7 +837,7 @@
         {
           "name": "Resolved",
           "kind": "type",
-          "line": 20,
+          "line": 22,
           "doc": "Resolved is one binding turned into text, with what it cost.",
           "keywords": [
             "binding",
@@ -850,7 +850,7 @@
         {
           "name": "ResolvedItem",
           "kind": "type",
-          "line": 29,
+          "line": 36,
           "doc": "ResolvedItem is one named context item, with the policy for making it fit.",
           "keywords": [
             "context",
@@ -866,7 +866,7 @@
         {
           "name": "Scope",
           "kind": "type",
-          "line": 37,
+          "line": 44,
           "doc": "Scope is everything resolving a binding may read.",
           "keywords": [
             "binding",
@@ -882,7 +882,7 @@
         {
           "name": "ContextError",
           "kind": "type",
-          "line": 47,
+          "line": 54,
           "doc": "ContextError is a binding that could not be resolved.",
           "keywords": [
             "applies",
@@ -898,14 +898,14 @@
         {
           "name": "Error",
           "kind": "method",
-          "line": 49,
+          "line": 56,
           "doc": "",
           "keywords": null
         },
         {
           "name": "ResolveValue",
           "kind": "func",
-          "line": 56,
+          "line": 63,
           "doc": "ResolveValue turns one binding into text.",
           "keywords": [
             "binding",
@@ -919,7 +919,7 @@
         {
           "name": "ResolveContext",
           "kind": "func",
-          "line": 88,
+          "line": 98,
           "doc": "ResolveContext resolves a step's context items in the order the operator wrote them.",
           "keywords": [
             "context",
@@ -935,7 +935,7 @@
         {
           "name": "resolveRef",
           "kind": "func",
-          "line": 102,
+          "line": 112,
           "doc": "",
           "keywords": [
             "ref",
@@ -945,7 +945,7 @@
         {
           "name": "resolveFileAt",
           "kind": "func",
-          "line": 154,
+          "line": 164,
           "doc": "resolveFileAt reads a file whose path came from an input.",
           "keywords": [
             "came",
@@ -961,7 +961,7 @@
         {
           "name": "resolveRead",
           "kind": "func",
-          "line": 180,
+          "line": 190,
           "doc": "resolveRead returns whole named documents: a path, a glob, or a list of them.",
           "keywords": [
             "closing",
@@ -977,7 +977,7 @@
         {
           "name": "resolveFind",
           "kind": "func",
-          "line": 224,
+          "line": 234,
           "doc": "resolveFind ranks every document under a directory against a query and returns the best k.",
           "keywords": [
             "against",
@@ -991,35 +991,19 @@
           ]
         },
         {
-          "name": "CutMarker",
-          "kind": "const",
-          "line": 305,
-          "doc": "CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.",
-          "keywords": [
-            "behind",
-            "cut",
-            "cutmarker",
-            "happened",
-            "leaves",
-            "marker",
-            "model",
-            "operator"
-          ]
-        },
-        {
           "name": "cut",
           "kind": "func",
-          "line": 308,
-          "doc": "cut trims a value to max_chars from the declared end, leaving a visible marker.",
+          "line": 320,
+          "doc": "cut trims a value to max_chars from the declared end, leaving a marker that says what was lost.",
           "keywords": [
+            "boundary",
+            "character",
+            "close",
             "cut",
             "declared",
+            "document",
             "end",
-            "leaving",
-            "marker",
-            "max_chars",
-            "trims",
-            "value"
+            "ending"
           ]
         }
       ]
@@ -1319,23 +1303,55 @@
         {
           "name": "ReplyReserve",
           "kind": "const",
-          "line": 16,
-          "doc": "ReplyReserve is how much of the window is held back for the reply.",
+          "line": 21,
+          "doc": "ReplyReserve is the smallest room held back for a reply, and MaxReplyReserve the largest the engine chooses on its own.",
           "keywords": [
             "answer",
             "back",
-            "context",
-            "fills",
-            "held",
-            "leaves",
+            "beginning",
+            "chooses",
+            "quarter",
             "reply",
+            "reserve",
             "window"
+          ]
+        },
+        {
+          "name": "MaxReplyReserve",
+          "kind": "const",
+          "line": 22,
+          "doc": "ReplyReserve is the smallest room held back for a reply, and MaxReplyReserve the largest the engine chooses on its own.",
+          "keywords": [
+            "answer",
+            "back",
+            "beginning",
+            "chooses",
+            "quarter",
+            "reply",
+            "reserve",
+            "window"
+          ]
+        },
+        {
+          "name": "ReserveFor",
+          "kind": "func",
+          "line": 26,
+          "doc": "ReserveFor is the room held back for a reply when a recipe does not name one.",
+          "keywords": [
+            "back",
+            "held",
+            "name",
+            "recipe",
+            "reply",
+            "reserve",
+            "reservefor",
+            "room"
           ]
         },
         {
           "name": "FitAction",
           "kind": "type",
-          "line": 19,
+          "line": 38,
           "doc": "FitAction is what happened to one item, for the trace.",
           "keywords": [
             "action",
@@ -1349,7 +1365,7 @@
         {
           "name": "FitResult",
           "kind": "type",
-          "line": 28,
+          "line": 47,
           "doc": "FitResult is the fitted prompt and what it cost to get there.",
           "keywords": [
             "cost",
@@ -1363,7 +1379,7 @@
         {
           "name": "Summarizer",
           "kind": "type",
-          "line": 38,
+          "line": 57,
           "doc": "Summarizer compresses a document.",
           "keywords": [
             "behind",
@@ -1379,7 +1395,7 @@
         {
           "name": "Fit",
           "kind": "func",
-          "line": 49,
+          "line": 68,
           "doc": "Fit makes a prompt fit the window by applying each item's declared policy.",
           "keywords": [
             "applying",
@@ -1395,7 +1411,7 @@
         {
           "name": "cutToFit",
           "kind": "func",
-          "line": 139,
+          "line": 158,
           "doc": "cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.",
           "keywords": [
             "accounted",
@@ -1411,7 +1427,7 @@
         {
           "name": "Squeeze",
           "kind": "func",
-          "line": 190,
+          "line": 209,
           "doc": "Squeeze removes what a model does not need without changing what the text says: repeated blank lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.",
           "keywords": [
             "blank",
@@ -1533,7 +1549,7 @@
         {
           "name": "RoleTokensIn",
           "kind": "func",
-          "line": 199,
+          "line": 204,
           "doc": "RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.",
           "keywords": [
             "chat-template",
@@ -1549,7 +1565,7 @@
         {
           "name": "looksCut",
           "kind": "func",
-          "line": 215,
+          "line": 220,
           "doc": "looksCut reports whether the server truncated the prompt before reading it.",
           "keywords": [
             "alone",
@@ -1565,7 +1581,7 @@
         {
           "name": "MaxSummaryChunks",
           "kind": "const",
-          "line": 269,
+          "line": 271,
           "doc": "MaxSummaryChunks bounds how much a summarize policy can cost.",
           "keywords": [
             "big",
@@ -1581,7 +1597,7 @@
         {
           "name": "Summarize",
           "kind": "method",
-          "line": 271,
+          "line": 273,
           "doc": "",
           "keywords": [
             "summarize"
@@ -3734,7 +3750,7 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 70,
+          "line": 77,
           "doc": "",
           "keywords": [
             "generate"
@@ -3778,7 +3794,7 @@
         {
           "name": "Schema",
           "kind": "type",
-          "line": 32,
+          "line": 36,
           "doc": "Schema is a JSON Schema for a constrained reply.",
           "keywords": [
             "constrained",
@@ -3790,7 +3806,7 @@
         {
           "name": "Reply",
           "kind": "type",
-          "line": 39,
+          "line": 43,
           "doc": "Reply is what came back.",
           "keywords": [
             "back",
@@ -3801,7 +3817,7 @@
         {
           "name": "Truncated",
           "kind": "method",
-          "line": 49,
+          "line": 53,
           "doc": "Truncated reports whether the model stopped because it ran out of room rather than because it was done.",
           "keywords": [
             "answer",
@@ -3817,7 +3833,7 @@
         {
           "name": "Client",
           "kind": "type",
-          "line": 55,
+          "line": 59,
           "doc": "Client is a provider.",
           "keywords": [
             "claude",
@@ -3833,7 +3849,7 @@
         {
           "name": "Error",
           "kind": "type",
-          "line": 61,
+          "line": 65,
           "doc": "Error is a model call that failed, with enough to tell the operator what to do.",
           "keywords": [
             "call",
@@ -3847,14 +3863,14 @@
         {
           "name": "Error",
           "kind": "method",
-          "line": 67,
+          "line": 71,
           "doc": "",
           "keywords": null
         },
         {
           "name": "ErrTruncated",
           "kind": "var",
-          "line": 76,
+          "line": 80,
           "doc": "ErrTruncated is returned when a reply stopped for lack of room.",
           "keywords": [
             "acting",
@@ -3916,7 +3932,7 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 58,
+          "line": 67,
           "doc": "",
           "keywords": [
             "generate"

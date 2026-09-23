@@ -32,6 +32,9 @@ const (
 	// The Messages API requires max_tokens. This is the ceiling when a recipe does not set one;
 	// a step that needs more says so with num_predict.
 	defaultMaxTokens = 4096
+
+	// The smallest budget the API accepts for extended thinking.
+	minThinkingBudget = 1024
 )
 
 type clRequest struct {
@@ -42,6 +45,10 @@ type clRequest struct {
 	Temperature *float64    `json:"temperature,omitempty"`
 	Tools       []clTool    `json:"tools,omitempty"`
 	ToolChoice  any         `json:"tool_choice,omitempty"`
+
+	// Extended thinking is an object with a token budget, not a boolean, and the budget has to
+	// leave room for the answer inside max_tokens.
+	Thinking any `json:"thinking,omitempty"`
 }
 
 type clTool struct {
@@ -83,6 +90,20 @@ func (c Claude) Generate(ctx context.Context, req Request) (Reply, error) {
 		Temperature: req.Temperature,
 		Messages:    []oaMessage{{Role: "user", Content: req.Input}},
 	}
+	// Extended thinking needs a budget under max_tokens, and the two together are what the model
+	// may spend. Half, floored at a useful minimum, leaves the answer room.
+	if req.Think != nil && *req.Think {
+		budget := maxTokens / 2
+		if budget < minThinkingBudget {
+			budget = minThinkingBudget
+		}
+		if budget >= maxTokens {
+			// Raise the ceiling rather than starve the answer.
+			body.MaxTokens = budget + defaultMaxTokens
+		}
+		body.Thinking = map[string]any{"type": "enabled", "budget_tokens": budget}
+	}
+
 	// The Messages API has no response_format, so a constrained reply is a tool the model must
 	// use: its input schema is the shape, and tool_choice makes using it the only way to answer.
 	if req.Schema != nil {

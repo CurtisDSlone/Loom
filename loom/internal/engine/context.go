@@ -9,7 +9,9 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/CurtisDSlone/loom/internal/pathx"
 	"github.com/CurtisDSlone/loom/internal/recipes"
@@ -23,6 +25,11 @@ type Resolved struct {
 	OriginalChars int
 	Truncated     bool
 	JSON          any
+
+	// SelfCapped marks a value that already applied max_chars itself. `read` and `find` cut whole
+	// documents and name what they left out; cutting the joined result again would land mid-document
+	// with a marker that says nothing about which documents are missing.
+	SelfCapped bool
 }
 
 // ResolvedItem is one named context item, with the policy for making it fit.
@@ -80,6 +87,9 @@ func ResolveValue(b recipes.Binding, label string, sc Scope) (Resolved, error) {
 	}
 	if err != nil {
 		return Resolved{}, err
+	}
+	if r.SelfCapped {
+		return r, nil
 	}
 	return cut(r, b.MaxChars, b.CutFrom), nil
 }
@@ -294,17 +304,19 @@ func joinDocs(docs []search.Doc, alreadyLeft []string, maxChars int, source stri
 		sb.WriteString(block)
 		total += len(block)
 	}
-	out := Resolved{Text: sb.String(), Source: source, OriginalChars: total}
+	out := Resolved{Text: sb.String(), Source: source, OriginalChars: total, SelfCapped: true}
 	if len(left) > 0 {
-		out.Text += fmt.Sprintf("\n\n[%d more not included: %s]", len(left), strings.Join(left, ", "))
+		out.Truncated = true
+		out.Text += fmt.Sprintf("\n\n[%d more document(s) not included: %s]", len(left), strings.Join(left, ", "))
 	}
 	return out
 }
 
-// CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.
-const CutMarker = "\n[... cut ...]\n"
-
-// cut trims a value to max_chars from the declared end, leaving a visible marker.
+// cut trims a value to max_chars from the declared end, leaving a marker that says what was lost.
+//
+// Two things it will not do. It never splits a UTF-8 rune, because half a character is not text and
+// a document in any language but English is full of multi-byte ones. And it prefers a line boundary
+// when one is close, because a cut mid-line reads as a typo to a model rather than as an ending.
 func cut(r Resolved, maxChars int, from recipes.CutFrom) Resolved {
 	if maxChars <= 0 || len(r.Text) <= maxChars {
 		if r.OriginalChars == 0 {
@@ -312,23 +324,78 @@ func cut(r Resolved, maxChars int, from recipes.CutFrom) Resolved {
 		}
 		return r
 	}
-	r.OriginalChars = len(r.Text)
+	original := len(r.Text)
+	r.OriginalChars = original
 	r.Truncated = true
-	keep := maxChars - len(CutMarker)
-	if keep < 1 {
-		r.Text = r.Text[:maxChars]
+
+	// The marker names the numbers, so a model reading the context knows it is holding part of a
+	// document rather than a short one, and an operator can see how much went.
+	marker := func(kept int) string {
+		return fmt.Sprintf("\n[... cut: kept %s of %s characters ...]\n", comma(kept), comma(original))
+	}
+	room := maxChars - len(marker(maxChars))
+	if room < 16 {
+		// No room for both text and an honest marker: keep what fits, on a rune boundary.
+		r.Text = r.Text[:headEnd(r.Text, maxChars)]
 		return r
 	}
+
 	switch from {
 	case recipes.CutStart:
-		r.Text = CutMarker + r.Text[len(r.Text)-keep:]
+		start := tailStart(r.Text, room)
+		kept := original - start
+		r.Text = marker(kept) + r.Text[start:]
 	case recipes.CutMiddle:
-		half := keep / 2
-		r.Text = r.Text[:half] + CutMarker + r.Text[len(r.Text)-(keep-half):]
+		half := room / 2
+		h := headEnd(r.Text, half)
+		t := tailStart(r.Text, room-half)
+		if t < h {
+			t = h
+		}
+		r.Text = r.Text[:h] + fmt.Sprintf("\n[... cut: kept %s of %s characters, from both ends ...]\n",
+			comma(h+(original-t)), comma(original)) + r.Text[t:]
 	default:
-		r.Text = r.Text[:keep] + CutMarker
+		end := headEnd(r.Text, room)
+		r.Text = r.Text[:end] + marker(end)
 	}
 	return r
+}
+
+// headEnd is where to stop keeping the beginning: at or before limit, never inside a rune, and
+// backed up to a line break when one is within a fifth of the budget.
+func headEnd(s string, limit int) int {
+	if limit >= len(s) {
+		return len(s)
+	}
+	if limit < 0 {
+		return 0
+	}
+	end := limit
+	for end > 0 && !utf8.RuneStart(s[end]) {
+		end--
+	}
+	if nl := strings.LastIndexByte(s[:end], '\n'); nl > 0 && end-nl <= limit/5 {
+		return nl
+	}
+	return end
+}
+
+// tailStart is where to start keeping the end, under the same two rules.
+func tailStart(s string, limit int) int {
+	if limit >= len(s) {
+		return 0
+	}
+	if limit < 0 {
+		return len(s)
+	}
+	start := len(s) - limit
+	for start < len(s) && !utf8.RuneStart(s[start]) {
+		start++
+	}
+	if nl := strings.IndexByte(s[start:], '\n'); nl >= 0 && nl <= limit/5 {
+		return start + nl + 1
+	}
+	return start
 }
 
 // previewOf shortens text for a trace field, so a long query does not fill the file.
@@ -342,6 +409,22 @@ func previewOf(s string, max int) string {
 
 // round2 keeps a score readable in a trace without pretending to more precision than BM25 has.
 func round2(f float64) float64 { return math.Round(f*100) / 100 }
+
+// comma groups a number the way a reader scans one.
+func comma(n int) string {
+	s := strconv.Itoa(n)
+	if len(s) <= 3 {
+		return s
+	}
+	var b strings.Builder
+	for i, c := range s {
+		if i > 0 && (len(s)-i)%3 == 0 {
+			b.WriteByte(',')
+		}
+		b.WriteRune(c)
+	}
+	return b.String()
+}
 
 // readRooted reads a file named relative to the root, checking containment.
 func readRooted(root, rel string) ([]byte, error) {

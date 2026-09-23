@@ -221,3 +221,65 @@ func TestRouter(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 }
+
+// think: in a recipe has to reach the provider, or it is a key that does nothing.
+func TestThinkIsSent(t *testing.T) {
+	yes := true
+	srv, got := fakeServer(t, 200, okReply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	if _, err := c.Generate(context.Background(), Request{Input: "in", Think: &yes}); err != nil {
+		t.Fatal(err)
+	}
+	if (*got)["think"] != true {
+		t.Errorf("openai: think = %v, want true", (*got)["think"])
+	}
+	// Unset means nothing is sent, so a server that does not know the field never sees it.
+	srv2, got2 := fakeServer(t, 200, okReply)
+	c2 := OpenAI{BaseURL: srv2.URL, Model: "m", HTTP: srv2.Client()}
+	if _, err := c2.Generate(context.Background(), Request{Input: "in"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, present := (*got2)["think"]; present {
+		t.Error("openai: think should not be sent when it is unset")
+	}
+}
+
+// Claude spells it as an object with a budget, and the budget must leave the answer room.
+func TestClaudeThinkingBudget(t *testing.T) {
+	yes := true
+	srv, got := fakeServer(t, 200, claudeReply)
+	c := Claude{BaseURL: srv.URL, Model: "m", APIKey: "k", HTTP: srv.Client()}
+	if _, err := c.Generate(context.Background(), Request{Input: "in", Think: &yes}); err != nil {
+		t.Fatal(err)
+	}
+	th, ok := (*got)["thinking"].(map[string]any)
+	if !ok || th["type"] != "enabled" {
+		t.Fatalf("claude: thinking = %v", (*got)["thinking"])
+	}
+	budget, _ := th["budget_tokens"].(float64)
+	maxTok, _ := (*got)["max_tokens"].(float64)
+	if budget < 1024 {
+		t.Errorf("budget = %v, want at least the API minimum", budget)
+	}
+	if budget >= maxTok {
+		t.Errorf("budget %v leaves no room under max_tokens %v", budget, maxTok)
+	}
+}
+
+// Reasoning that arrives separately is captured, never mixed into the output.
+func TestReasoningIsCaptured(t *testing.T) {
+	reply := `{"choices":[{"message":{"content":"the answer","reasoning":"first I considered"},
+		"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1}}`
+	srv, _ := fakeServer(t, 200, reply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	r, err := c.Generate(context.Background(), Request{Input: "in"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Text != "the answer" {
+		t.Errorf("text = %q; reasoning must not be mixed in", r.Text)
+	}
+	if r.Thinking != "first I considered" {
+		t.Errorf("thinking = %q", r.Thinking)
+	}
+}

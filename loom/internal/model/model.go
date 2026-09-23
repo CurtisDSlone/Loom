@@ -23,6 +23,10 @@ type Request struct {
 	Temperature *float64
 	NumPredict  *int
 
+	// Think asks a model that reasons separately to do so. Not every model or endpoint supports
+	// it; a provider that cannot sends nothing rather than failing the call, and says so once.
+	Think *bool
+
 	// Schema constrains the reply to JSON of this shape. It is what makes `fills` and `choose`
 	// return something the engine can act on rather than something it has to parse hopefully.
 	Schema *Schema
