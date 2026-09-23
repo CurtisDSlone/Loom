@@ -2,6 +2,8 @@
 // YAML exists; everything downstream sees plain Go values.
 package recipes
 
+// file-kw: problem error warning severity file line message suggestion did-you-mean sort
+
 import (
 	"fmt"
 	"sort"

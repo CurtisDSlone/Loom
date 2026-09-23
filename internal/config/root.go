@@ -1,6 +1,8 @@
 // Package config finds the loom root and reads the model profiles.
 package config
 
+// file-kw: root discover find walk-up loom_root flag recipes tools directory
+
 import (
 	"fmt"
 	"os"

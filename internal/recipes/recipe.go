@@ -1,5 +1,7 @@
 package recipes
 
+// file-kw: recipe model limit option input env step catalog name summary
+
 // Limits bound a run. Each has a default and a cap; over the cap is an error, never a clamp,
 // because a recipe that asks for more than it can have should say so rather than quietly do less.
 type Limits struct {

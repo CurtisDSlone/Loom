@@ -1,5 +1,7 @@
 package engine
 
+// file-kw: run loop route cursor recipe budget deadline interrupt workspace input split child depth
+
 import (
 	"context"
 	"fmt"

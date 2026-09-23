@@ -1,5 +1,7 @@
 package lint
 
+// file-kw: lint rule check error warning route reference field tool recipe call file-at-origin cycle
+
 import (
 	"fmt"
 	"os"

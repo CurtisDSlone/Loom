@@ -1,5 +1,7 @@
 package search
 
+// file-kw: corpus walk document text-file skip build find unindexed limit directory
+
 import (
 	"fmt"
 	"os"

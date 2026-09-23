@@ -4,7 +4,7 @@ These specs were copied from `/home/local/lcl/refdocs/specs` on 2026-09-22 and a
 for Go and Linux as the port proceeds. Until a spec is marked revised, read it as describing the
 **intent**, with the C# types and Windows facts still in place.
 
-Decisions that supersede the copied text are in [../../PLAN.md](../../PLAN.md).
+Decisions that supersede the copied text are in [../../AGENTS.md](../../AGENTS.md).
 
 | Spec | Status | Supersedes |
 |---|---|---|
@@ -14,7 +14,7 @@ Decisions that supersede the copied text are in [../../PLAN.md](../../PLAN.md).
 | 34-tool-runner | pending | Job objects -> `Setpgid` + `kill(-pgid, SIGKILL)`. BOM/UTF-16 decoding is manual in Go |
 | 35-model-gateway | pending | StoaGraph model config; `kind: openai \| claude`. `num_ctx` is per-profile config, not per-call |
 | 39-index | pending | Postings index as specified (NOT Ratchet's text cache) |
-| 70-port-csharp | pending | Replaced by the `go_check` acceptance in PLAN.md |
+| 70-port-csharp | pending | Replaced by the `go_check` acceptance; the nine items were run on 2026-09-22 |
 
 Everything not listed is expected to port as written.
 

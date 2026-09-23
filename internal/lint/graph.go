@@ -2,6 +2,8 @@
 // on `loom lint`, and on `loom run` over the recipes a run can reach.
 package lint
 
+// file-kw: route graph successor dominator reachable forward-only fall-through predecessor
+
 import "github.com/CurtisDSlone/loom/internal/recipes"
 
 // RouteGraph is where a recipe's steps can go. Every edge points forward, which is what lets the

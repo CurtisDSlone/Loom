@@ -1,5 +1,7 @@
 package tools
 
+// file-kw: tool model argument kind enum pattern interpreter gnu powershell catalog encoding
+
 import (
 	"regexp"
 	"strconv"

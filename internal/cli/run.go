@@ -1,5 +1,7 @@
 package cli
 
+// file-kw: run verb command model trace workspace input append stdin signal interrupt exit-code
+
 import (
 	"context"
 	"fmt"

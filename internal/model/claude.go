@@ -1,5 +1,7 @@
 package model
 
+// file-kw: claude anthropic messages-api client system max-tokens tool-use constrained stop-reason
+
 import (
 	"bytes"
 	"context"

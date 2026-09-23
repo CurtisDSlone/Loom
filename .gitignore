@@ -2,3 +2,10 @@ bin/
 .index/
 workspace/
 *.jsonl
+
+# Working context: notes, plans and anything else kept for the next session rather than for a
+# reader of the repo. Nothing here is the source of truth for anything.
+scratch/
+
+# models.json IS tracked: it names apiKeyEnv, so it carries no secret and serves as the worked
+# example. A local override that carries an apiKey outright goes in scratch/ or ~/.config/loom/.

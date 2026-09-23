@@ -4,6 +4,8 @@
 // the engine decides what happens with the value; nothing here can run a tool or pick a route.
 package model
 
+// file-kw: model interface request reply schema client error truncated thinking token
+
 import (
 	"context"
 	"errors"

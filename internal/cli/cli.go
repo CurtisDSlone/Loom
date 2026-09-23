@@ -1,6 +1,8 @@
 // Package cli holds loom's verbs.
 package cli
 
+// file-kw: cli verb dispatch flag usage exit-code lint recipes tools load root problem print
+
 import (
 	"fmt"
 	"io"

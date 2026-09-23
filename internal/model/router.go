@@ -1,5 +1,7 @@
 package model
 
+// file-kw: router profile client resolve kind default window key openai claude
+
 import (
 	"fmt"
 	"net/http"

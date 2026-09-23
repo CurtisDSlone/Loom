@@ -1,5 +1,7 @@
 package model
 
+// file-kw: openai client chat-completions request reply schema response-format token usage truncate ollama openrouter
+
 import (
 	"bytes"
 	"context"

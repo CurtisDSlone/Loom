@@ -1,5 +1,7 @@
 package engine
 
+// file-kw: fit window budget drop squeeze cut summarize token estimate spend overflow context-size
+
 import (
 	"fmt"
 	"regexp"

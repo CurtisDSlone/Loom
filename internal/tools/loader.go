@@ -1,5 +1,7 @@
 package tools
 
+// file-kw: tools.yaml load declare tool argument pattern enum interpreter script command timeout encoding refusal
+
 import (
 	"fmt"
 	"os"

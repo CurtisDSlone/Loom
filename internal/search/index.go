@@ -1,5 +1,7 @@
 package search
 
+// file-kw: index postings corpus fingerprint stale build save load search term document
+
 import (
 	"encoding/json"
 	"fmt"

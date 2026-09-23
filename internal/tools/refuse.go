@@ -6,6 +6,8 @@
 // let a value become code, or let a value choose the program.
 package tools
 
+// file-kw: refuse injection shell inline-code launcher powershell placeholder argv security guardrail cmd bat sudo env xargs
+
 import (
 	"fmt"
 	"path"

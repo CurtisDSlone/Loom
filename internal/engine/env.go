@@ -1,5 +1,7 @@
 package engine
 
+// file-kw: environment table layer tool inherit allow reserved loom_root workspace export platform-base
+
 import (
 	"os"
 	"sort"

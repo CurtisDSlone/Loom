@@ -1,5 +1,7 @@
 package recipes
 
+// file-kw: step kind record generate tool choose branch recipe foreach exit route goto on_fail check
+
 // Step is one step of a recipe. Each kind is its own record; Common holds what every kind has.
 // The record type is the only thing the loader and the executor share: the loader never knows how
 // a step runs, and the engine never sees YAML.

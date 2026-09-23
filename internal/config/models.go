@@ -1,5 +1,7 @@
 package config
 
+// file-kw: model profile config json openai claude apikey apikeyenv baseurl numctx openrouter ollama xdg
+
 import (
 	"encoding/json"
 	"fmt"

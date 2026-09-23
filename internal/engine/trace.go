@@ -1,5 +1,7 @@
 package engine
 
+// file-kw: trace event sink jsonl console emit scope step render terminal-clean control-character
+
 import (
 	"encoding/json"
 	"fmt"

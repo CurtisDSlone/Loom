@@ -1,5 +1,7 @@
 package engine
 
+// file-kw: schema json constrained decoding fills choose enum strict duplicate-key parse arguments reason
+
 import (
 	"encoding/json"
 	"fmt"

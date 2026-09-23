@@ -1,5 +1,7 @@
 package tools
 
+// file-kw: argv placeholder substitute quoting one-element value never-shell escape braces
+
 import (
 	"fmt"
 	"strings"

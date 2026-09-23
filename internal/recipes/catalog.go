@@ -1,5 +1,7 @@
 package recipes
 
+// file-kw: catalog load recipes directory yaml stem duplicate name
+
 import (
 	"os"
 	"path/filepath"

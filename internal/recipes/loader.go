@@ -1,5 +1,7 @@
 package recipes
 
+// file-kw: recipe load parse yaml step kind key closed-set limit option input env instruction
+
 import (
 	"fmt"
 	"strconv"

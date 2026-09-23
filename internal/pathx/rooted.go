@@ -3,6 +3,8 @@
 // refused in exactly one place.
 package pathx
 
+// file-kw: path root escape containment traversal drive-letter absolute backslash refuse security
+
 import (
 	"fmt"
 	"path"

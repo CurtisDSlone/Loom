@@ -1,5 +1,7 @@
 package cli
 
+// file-kw: trace stats index verb render replay step totals check-rate corpus
+
 import (
 	"bufio"
 	"encoding/json"

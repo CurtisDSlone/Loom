@@ -1,0 +1,6713 @@
+{
+  "packages": {
+    "cmd/codeindex": "Command codeindex builds a searchable map of loom from what the source says it is FOR.",
+    "cmd/loom": "Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.",
+    "internal/cli": "Package cli holds loom's verbs.",
+    "internal/config": "Package config finds the loom root and reads the model profiles.",
+    "internal/engine": "Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.",
+    "internal/lint": "Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.",
+    "internal/model": "Package model is the one way a step reaches a language model.",
+    "internal/pathx": "Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.",
+    "internal/recipes": "Package recipes turns operator YAML into checked records.",
+    "internal/search": "Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.",
+    "internal/tools": "Package tools loads tools.yaml: every command a recipe may run.",
+    "internal/yamlx": "Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer."
+  },
+  "entries": [
+    {
+      "path": "cmd/codeindex/main.go",
+      "package": "main",
+      "summary": "Command codeindex builds a searchable map of loom from what the source says it is FOR.",
+      "keywords": [
+        "build",
+        "builds",
+        "codeindex",
+        "command",
+        "declaration",
+        "entry",
+        "file",
+        "index",
+        "loom",
+        "map",
+        "says",
+        "searchable",
+        "source",
+        "symbol"
+      ],
+      "symbols": [
+        {
+          "name": "Entry",
+          "kind": "type",
+          "line": 45,
+          "doc": "Entry is one indexed file.",
+          "keywords": [
+            "entry",
+            "file",
+            "indexed"
+          ]
+        },
+        {
+          "name": "Symbol",
+          "kind": "type",
+          "line": 54,
+          "doc": "Symbol is one declaration worth finding on its own.",
+          "keywords": [
+            "declaration",
+            "finding",
+            "symbol",
+            "worth"
+          ]
+        },
+        {
+          "name": "Index",
+          "kind": "type",
+          "line": 63,
+          "doc": "Index is the whole map.",
+          "keywords": [
+            "index",
+            "map",
+            "whole"
+          ]
+        },
+        {
+          "name": "build",
+          "kind": "func",
+          "line": 138,
+          "doc": "build walks the Go source and indexes every non-test file.",
+          "keywords": [
+            "build",
+            "file",
+            "indexes",
+            "non-test",
+            "source",
+            "walks"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "cmd/loom/main.go",
+      "package": "main",
+      "summary": "Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.",
+      "keywords": [
+        "command",
+        "decides",
+        "engine",
+        "happens",
+        "loom",
+        "model",
+        "operator",
+        "produces",
+        "recipes",
+        "runs",
+        "steps",
+        "values",
+        "writes"
+      ],
+      "symbols": null
+    },
+    {
+      "path": "internal/cli/cli.go",
+      "package": "cli",
+      "summary": "Package cli holds loom's verbs.",
+      "keywords": [
+        "cli",
+        "verb",
+        "dispatch",
+        "flag",
+        "usage",
+        "exit-code",
+        "lint",
+        "recipes",
+        "tools",
+        "load",
+        "root",
+        "problem",
+        "print"
+      ],
+      "symbols": [
+        {
+          "name": "ExitOK",
+          "kind": "const",
+          "line": 22,
+          "doc": "Exit codes.",
+          "keywords": [
+            "codes",
+            "exit",
+            "load",
+            "means",
+            "nothing",
+            "ran",
+            "recipe",
+            "tool"
+          ]
+        },
+        {
+          "name": "ExitFailure",
+          "kind": "const",
+          "line": 23,
+          "doc": "Exit codes.",
+          "keywords": [
+            "codes",
+            "exit",
+            "failure",
+            "load",
+            "means",
+            "nothing",
+            "ran",
+            "recipe"
+          ]
+        },
+        {
+          "name": "ExitUsage",
+          "kind": "const",
+          "line": 24,
+          "doc": "Exit codes.",
+          "keywords": [
+            "codes",
+            "exit",
+            "load",
+            "means",
+            "nothing",
+            "ran",
+            "recipe",
+            "usage"
+          ]
+        },
+        {
+          "name": "ExitInterrupted",
+          "kind": "const",
+          "line": 25,
+          "doc": "Exit codes.",
+          "keywords": [
+            "codes",
+            "exit",
+            "interrupted",
+            "load",
+            "means",
+            "nothing",
+            "ran",
+            "recipe"
+          ]
+        },
+        {
+          "name": "Env",
+          "kind": "type",
+          "line": 29,
+          "doc": "Env is what the verbs read and write, so they can be driven by a test.",
+          "keywords": [
+            "driven",
+            "env",
+            "read",
+            "test",
+            "verbs",
+            "write"
+          ]
+        },
+        {
+          "name": "Main",
+          "kind": "func",
+          "line": 38,
+          "doc": "Main runs one verb and returns the exit code.",
+          "keywords": [
+            "code",
+            "exit",
+            "main",
+            "runs",
+            "verb"
+          ]
+        },
+        {
+          "name": "Get",
+          "kind": "method",
+          "line": 106,
+          "doc": "Get returns the last value for a flag, which is what a single-valued flag means.",
+          "keywords": [
+            "flag",
+            "means",
+            "single-valued",
+            "value"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/cli/run.go",
+      "package": "cli",
+      "summary": "",
+      "keywords": [
+        "run",
+        "verb",
+        "command",
+        "model",
+        "trace",
+        "workspace",
+        "input",
+        "append",
+        "stdin",
+        "signal",
+        "interrupt",
+        "exit-code"
+      ],
+      "symbols": [
+        {
+          "name": "cmdRun",
+          "kind": "func",
+          "line": 23,
+          "doc": "",
+          "keywords": [
+            "cmd",
+            "run"
+          ]
+        },
+        {
+          "name": "parseIn",
+          "kind": "func",
+          "line": 145,
+          "doc": "parseIn reads the repeatable --in name=value.",
+          "keywords": [
+            "name",
+            "parse",
+            "parsein",
+            "reads",
+            "repeatable",
+            "value"
+          ]
+        },
+        {
+          "name": "parseCtx",
+          "kind": "func",
+          "line": 162,
+          "doc": "parseCtx accepts a number or a k suffix: 32k is 32,768.",
+          "keywords": [
+            "32k",
+            "768",
+            "accepts",
+            "ctx",
+            "number",
+            "parse",
+            "parsectx",
+            "suffix"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/cli/trace.go",
+      "package": "cli",
+      "summary": "",
+      "keywords": [
+        "trace",
+        "stats",
+        "index",
+        "verb",
+        "render",
+        "replay",
+        "step",
+        "totals",
+        "check-rate",
+        "corpus"
+      ],
+      "symbols": null
+    },
+    {
+      "path": "internal/config/models.go",
+      "package": "config",
+      "summary": "",
+      "keywords": [
+        "model",
+        "profile",
+        "config",
+        "json",
+        "openai",
+        "claude",
+        "apikey",
+        "apikeyenv",
+        "baseurl",
+        "numctx",
+        "openrouter",
+        "ollama",
+        "xdg"
+      ],
+      "symbols": [
+        {
+          "name": "Model",
+          "kind": "type",
+          "line": 20,
+          "doc": "Model is one configured model profile.",
+          "keywords": [
+            "2026-09-22",
+            "accepts",
+            "addition",
+            "against",
+            "array",
+            "behaves",
+            "model",
+            "provider"
+          ]
+        },
+        {
+          "name": "Key",
+          "kind": "method",
+          "line": 32,
+          "doc": "Key resolves the usable secret: stored directly, else the named environment variable.",
+          "keywords": [
+            "directly",
+            "else",
+            "environment",
+            "key",
+            "named",
+            "resolves",
+            "secret",
+            "stored"
+          ]
+        },
+        {
+          "name": "KindOpenAI",
+          "kind": "const",
+          "line": 43,
+          "doc": "",
+          "keywords": [
+            "kind",
+            "open"
+          ]
+        },
+        {
+          "name": "KindClaude",
+          "kind": "const",
+          "line": 44,
+          "doc": "",
+          "keywords": [
+            "claude",
+            "kind"
+          ]
+        },
+        {
+          "name": "DefaultNumCtx",
+          "kind": "const",
+          "line": 46,
+          "doc": "",
+          "keywords": [
+            "ctx",
+            "default",
+            "num"
+          ]
+        },
+        {
+          "name": "DefaultTimeout",
+          "kind": "const",
+          "line": 47,
+          "doc": "",
+          "keywords": [
+            "default",
+            "timeout"
+          ]
+        },
+        {
+          "name": "Models",
+          "kind": "type",
+          "line": 51,
+          "doc": "Models is the configured set.",
+          "keywords": [
+            "configured",
+            "models"
+          ]
+        },
+        {
+          "name": "Find",
+          "kind": "method",
+          "line": 57,
+          "doc": "Find returns a profile by name.",
+          "keywords": [
+            "find",
+            "name",
+            "profile"
+          ]
+        },
+        {
+          "name": "Names",
+          "kind": "method",
+          "line": 67,
+          "doc": "Names lists the configured profile names.",
+          "keywords": [
+            "configured",
+            "lists",
+            "names",
+            "profile"
+          ]
+        },
+        {
+          "name": "ModelsPath",
+          "kind": "func",
+          "line": 76,
+          "doc": "ModelsPath returns where models.json is looked for, in order.",
+          "keywords": [
+            "json",
+            "looked",
+            "models",
+            "modelspath",
+            "order",
+            "path"
+          ]
+        },
+        {
+          "name": "LoadModels",
+          "kind": "func",
+          "line": 94,
+          "doc": "LoadModels reads the first models.json that exists.",
+          "keywords": [
+            "exists",
+            "file",
+            "json",
+            "lints",
+            "load",
+            "loadmodels",
+            "missing",
+            "models"
+          ]
+        },
+        {
+          "name": "check",
+          "kind": "method",
+          "line": 119,
+          "doc": "check applies the defaults and refuses a profile that could not be used.",
+          "keywords": [
+            "applies",
+            "check",
+            "defaults",
+            "profile",
+            "refuses"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/config/root.go",
+      "package": "config",
+      "summary": "Package config finds the loom root and reads the model profiles.",
+      "keywords": [
+        "root",
+        "discover",
+        "find",
+        "walk-up",
+        "loom_root",
+        "flag",
+        "recipes",
+        "tools",
+        "directory"
+      ],
+      "symbols": [
+        {
+          "name": "FindRoot",
+          "kind": "func",
+          "line": 17,
+          "doc": "FindRoot resolves the root, first that applies winning: 1.",
+          "keywords": [
+            "applies",
+            "command",
+            "current",
+            "directory",
+            "environment",
+            "find",
+            "root",
+            "tools"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/context.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "context",
+        "binding",
+        "resolve",
+        "reference",
+        "file",
+        "read",
+        "find",
+        "env",
+        "literal",
+        "cut",
+        "label",
+        "document",
+        "file_at"
+      ],
+      "symbols": [
+        {
+          "name": "Resolved",
+          "kind": "type",
+          "line": 19,
+          "doc": "Resolved is one binding turned into text, with what it cost.",
+          "keywords": [
+            "binding",
+            "cost",
+            "resolved",
+            "text",
+            "turned"
+          ]
+        },
+        {
+          "name": "ResolvedItem",
+          "kind": "type",
+          "line": 28,
+          "doc": "ResolvedItem is one named context item, with the policy for making it fit.",
+          "keywords": [
+            "context",
+            "fit",
+            "item",
+            "making",
+            "named",
+            "policy",
+            "resolved",
+            "resolveditem"
+          ]
+        },
+        {
+          "name": "Scope",
+          "kind": "type",
+          "line": 36,
+          "doc": "Scope is everything resolving a binding may read.",
+          "keywords": [
+            "binding",
+            "else",
+            "everything",
+            "nothing",
+            "reaches",
+            "read",
+            "resolving",
+            "scope"
+          ]
+        },
+        {
+          "name": "ContextError",
+          "kind": "type",
+          "line": 45,
+          "doc": "ContextError is a binding that could not be resolved.",
+          "keywords": [
+            "applies",
+            "binding",
+            "context",
+            "contexterror",
+            "fails",
+            "message",
+            "on_fail",
+            "resolved"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "method",
+          "line": 47,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "ResolveValue",
+          "kind": "func",
+          "line": 54,
+          "doc": "ResolveValue turns one binding into text.",
+          "keywords": [
+            "binding",
+            "resolve",
+            "resolvevalue",
+            "text",
+            "turns",
+            "value"
+          ]
+        },
+        {
+          "name": "ResolveContext",
+          "kind": "func",
+          "line": 86,
+          "doc": "ResolveContext resolves a step's context items in the order the operator wrote them.",
+          "keywords": [
+            "context",
+            "items",
+            "operator",
+            "order",
+            "resolve",
+            "resolvecontext",
+            "resolves",
+            "step"
+          ]
+        },
+        {
+          "name": "resolveRef",
+          "kind": "func",
+          "line": 100,
+          "doc": "",
+          "keywords": [
+            "ref",
+            "resolve"
+          ]
+        },
+        {
+          "name": "resolveFileAt",
+          "kind": "func",
+          "line": 152,
+          "doc": "resolveFileAt reads a file whose path came from an input.",
+          "keywords": [
+            "came",
+            "check",
+            "containment",
+            "file",
+            "happens",
+            "input",
+            "known",
+            "path"
+          ]
+        },
+        {
+          "name": "resolveRead",
+          "kind": "func",
+          "line": 178,
+          "doc": "resolveRead returns whole named documents: a path, a glob, or a list of them.",
+          "keywords": [
+            "closing",
+            "cut",
+            "document",
+            "documents",
+            "glob",
+            "half",
+            "named",
+            "whole"
+          ]
+        },
+        {
+          "name": "resolveFind",
+          "kind": "func",
+          "line": 222,
+          "doc": "resolveFind ranks every document under a directory against a query and returns the best k.",
+          "keywords": [
+            "against",
+            "best",
+            "directory",
+            "document",
+            "find",
+            "query",
+            "ranks",
+            "resolve"
+          ]
+        },
+        {
+          "name": "CutMarker",
+          "kind": "const",
+          "line": 275,
+          "doc": "CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.",
+          "keywords": [
+            "behind",
+            "cut",
+            "cutmarker",
+            "happened",
+            "leaves",
+            "marker",
+            "model",
+            "operator"
+          ]
+        },
+        {
+          "name": "cut",
+          "kind": "func",
+          "line": 278,
+          "doc": "cut trims a value to max_chars from the declared end, leaving a visible marker.",
+          "keywords": [
+            "cut",
+            "declared",
+            "end",
+            "leaving",
+            "marker",
+            "max_chars",
+            "trims",
+            "value"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/env.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "environment",
+        "table",
+        "layer",
+        "tool",
+        "inherit",
+        "allow",
+        "reserved",
+        "loom_root",
+        "workspace",
+        "export",
+        "platform-base"
+      ],
+      "symbols": [
+        {
+          "name": "EnvRoot",
+          "kind": "const",
+          "line": 14,
+          "doc": "Reserved names the engine sets.",
+          "keywords": [
+            "about",
+            "engine",
+            "env",
+            "lie",
+            "mislead",
+            "root",
+            "run",
+            "tool"
+          ]
+        },
+        {
+          "name": "EnvWorkspace",
+          "kind": "const",
+          "line": 15,
+          "doc": "Reserved names the engine sets.",
+          "keywords": [
+            "about",
+            "engine",
+            "env",
+            "lie",
+            "mislead",
+            "run",
+            "tool",
+            "workspace"
+          ]
+        },
+        {
+          "name": "EnvRunID",
+          "kind": "const",
+          "line": 16,
+          "doc": "Reserved names the engine sets.",
+          "keywords": [
+            "about",
+            "engine",
+            "env",
+            "lie",
+            "mislead",
+            "names",
+            "run",
+            "tool"
+          ]
+        },
+        {
+          "name": "EnvExport",
+          "kind": "const",
+          "line": 17,
+          "doc": "Reserved names the engine sets.",
+          "keywords": [
+            "about",
+            "engine",
+            "env",
+            "export",
+            "lie",
+            "mislead",
+            "run",
+            "tool"
+          ]
+        },
+        {
+          "name": "UnixBase",
+          "kind": "var",
+          "line": 23,
+          "doc": "UnixBase is what a tool process starts with from the operator's shell.",
+          "keywords": [
+            "base",
+            "depends",
+            "else",
+            "given",
+            "happened",
+            "inherited",
+            "nothing",
+            "tool"
+          ]
+        },
+        {
+          "name": "EnvTable",
+          "kind": "type",
+          "line": 26,
+          "doc": "EnvTable is a tool's environment, built in layers.",
+          "keywords": [
+            "built",
+            "env",
+            "environment",
+            "envtable",
+            "later",
+            "layers",
+            "table",
+            "tool"
+          ]
+        },
+        {
+          "name": "LayerPlatform",
+          "kind": "const",
+          "line": 32,
+          "doc": "",
+          "keywords": [
+            "layer",
+            "platform"
+          ]
+        },
+        {
+          "name": "LayerAllow",
+          "kind": "const",
+          "line": 33,
+          "doc": "",
+          "keywords": [
+            "allow",
+            "layer"
+          ]
+        },
+        {
+          "name": "LayerRecipe",
+          "kind": "const",
+          "line": 34,
+          "doc": "",
+          "keywords": [
+            "layer",
+            "recipe"
+          ]
+        },
+        {
+          "name": "LayerExports",
+          "kind": "const",
+          "line": 35,
+          "doc": "",
+          "keywords": [
+            "exports",
+            "layer"
+          ]
+        },
+        {
+          "name": "LayerStep",
+          "kind": "const",
+          "line": 36,
+          "doc": "",
+          "keywords": [
+            "layer",
+            "step"
+          ]
+        },
+        {
+          "name": "LayerReserved",
+          "kind": "const",
+          "line": 37,
+          "doc": "",
+          "keywords": [
+            "layer",
+            "reserved"
+          ]
+        },
+        {
+          "name": "NewEnvTable",
+          "kind": "func",
+          "line": 42,
+          "doc": "NewEnvTable builds the base: the platform set and env_allow, copied from the operator's environment.",
+          "keywords": [
+            "base",
+            "builds",
+            "copied",
+            "env",
+            "env_allow",
+            "environment",
+            "newenvtable",
+            "operator"
+          ]
+        },
+        {
+          "name": "With",
+          "kind": "method",
+          "line": 65,
+          "doc": "With returns a copy with more values layered on.",
+          "keywords": [
+            "copy",
+            "layered",
+            "values"
+          ]
+        },
+        {
+          "name": "WithReserved",
+          "kind": "method",
+          "line": 82,
+          "doc": "WithReserved layers the engine's own names, which nothing else can override.",
+          "keywords": [
+            "else",
+            "engine",
+            "layers",
+            "names",
+            "nothing",
+            "override",
+            "reserved",
+            "withreserved"
+          ]
+        },
+        {
+          "name": "Get",
+          "kind": "method",
+          "line": 94,
+          "doc": "Get reads one value.",
+          "keywords": [
+            "reads",
+            "value"
+          ]
+        },
+        {
+          "name": "Environ",
+          "kind": "method",
+          "line": 100,
+          "doc": "Environ renders the table as a process environment, sorted so a trace is reproducible.",
+          "keywords": [
+            "environ",
+            "environment",
+            "process",
+            "renders",
+            "reproducible",
+            "sorted",
+            "table",
+            "trace"
+          ]
+        },
+        {
+          "name": "Names",
+          "kind": "method",
+          "line": 110,
+          "doc": "Names lists the variable names, sorted.",
+          "keywords": [
+            "lists",
+            "names",
+            "never",
+            "records",
+            "sorted",
+            "trace",
+            "values",
+            "variable"
+          ]
+        },
+        {
+          "name": "OsGetenv",
+          "kind": "func",
+          "line": 120,
+          "doc": "OsGetenv is the operator's own environment.",
+          "keywords": [
+            "environment",
+            "getenv",
+            "operator",
+            "osgetenv"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/fit.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "fit",
+        "window",
+        "budget",
+        "drop",
+        "squeeze",
+        "cut",
+        "summarize",
+        "token",
+        "estimate",
+        "spend",
+        "overflow",
+        "context-size"
+      ],
+      "symbols": [
+        {
+          "name": "ReplyReserve",
+          "kind": "const",
+          "line": 16,
+          "doc": "ReplyReserve is how much of the window is held back for the reply.",
+          "keywords": [
+            "answer",
+            "back",
+            "context",
+            "fills",
+            "held",
+            "leaves",
+            "reply",
+            "window"
+          ]
+        },
+        {
+          "name": "FitAction",
+          "kind": "type",
+          "line": 19,
+          "doc": "FitAction is what happened to one item, for the trace.",
+          "keywords": [
+            "action",
+            "fit",
+            "fitaction",
+            "happened",
+            "item",
+            "trace"
+          ]
+        },
+        {
+          "name": "FitResult",
+          "kind": "type",
+          "line": 28,
+          "doc": "FitResult is the fitted prompt and what it cost to get there.",
+          "keywords": [
+            "cost",
+            "fit",
+            "fitresult",
+            "fitted",
+            "prompt",
+            "result"
+          ]
+        },
+        {
+          "name": "Summarizer",
+          "kind": "type",
+          "line": 38,
+          "doc": "Summarizer compresses a document.",
+          "keywords": [
+            "behind",
+            "compresses",
+            "document",
+            "fit",
+            "interface",
+            "model",
+            "stage",
+            "summarizer"
+          ]
+        },
+        {
+          "name": "Fit",
+          "kind": "func",
+          "line": 49,
+          "doc": "Fit makes a prompt fit the window by applying each item's declared policy.",
+          "keywords": [
+            "applying",
+            "biggest",
+            "call",
+            "costs",
+            "fit",
+            "item",
+            "items",
+            "stage"
+          ]
+        },
+        {
+          "name": "cutToFit",
+          "kind": "func",
+          "line": 139,
+          "doc": "cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.",
+          "keywords": [
+            "accounted",
+            "alone",
+            "assembled",
+            "bisecting",
+            "block",
+            "character",
+            "item",
+            "prompt"
+          ]
+        },
+        {
+          "name": "Squeeze",
+          "kind": "func",
+          "line": 190,
+          "doc": "Squeeze removes what a model does not need without changing what the text says: repeated blank lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.",
+          "keywords": [
+            "blank",
+            "changing",
+            "code",
+            "comment-only",
+            "deterministic",
+            "lines",
+            "runs",
+            "squeeze"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/gateway.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "model",
+        "call",
+        "gateway",
+        "precedence",
+        "window",
+        "budget",
+        "summarize",
+        "trace",
+        "prompt",
+        "settings",
+        "profile"
+      ],
+      "symbols": [
+        {
+          "name": "ModelCall",
+          "kind": "type",
+          "line": 15,
+          "doc": "ModelCall is one request from a step.",
+          "keywords": [
+            "call",
+            "model",
+            "modelcall",
+            "request",
+            "step"
+          ]
+        },
+        {
+          "name": "RepairContext",
+          "kind": "type",
+          "line": 28,
+          "doc": "RepairContext is what a repair adds: the attempt that failed and what the check said.",
+          "keywords": [
+            "adds",
+            "attempt",
+            "check",
+            "context",
+            "failed",
+            "repair",
+            "repaircontext",
+            "said"
+          ]
+        },
+        {
+          "name": "Gateway",
+          "kind": "type",
+          "line": 38,
+          "doc": "Gateway is the one way a step reaches a model: it settles which model and which settings, makes the context fit, spends the budget, and traces all of it.",
+          "keywords": [
+            "bounded",
+            "budget",
+            "call",
+            "context",
+            "counted",
+            "gateway",
+            "model",
+            "step"
+          ]
+        },
+        {
+          "name": "Defaults",
+          "kind": "type",
+          "line": 45,
+          "doc": "Defaults are the settings a step inherits, most specific first.",
+          "keywords": [
+            "defaults",
+            "inherits",
+            "settings",
+            "specific",
+            "step"
+          ]
+        },
+        {
+          "name": "resolveModel",
+          "kind": "method",
+          "line": 58,
+          "doc": "resolveModel settles which profile answers this call.",
+          "keywords": [
+            "answers",
+            "call",
+            "cheap",
+            "configured",
+            "default",
+            "model",
+            "recipe",
+            "step"
+          ]
+        },
+        {
+          "name": "Generate",
+          "kind": "method",
+          "line": 71,
+          "doc": "Generate makes the call and returns the reply text.",
+          "keywords": [
+            "call",
+            "generate",
+            "reply",
+            "text"
+          ]
+        },
+        {
+          "name": "MaxSummaryChunks",
+          "kind": "const",
+          "line": 169,
+          "doc": "MaxSummaryChunks bounds how much a summarize policy can cost.",
+          "keywords": [
+            "big",
+            "bounds",
+            "chunks",
+            "compressing",
+            "cost",
+            "document",
+            "left",
+            "max"
+          ]
+        },
+        {
+          "name": "Summarize",
+          "kind": "method",
+          "line": 171,
+          "doc": "",
+          "keywords": [
+            "summarize"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/prompt.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "prompt",
+        "system",
+        "input",
+        "slot",
+        "block",
+        "label",
+        "instruction",
+        "repair",
+        "token",
+        "estimate",
+        "assemble"
+      ],
+      "symbols": [
+        {
+          "name": "Prompt",
+          "kind": "type",
+          "line": 17,
+          "doc": "Prompt is what a model call is made of: the operator's instruction in the System slot, and the resolved context in the Input slot.",
+          "keywords": [
+            "across",
+            "always",
+            "context",
+            "instruction",
+            "operator",
+            "prompt",
+            "slot",
+            "system"
+          ]
+        },
+        {
+          "name": "EstimateTokens",
+          "kind": "func",
+          "line": 28,
+          "doc": "EstimateTokens is the engine's one estimate, used by the budget and the fit stage alike so the two never disagree about whether something fits.",
+          "keywords": [
+            "2026-09-16",
+            "about",
+            "alike",
+            "budget",
+            "characters",
+            "code",
+            "estimate",
+            "token"
+          ]
+        },
+        {
+          "name": "BuildPrompt",
+          "kind": "func",
+          "line": 41,
+          "doc": "BuildPrompt assembles the two slots from an instruction and the resolved context.",
+          "keywords": [
+            "assembles",
+            "build",
+            "buildprompt",
+            "context",
+            "instruction",
+            "prompt",
+            "resolved",
+            "slots"
+          ]
+        },
+        {
+          "name": "RepairPrompt",
+          "kind": "func",
+          "line": 62,
+          "doc": "RepairPrompt adds what a check said about the last attempt.",
+          "keywords": [
+            "about",
+            "adds",
+            "attempt",
+            "blocks",
+            "check",
+            "context",
+            "item",
+            "sees"
+          ]
+        },
+        {
+          "name": "Tokens",
+          "kind": "method",
+          "line": 75,
+          "doc": "Tokens estimates what this prompt will cost.",
+          "keywords": [
+            "cost",
+            "estimates",
+            "prompt",
+            "tokens"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/run.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "run",
+        "loop",
+        "route",
+        "cursor",
+        "recipe",
+        "budget",
+        "deadline",
+        "interrupt",
+        "workspace",
+        "input",
+        "split",
+        "child",
+        "depth"
+      ],
+      "symbols": [
+        {
+          "name": "DefaultWorkspace",
+          "kind": "const",
+          "line": 22,
+          "doc": "DefaultWorkspace is where tools create things when --ws does not say otherwise.",
+          "keywords": [
+            "create",
+            "default",
+            "defaultworkspace",
+            "otherwise",
+            "say",
+            "things",
+            "tools",
+            "workspace"
+          ]
+        },
+        {
+          "name": "MaxDepth",
+          "kind": "const",
+          "line": 26,
+          "doc": "MaxDepth bounds nested recipe calls at run time.",
+          "keywords": [
+            "bounds",
+            "calls",
+            "catches",
+            "chain",
+            "depth",
+            "lint",
+            "max",
+            "maxdepth"
+          ]
+        },
+        {
+          "name": "Request",
+          "kind": "type",
+          "line": 29,
+          "doc": "Request is one run.",
+          "keywords": [
+            "request",
+            "run"
+          ]
+        },
+        {
+          "name": "Result",
+          "kind": "type",
+          "line": 41,
+          "doc": "Result is how a run ended.",
+          "keywords": [
+            "ended",
+            "result",
+            "run"
+          ]
+        },
+        {
+          "name": "Runner",
+          "kind": "type",
+          "line": 53,
+          "doc": "Runner holds what every run of this root needs.",
+          "keywords": [
+            "holds",
+            "needs",
+            "root",
+            "run",
+            "runner"
+          ]
+        },
+        {
+          "name": "Run",
+          "kind": "method",
+          "line": 63,
+          "doc": "Run loads, lints, and then steps through a recipe.",
+          "keywords": [
+            "lints",
+            "loads",
+            "recipe",
+            "run",
+            "steps",
+            "through"
+          ]
+        },
+        {
+          "name": "runContext",
+          "kind": "type",
+          "line": 181,
+          "doc": "runContext is what one recipe's run carries.",
+          "keywords": [
+            "carries",
+            "context",
+            "recipe",
+            "run",
+            "runcontext"
+          ]
+        },
+        {
+          "name": "runRecipe",
+          "kind": "method",
+          "line": 195,
+          "doc": "runRecipe is the loop.",
+          "keywords": [
+            "cursor",
+            "executor",
+            "happened",
+            "loop",
+            "moves",
+            "recipe",
+            "reports",
+            "run"
+          ]
+        },
+        {
+          "name": "SplitInputs",
+          "kind": "func",
+          "line": 383,
+          "doc": "SplitInputs fills a recipe's inputs from the command line.",
+          "keywords": [
+            "command",
+            "default",
+            "filled",
+            "fills",
+            "input",
+            "inputs",
+            "line",
+            "takes"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/schema.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "schema",
+        "json",
+        "constrained",
+        "decoding",
+        "fills",
+        "choose",
+        "enum",
+        "strict",
+        "duplicate-key",
+        "parse",
+        "arguments",
+        "reason"
+      ],
+      "symbols": [
+        {
+          "name": "FillsSchema",
+          "kind": "func",
+          "line": 21,
+          "doc": "FillsSchema builds the JSON Schema a `fills` step's reply must satisfy: one property per declared tool argument, carrying its description, type, enum and pattern.",
+          "keywords": [
+            "afterwards",
+            "anyway",
+            "argument",
+            "fills",
+            "model",
+            "schema",
+            "tool",
+            "value"
+          ]
+        },
+        {
+          "name": "ChooseSchema",
+          "kind": "func",
+          "line": 64,
+          "doc": "ChooseSchema builds the schema for a choose step: one key from the list the recipe wrote, and a short reason.",
+          "keywords": [
+            "already",
+            "asked",
+            "before",
+            "builds",
+            "choice",
+            "choose",
+            "reason",
+            "schema"
+          ]
+        },
+        {
+          "name": "ParseStrict",
+          "kind": "func",
+          "line": 99,
+          "doc": "ParseStrict reads JSON a model produced, refusing what a lenient parser would quietly accept.",
+          "keywords": [
+            "accept",
+            "argument",
+            "choice",
+            "duplicate",
+            "fail",
+            "json",
+            "keys",
+            "model"
+          ]
+        },
+        {
+          "name": "FillValues",
+          "kind": "func",
+          "line": 167,
+          "doc": "FillValues turns a parsed `fills` reply into the string values a tool takes.",
+          "keywords": [
+            "fill",
+            "fills",
+            "fillvalues",
+            "parsed",
+            "reply",
+            "takes",
+            "tool",
+            "values"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/state.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "run",
+        "state",
+        "value",
+        "output",
+        "budget",
+        "step",
+        "token",
+        "limit",
+        "interrupt",
+        "item",
+        "overlay",
+        "run-id",
+        "totals"
+      ],
+      "symbols": [
+        {
+          "name": "RunState",
+          "kind": "type",
+          "line": 14,
+          "doc": "RunState is one recipe's values during a run.",
+          "keywords": [
+            "during",
+            "recipe",
+            "run",
+            "runstate",
+            "state",
+            "values"
+          ]
+        },
+        {
+          "name": "NewRunState",
+          "kind": "func",
+          "line": 24,
+          "doc": "",
+          "keywords": [
+            "run",
+            "state"
+          ]
+        },
+        {
+          "name": "Input",
+          "kind": "method",
+          "line": 31,
+          "doc": "",
+          "keywords": [
+            "input"
+          ]
+        },
+        {
+          "name": "Output",
+          "kind": "method",
+          "line": 32,
+          "doc": "",
+          "keywords": [
+            "output"
+          ]
+        },
+        {
+          "name": "MostRecentOutput",
+          "kind": "method",
+          "line": 34,
+          "doc": "",
+          "keywords": [
+            "output",
+            "recent"
+          ]
+        },
+        {
+          "name": "Run",
+          "kind": "method",
+          "line": 43,
+          "doc": "",
+          "keywords": [
+            "run"
+          ]
+        },
+        {
+          "name": "Item",
+          "kind": "method",
+          "line": 53,
+          "doc": "",
+          "keywords": [
+            "item"
+          ]
+        },
+        {
+          "name": "Set",
+          "kind": "method",
+          "line": 56,
+          "doc": "Set records a step's output.",
+          "keywords": [
+            "output",
+            "records",
+            "step"
+          ]
+        },
+        {
+          "name": "WithItem",
+          "kind": "method",
+          "line": 64,
+          "doc": "WithItem returns a view of these values carrying a foreach item.",
+          "keywords": [
+            "carrying",
+            "foreach",
+            "item",
+            "these",
+            "values",
+            "view",
+            "withitem"
+          ]
+        },
+        {
+          "name": "Item",
+          "kind": "method",
+          "line": 71,
+          "doc": "",
+          "keywords": [
+            "item"
+          ]
+        },
+        {
+          "name": "Output",
+          "kind": "method",
+          "line": 80,
+          "doc": "",
+          "keywords": [
+            "output"
+          ]
+        },
+        {
+          "name": "Budget",
+          "kind": "type",
+          "line": 89,
+          "doc": "Budget bounds a run.",
+          "keywords": [
+            "bounded",
+            "bounds",
+            "budget",
+            "count",
+            "deadline",
+            "ends",
+            "run",
+            "step"
+          ]
+        },
+        {
+          "name": "NewBudget",
+          "kind": "func",
+          "line": 95,
+          "doc": "",
+          "keywords": [
+            "budget"
+          ]
+        },
+        {
+          "name": "BudgetError",
+          "kind": "type",
+          "line": 99,
+          "doc": "BudgetError ends the whole run, whatever the nesting: it is not a step failure to be routed around.",
+          "keywords": [
+            "around",
+            "budget",
+            "budgeterror",
+            "ends",
+            "failure",
+            "nesting",
+            "routed",
+            "run"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "method",
+          "line": 104,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "CountStep",
+          "kind": "method",
+          "line": 106,
+          "doc": "",
+          "keywords": [
+            "count",
+            "step"
+          ]
+        },
+        {
+          "name": "EnsureTokensLeft",
+          "kind": "method",
+          "line": 116,
+          "doc": "EnsureTokensLeft is checked before a call, so a budget stops the call rather than reporting it after the tokens are already spent.",
+          "keywords": [
+            "after",
+            "already",
+            "before",
+            "budget",
+            "call",
+            "checked",
+            "ensure",
+            "tokens"
+          ]
+        },
+        {
+          "name": "AddTokens",
+          "kind": "method",
+          "line": 123,
+          "doc": "",
+          "keywords": [
+            "add",
+            "tokens"
+          ]
+        },
+        {
+          "name": "Tokens",
+          "kind": "method",
+          "line": 124,
+          "doc": "",
+          "keywords": [
+            "tokens"
+          ]
+        },
+        {
+          "name": "Steps",
+          "kind": "method",
+          "line": 125,
+          "doc": "",
+          "keywords": [
+            "steps"
+          ]
+        },
+        {
+          "name": "NewRunID",
+          "kind": "func",
+          "line": 128,
+          "doc": "NewRunID is a sortable id with enough randomness that two runs in the same second differ.",
+          "keywords": [
+            "differ",
+            "enough",
+            "newrunid",
+            "randomness",
+            "run",
+            "runs",
+            "second",
+            "sortable"
+          ]
+        },
+        {
+          "name": "Totals",
+          "kind": "type",
+          "line": 133,
+          "doc": "Totals are what a run spent.",
+          "keywords": [
+            "run",
+            "spent",
+            "totals"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/steps.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "step",
+        "executor",
+        "generate",
+        "tool",
+        "choose",
+        "branch",
+        "recipe",
+        "foreach",
+        "exit",
+        "check",
+        "repair",
+        "fills",
+        "extract",
+        "route"
+      ],
+      "symbols": [
+        {
+          "name": "StepResult",
+          "kind": "type",
+          "line": 19,
+          "doc": "StepResult is what a step hands back.",
+          "keywords": [
+            "already",
+            "back",
+            "branch",
+            "choose",
+            "cursor",
+            "executor",
+            "hands",
+            "step"
+          ]
+        },
+        {
+          "name": "StepEnv",
+          "kind": "type",
+          "line": 32,
+          "doc": "StepEnv is what a step may use.",
+          "keywords": [
+            "calls",
+            "directly",
+            "else",
+            "env",
+            "executor",
+            "fakes",
+            "file",
+            "step"
+          ]
+        },
+        {
+          "name": "RecipeCaller",
+          "kind": "type",
+          "line": 48,
+          "doc": "RecipeCaller runs a child recipe.",
+          "keywords": [
+            "about",
+            "caller",
+            "child",
+            "interface",
+            "knows",
+            "loop",
+            "never",
+            "recipe"
+          ]
+        },
+        {
+          "name": "RunStep",
+          "kind": "func",
+          "line": 51,
+          "doc": "RunStep dispatches to the executor for this kind.",
+          "keywords": [
+            "dispatches",
+            "executor",
+            "kind",
+            "run",
+            "runstep",
+            "step"
+          ]
+        },
+        {
+          "name": "runGenerate",
+          "kind": "func",
+          "line": 76,
+          "doc": "",
+          "keywords": [
+            "generate",
+            "run"
+          ]
+        },
+        {
+          "name": "buildOutput",
+          "kind": "func",
+          "line": 123,
+          "doc": "buildOutput applies extract, and for a fills step parses and checks the JSON.",
+          "keywords": [
+            "applies",
+            "build",
+            "buildoutput",
+            "checks",
+            "extract",
+            "fills",
+            "json",
+            "output"
+          ]
+        },
+        {
+          "name": "runCheck",
+          "kind": "func",
+          "line": 165,
+          "doc": "runCheck runs the step's check and, when it fails, repairs a bounded number of times.",
+          "keywords": [
+            "bounded",
+            "check",
+            "fails",
+            "number",
+            "repairs",
+            "run",
+            "runcheck",
+            "runs"
+          ]
+        },
+        {
+          "name": "runCheckOnce",
+          "kind": "func",
+          "line": 231,
+          "doc": "",
+          "keywords": [
+            "check",
+            "run"
+          ]
+        },
+        {
+          "name": "runToolStep",
+          "kind": "func",
+          "line": 262,
+          "doc": "",
+          "keywords": [
+            "run",
+            "step",
+            "tool"
+          ]
+        },
+        {
+          "name": "runToolProcess",
+          "kind": "func",
+          "line": 308,
+          "doc": "runToolProcess runs a tool and folds its exports into the run's environment.",
+          "keywords": [
+            "environment",
+            "exports",
+            "folds",
+            "process",
+            "run",
+            "runs",
+            "runtoolprocess",
+            "tool"
+          ]
+        },
+        {
+          "name": "runChoose",
+          "kind": "func",
+          "line": 340,
+          "doc": "",
+          "keywords": [
+            "choose",
+            "run"
+          ]
+        },
+        {
+          "name": "runBranch",
+          "kind": "func",
+          "line": 426,
+          "doc": "",
+          "keywords": [
+            "branch",
+            "run"
+          ]
+        },
+        {
+          "name": "runRecipeStep",
+          "kind": "func",
+          "line": 471,
+          "doc": "",
+          "keywords": [
+            "recipe",
+            "run",
+            "step"
+          ]
+        },
+        {
+          "name": "runForeach",
+          "kind": "func",
+          "line": 500,
+          "doc": "",
+          "keywords": [
+            "foreach",
+            "run"
+          ]
+        },
+        {
+          "name": "runExit",
+          "kind": "func",
+          "line": 573,
+          "doc": "",
+          "keywords": [
+            "exit",
+            "run"
+          ]
+        },
+        {
+          "name": "resolveArgs",
+          "kind": "func",
+          "line": 586,
+          "doc": "resolveArgs turns named bindings into string values.",
+          "keywords": [
+            "args",
+            "bindings",
+            "named",
+            "resolve",
+            "resolveargs",
+            "turns",
+            "values"
+          ]
+        },
+        {
+          "name": "ExtractCodeBlock",
+          "kind": "func",
+          "line": 625,
+          "doc": "ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.",
+          "keywords": [
+            "block",
+            "code",
+            "even",
+            "extract",
+            "extractcodeblock",
+            "fenced",
+            "keeps",
+            "lcl"
+          ]
+        },
+        {
+          "name": "SplitItems",
+          "kind": "func",
+          "line": 649,
+          "doc": "SplitItems turns a resolved value into canonical items.",
+          "keywords": [
+            "array",
+            "bulleted",
+            "canonical",
+            "elements",
+            "item",
+            "items",
+            "json",
+            "list"
+          ]
+        },
+        {
+          "name": "truncate",
+          "kind": "func",
+          "line": 698,
+          "doc": "",
+          "keywords": [
+            "truncate"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/toolrun.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "tool",
+        "process",
+        "run",
+        "argv",
+        "exec",
+        "timeout",
+        "kill",
+        "process-group",
+        "pgid",
+        "grandchild",
+        "stdin",
+        "encoding",
+        "utf16",
+        "export"
+      ],
+      "symbols": [
+        {
+          "name": "ToolResult",
+          "kind": "type",
+          "line": 23,
+          "doc": "ToolResult is what a tool run produced.",
+          "keywords": [
+            "produced",
+            "result",
+            "run",
+            "tool",
+            "toolresult"
+          ]
+        },
+        {
+          "name": "Output",
+          "kind": "method",
+          "line": 34,
+          "doc": "Output is what becomes the step's output: stdout, with stderr appended under a marker so a tool that says something useful on stderr is not silently discarded.",
+          "keywords": [
+            "appended",
+            "becomes",
+            "discarded",
+            "marker",
+            "output",
+            "says",
+            "silently",
+            "stderr"
+          ]
+        },
+        {
+          "name": "ToolError",
+          "kind": "type",
+          "line": 42,
+          "doc": "ToolError is a tool that could not be run or did not succeed.",
+          "keywords": [
+            "run",
+            "succeed",
+            "tool",
+            "toolerror"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "method",
+          "line": 44,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "RunTool",
+          "kind": "func",
+          "line": 50,
+          "doc": "RunTool starts a declared tool and waits for it.",
+          "keywords": [
+            "actually",
+            "against",
+            "already",
+            "argument",
+            "argv",
+            "array",
+            "starts",
+            "tool"
+          ]
+        },
+        {
+          "name": "BuildArgv",
+          "kind": "func",
+          "line": 113,
+          "doc": "BuildArgv turns a declaration and a set of values into the argv that will be run.",
+          "keywords": [
+            "argv",
+            "build",
+            "buildargv",
+            "declaration",
+            "run",
+            "turns",
+            "values"
+          ]
+        },
+        {
+          "name": "ExportFile",
+          "kind": "type",
+          "line": 196,
+          "doc": "ExportFile is the file a tool writes NAME=value lines to, for values a later tool needs.",
+          "keywords": [
+            "export",
+            "exportfile",
+            "file",
+            "later",
+            "lines",
+            "name",
+            "needs",
+            "tool"
+          ]
+        },
+        {
+          "name": "NewExportFile",
+          "kind": "func",
+          "line": 199,
+          "doc": "NewExportFile makes one, mode 0600: it may carry values the operator would not want readable.",
+          "keywords": [
+            "0600",
+            "carry",
+            "export",
+            "file",
+            "mode",
+            "newexportfile",
+            "operator",
+            "readable"
+          ]
+        },
+        {
+          "name": "Read",
+          "kind": "method",
+          "line": 216,
+          "doc": "Read parses the NAME=value lines a tool wrote.",
+          "keywords": [
+            "echoes",
+            "extra",
+            "failing",
+            "file",
+            "name",
+            "read",
+            "tool",
+            "value"
+          ]
+        },
+        {
+          "name": "Remove",
+          "kind": "method",
+          "line": 245,
+          "doc": "Remove deletes the file.",
+          "keywords": [
+            "deletes",
+            "exports",
+            "file",
+            "never",
+            "outlive",
+            "remove",
+            "run"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/trace.go",
+      "package": "engine",
+      "summary": "",
+      "keywords": [
+        "trace",
+        "event",
+        "sink",
+        "jsonl",
+        "console",
+        "emit",
+        "scope",
+        "step",
+        "render",
+        "terminal-clean",
+        "control-character"
+      ],
+      "symbols": [
+        {
+          "name": "Event",
+          "kind": "type",
+          "line": 17,
+          "doc": "Event is one thing that happened.",
+          "keywords": [
+            "emits",
+            "event",
+            "file",
+            "happened",
+            "thing",
+            "unit",
+            "writes"
+          ]
+        },
+        {
+          "name": "Sink",
+          "kind": "type",
+          "line": 27,
+          "doc": "Sink is somewhere events go.",
+          "keywords": [
+            "events",
+            "sink",
+            "somewhere"
+          ]
+        },
+        {
+          "name": "Hub",
+          "kind": "type",
+          "line": 33,
+          "doc": "Hub stamps events with a sequence number and a time, and fans them out.",
+          "keywords": [
+            "better",
+            "dropped",
+            "events",
+            "fails",
+            "fans",
+            "hub",
+            "losing",
+            "number"
+          ]
+        },
+        {
+          "name": "NewHub",
+          "kind": "func",
+          "line": 41,
+          "doc": "",
+          "keywords": [
+            "hub"
+          ]
+        },
+        {
+          "name": "TraceScope",
+          "kind": "type",
+          "line": 57,
+          "doc": "Scope is what a unit holds: it knows where it is, so callers do not pass it around.",
+          "keywords": [
+            "around",
+            "callers",
+            "holds",
+            "knows",
+            "pass",
+            "scope",
+            "trace",
+            "unit"
+          ]
+        },
+        {
+          "name": "Root",
+          "kind": "method",
+          "line": 64,
+          "doc": "Root returns the scope a run starts from.",
+          "keywords": [
+            "root",
+            "run",
+            "scope",
+            "starts"
+          ]
+        },
+        {
+          "name": "Enter",
+          "kind": "method",
+          "line": 67,
+          "doc": "Enter nests into a called recipe: \"triage/route \u003e csharp\".",
+          "keywords": [
+            "called",
+            "csharp",
+            "enter",
+            "nests",
+            "recipe",
+            "route",
+            "triage"
+          ]
+        },
+        {
+          "name": "ForStep",
+          "kind": "method",
+          "line": 76,
+          "doc": "ForStep names the step within the current recipe.",
+          "keywords": [
+            "current",
+            "forstep",
+            "names",
+            "recipe",
+            "step",
+            "within"
+          ]
+        },
+        {
+          "name": "Emit",
+          "kind": "method",
+          "line": 85,
+          "doc": "Emit records one event.",
+          "keywords": [
+            "emit",
+            "event",
+            "records"
+          ]
+        },
+        {
+          "name": "Scope",
+          "kind": "method",
+          "line": 92,
+          "doc": "",
+          "keywords": [
+            "scope"
+          ]
+        },
+        {
+          "name": "JSONLSink",
+          "kind": "type",
+          "line": 96,
+          "doc": "JSONLSink writes one event per line, flushed, so a run that is interrupted still leaves a readable file.",
+          "keywords": [
+            "event",
+            "file",
+            "flushed",
+            "interrupted",
+            "jsonlsink",
+            "leaves",
+            "line",
+            "readable"
+          ]
+        },
+        {
+          "name": "NewJSONLSink",
+          "kind": "func",
+          "line": 101,
+          "doc": "",
+          "keywords": [
+            "sink"
+          ]
+        },
+        {
+          "name": "Emit",
+          "kind": "method",
+          "line": 109,
+          "doc": "",
+          "keywords": [
+            "emit"
+          ]
+        },
+        {
+          "name": "Close",
+          "kind": "method",
+          "line": 119,
+          "doc": "",
+          "keywords": [
+            "close"
+          ]
+        },
+        {
+          "name": "MemorySink",
+          "kind": "type",
+          "line": 122,
+          "doc": "MemorySink keeps events for tests and for the totals.",
+          "keywords": [
+            "events",
+            "keeps",
+            "memory",
+            "memorysink",
+            "sink",
+            "tests",
+            "totals"
+          ]
+        },
+        {
+          "name": "Emit",
+          "kind": "method",
+          "line": 127,
+          "doc": "",
+          "keywords": [
+            "emit"
+          ]
+        },
+        {
+          "name": "Named",
+          "kind": "method",
+          "line": 134,
+          "doc": "Named returns the events with this name.",
+          "keywords": [
+            "events",
+            "name",
+            "named"
+          ]
+        },
+        {
+          "name": "Verbosity",
+          "kind": "type",
+          "line": 147,
+          "doc": "Verbosity is how much the console shows.",
+          "keywords": [
+            "console",
+            "shows",
+            "verbosity"
+          ]
+        },
+        {
+          "name": "Quiet",
+          "kind": "const",
+          "line": 150,
+          "doc": "",
+          "keywords": [
+            "quiet"
+          ]
+        },
+        {
+          "name": "Normal",
+          "kind": "const",
+          "line": 151,
+          "doc": "",
+          "keywords": [
+            "normal"
+          ]
+        },
+        {
+          "name": "Verbose",
+          "kind": "const",
+          "line": 152,
+          "doc": "",
+          "keywords": [
+            "verbose"
+          ]
+        },
+        {
+          "name": "ConsoleSink",
+          "kind": "type",
+          "line": 156,
+          "doc": "ConsoleSink writes progress to stderr, so `loom run ...",
+          "keywords": [
+            "captures",
+            "console",
+            "consolesink",
+            "loom",
+            "progress",
+            "result",
+            "run",
+            "sink"
+          ]
+        },
+        {
+          "name": "Emit",
+          "kind": "method",
+          "line": 162,
+          "doc": "",
+          "keywords": [
+            "emit"
+          ]
+        },
+        {
+          "name": "cutNote",
+          "kind": "func",
+          "line": 229,
+          "doc": "",
+          "keywords": [
+            "cut",
+            "note"
+          ]
+        },
+        {
+          "name": "CleanTerminal",
+          "kind": "func",
+          "line": 261,
+          "doc": "CleanTerminal makes control and bidi characters visible.",
+          "keywords": [
+            "bidi",
+            "characters",
+            "clean",
+            "cleanterminal",
+            "clear",
+            "control",
+            "cursor",
+            "terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/engine/values.go",
+      "package": "engine",
+      "summary": "Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.",
+      "keywords": [
+        "budgets",
+        "context",
+        "engine",
+        "field",
+        "json",
+        "prompts",
+        "recipe",
+        "routing",
+        "runs",
+        "step",
+        "steps",
+        "text",
+        "tools",
+        "value"
+      ],
+      "symbols": [
+        {
+          "name": "StepOutput",
+          "kind": "type",
+          "line": 11,
+          "doc": "StepOutput is what a step produced: text, and for JSON-producing steps a parsed value.",
+          "keywords": [
+            "json-producing",
+            "output",
+            "parsed",
+            "produced",
+            "step",
+            "stepoutput",
+            "steps",
+            "text"
+          ]
+        },
+        {
+          "name": "Values",
+          "kind": "type",
+          "line": 17,
+          "doc": "Values is a read-only view of run state, for resolving references.",
+          "keywords": [
+            "read-only",
+            "references",
+            "resolving",
+            "run",
+            "state",
+            "values",
+            "view"
+          ]
+        },
+        {
+          "name": "Field",
+          "kind": "func",
+          "line": 31,
+          "doc": "Field walks a JSON value by field name or array index, as `plan.files.0.path` does.",
+          "keywords": [
+            "already",
+            "array",
+            "empty",
+            "field",
+            "files",
+            "hide",
+            "index",
+            "json"
+          ]
+        },
+        {
+          "name": "TextOf",
+          "kind": "func",
+          "line": 76,
+          "doc": "TextOf renders a resolved JSON value as the text a prompt or an argument gets.",
+          "keywords": [
+            "after",
+            "along",
+            "anything",
+            "argument",
+            "becomes",
+            "empty",
+            "json",
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/lint/graph.go",
+      "package": "lint",
+      "summary": "Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.",
+      "keywords": [
+        "route",
+        "graph",
+        "successor",
+        "dominator",
+        "reachable",
+        "forward-only",
+        "fall-through",
+        "predecessor"
+      ],
+      "symbols": [
+        {
+          "name": "RouteGraph",
+          "kind": "type",
+          "line": 11,
+          "doc": "RouteGraph is where a recipe's steps can go.",
+          "keywords": [
+            "computation",
+            "dominator",
+            "edge",
+            "file",
+            "forward",
+            "graph",
+            "lets",
+            "order"
+          ]
+        },
+        {
+          "name": "BuildGraph",
+          "kind": "func",
+          "line": 24,
+          "doc": "BuildGraph computes the successors of every step, then the dominators.",
+          "keywords": [
+            "adding",
+            "adds",
+            "assumption",
+            "backward",
+            "break",
+            "build",
+            "buildgraph",
+            "edge"
+          ]
+        },
+        {
+          "name": "Successors",
+          "kind": "method",
+          "line": 154,
+          "doc": "Successors returns the steps this step can move to.",
+          "keywords": [
+            "move",
+            "step",
+            "steps",
+            "successors"
+          ]
+        },
+        {
+          "name": "Dominates",
+          "kind": "method",
+          "line": 157,
+          "doc": "Dominates reports whether a runs on every path that reaches b.",
+          "keywords": [
+            "dominates",
+            "path",
+            "reaches",
+            "reports",
+            "runs",
+            "whether"
+          ]
+        },
+        {
+          "name": "IsReachable",
+          "kind": "method",
+          "line": 163,
+          "doc": "IsReachable reports whether any path reaches this step.",
+          "keywords": [
+            "always",
+            "isreachable",
+            "path",
+            "reachable",
+            "reaches",
+            "reports",
+            "step",
+            "whether"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/lint/lint.go",
+      "package": "lint",
+      "summary": "",
+      "keywords": [
+        "lint",
+        "rule",
+        "check",
+        "error",
+        "warning",
+        "route",
+        "reference",
+        "field",
+        "tool",
+        "recipe",
+        "call",
+        "file-at-origin",
+        "cycle"
+      ],
+      "symbols": [
+        {
+          "name": "MaxCallDepth",
+          "kind": "const",
+          "line": 18,
+          "doc": "MaxCallDepth bounds a static chain of recipe calls.",
+          "keywords": [
+            "bounds",
+            "call",
+            "calls",
+            "chain",
+            "deeper",
+            "depth",
+            "max",
+            "maxcalldepth"
+          ]
+        },
+        {
+          "name": "InstructionTokenWarn",
+          "kind": "const",
+          "line": 22,
+          "doc": "InstructionTokenWarn is where an instruction is big enough to be worth mentioning.",
+          "keywords": [
+            "big",
+            "budget",
+            "characters",
+            "enough",
+            "estimate",
+            "instruction",
+            "instructiontokenwarn",
+            "token"
+          ]
+        },
+        {
+          "name": "Input",
+          "kind": "type",
+          "line": 25,
+          "doc": "Input is everything the rules read.",
+          "keywords": [
+            "disk",
+            "everything",
+            "except",
+            "input",
+            "never",
+            "read",
+            "root",
+            "rules"
+          ]
+        },
+        {
+          "name": "Rule",
+          "kind": "type",
+          "line": 33,
+          "doc": "Rule is one check.",
+          "keywords": [
+            "adding",
+            "check",
+            "default",
+            "line",
+            "rule"
+          ]
+        },
+        {
+          "name": "Default",
+          "kind": "func",
+          "line": 39,
+          "doc": "Default is every rule, in the order they run.",
+          "keywords": [
+            "default",
+            "order",
+            "rule",
+            "run"
+          ]
+        },
+        {
+          "name": "Run",
+          "kind": "func",
+          "line": 50,
+          "doc": "Run applies every rule and returns the problems sorted by file and line.",
+          "keywords": [
+            "applies",
+            "file",
+            "line",
+            "problems",
+            "rule",
+            "run",
+            "sorted"
+          ]
+        },
+        {
+          "name": "ReachableFrom",
+          "kind": "func",
+          "line": 62,
+          "doc": "ReachableFrom returns the start recipe and every recipe it can call, transitively.",
+          "keywords": [
+            "call",
+            "reachable",
+            "reachablefrom",
+            "recipe",
+            "start",
+            "transitively"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 113,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 117,
+          "doc": "Every route must name a step later in the file.",
+          "keywords": [
+            "acyclic",
+            "assume",
+            "check",
+            "file",
+            "graph",
+            "later",
+            "lets",
+            "name"
+          ]
+        },
+        {
+          "name": "refsResolve",
+          "kind": "type",
+          "line": 158,
+          "doc": "",
+          "keywords": [
+            "refs",
+            "resolve"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 160,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 164,
+          "doc": "A reference must name a declared input or a step earlier in the file.",
+          "keywords": [
+            "attempt",
+            "check",
+            "checked",
+            "declared",
+            "earlier",
+            "except",
+            "file",
+            "step"
+          ]
+        },
+        {
+          "name": "checkQuery",
+          "kind": "func",
+          "line": 182,
+          "doc": "",
+          "keywords": [
+            "check",
+            "query"
+          ]
+        },
+        {
+          "name": "checkRef",
+          "kind": "func",
+          "line": 192,
+          "doc": "",
+          "keywords": [
+            "check",
+            "ref"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 229,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 233,
+          "doc": "A field must be one the named step actually produces.",
+          "keywords": [
+            "actually",
+            "check",
+            "field",
+            "fields",
+            "fix",
+            "generate",
+            "mistake",
+            "step"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 305,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 307,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 340,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 344,
+          "doc": "Every argument a step supplies must be declared, and every required argument without a default must be supplied.",
+          "keywords": [
+            "argument",
+            "check",
+            "declared",
+            "default",
+            "required",
+            "step",
+            "supplied",
+            "supplies"
+          ]
+        },
+        {
+          "name": "literalValuesValid",
+          "kind": "type",
+          "line": 388,
+          "doc": "",
+          "keywords": [
+            "literal",
+            "valid",
+            "values"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 390,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 394,
+          "doc": "A literal value the operator wrote is checked now, against the same rules the engine will apply before the process starts.",
+          "keywords": [
+            "against",
+            "apply",
+            "before",
+            "check",
+            "checked",
+            "engine",
+            "literal",
+            "now"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 449,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 451,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 490,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 492,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 527,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 531,
+          "doc": "A call must fill every required input of the child, and may not name one the child does not declare.",
+          "keywords": [
+            "call",
+            "check",
+            "child",
+            "declare",
+            "fill",
+            "input",
+            "name",
+            "parent"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 563,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 568,
+          "doc": "The call-site half of the file_at rule.",
+          "keywords": [
+            "above",
+            "call",
+            "call-site",
+            "caller",
+            "carries",
+            "check",
+            "child",
+            "file"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 653,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 657,
+          "doc": "A recipe that can call itself would be a loop the forward-only routes were meant to rule out, and a chain deeper than MaxCallDepth is one no operator can hold in their head.",
+          "keywords": [
+            "call",
+            "chain",
+            "check",
+            "deeper",
+            "forward-only",
+            "head",
+            "hold",
+            "itself"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 693,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 697,
+          "doc": "A reference to a step that does not dominate this one reads a value that may not exist: a warning, because a recipe may know a path is never taken together.",
+          "keywords": [
+            "check",
+            "dominate",
+            "exist",
+            "know",
+            "never",
+            "path",
+            "reads",
+            "recipe"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 724,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 726,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 742,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 745,
+          "doc": "Falling off the end of the happy path into a failure exit is almost always a missing goto.",
+          "keywords": [
+            "almost",
+            "always",
+            "check",
+            "end",
+            "exit",
+            "failure",
+            "falling",
+            "goto"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 768,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 771,
+          "doc": "A closed list forces a pick even when nothing fits, so a choose wants a way out.",
+          "keywords": [
+            "check",
+            "choose",
+            "closed",
+            "even",
+            "fits",
+            "forces",
+            "list",
+            "nothing"
+          ]
+        },
+        {
+          "name": "checkOwnOutput",
+          "kind": "type",
+          "line": 807,
+          "doc": "",
+          "keywords": [
+            "check",
+            "output"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 809,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 813,
+          "doc": "A check that does not read its own step is checking something other than the attempt it is about to repair.",
+          "keywords": [
+            "about",
+            "attempt",
+            "check",
+            "checking",
+            "read",
+            "repair",
+            "something",
+            "step"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 834,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 837,
+          "doc": "A path that matches nothing is an error at run time, so it is worth saying now.",
+          "keywords": [
+            "check",
+            "matches",
+            "nothing",
+            "now",
+            "path",
+            "run",
+            "saying",
+            "time"
+          ]
+        },
+        {
+          "name": "checkPath",
+          "kind": "func",
+          "line": 876,
+          "doc": "",
+          "keywords": [
+            "check",
+            "path"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 884,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 886,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        },
+        {
+          "name": "ID",
+          "kind": "method",
+          "line": 911,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Check",
+          "kind": "method",
+          "line": 913,
+          "doc": "",
+          "keywords": [
+            "check"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/model/claude.go",
+      "package": "model",
+      "summary": "",
+      "keywords": [
+        "claude",
+        "anthropic",
+        "messages-api",
+        "client",
+        "system",
+        "max-tokens",
+        "tool-use",
+        "constrained",
+        "stop-reason"
+      ],
+      "symbols": [
+        {
+          "name": "Claude",
+          "kind": "type",
+          "line": 21,
+          "doc": "Claude talks to the Anthropic Messages API.",
+          "keywords": [
+            "anthropic",
+            "api",
+            "claude",
+            "constrained",
+            "differences",
+            "field",
+            "json",
+            "messages"
+          ]
+        },
+        {
+          "name": "Name",
+          "kind": "method",
+          "line": 28,
+          "doc": "",
+          "keywords": [
+            "name"
+          ]
+        },
+        {
+          "name": "Generate",
+          "kind": "method",
+          "line": 70,
+          "doc": "",
+          "keywords": [
+            "generate"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/model/model.go",
+      "package": "model",
+      "summary": "Package model is the one way a step reaches a language model.",
+      "keywords": [
+        "model",
+        "interface",
+        "request",
+        "reply",
+        "schema",
+        "client",
+        "error",
+        "truncated",
+        "thinking",
+        "token"
+      ],
+      "symbols": [
+        {
+          "name": "Request",
+          "kind": "type",
+          "line": 17,
+          "doc": "Request is one call: a System slot the operator wrote, an Input slot the engine assembled, and the settings that apply.",
+          "keywords": [
+            "apply",
+            "assembled",
+            "call",
+            "engine",
+            "input",
+            "operator",
+            "request",
+            "slot"
+          ]
+        },
+        {
+          "name": "Schema",
+          "kind": "type",
+          "line": 32,
+          "doc": "Schema is a JSON Schema for a constrained reply.",
+          "keywords": [
+            "constrained",
+            "json",
+            "reply",
+            "schema"
+          ]
+        },
+        {
+          "name": "Reply",
+          "kind": "type",
+          "line": 39,
+          "doc": "Reply is what came back.",
+          "keywords": [
+            "back",
+            "came",
+            "reply"
+          ]
+        },
+        {
+          "name": "Truncated",
+          "kind": "method",
+          "line": 49,
+          "doc": "Truncated reports whether the model stopped because it ran out of room rather than because it was done.",
+          "keywords": [
+            "answer",
+            "cut",
+            "mid-stream",
+            "model",
+            "off",
+            "ran",
+            "rather",
+            "truncated"
+          ]
+        },
+        {
+          "name": "Client",
+          "kind": "type",
+          "line": 55,
+          "doc": "Client is a provider.",
+          "keywords": [
+            "claude",
+            "client",
+            "endpoint",
+            "exist",
+            "ollama",
+            "openai",
+            "provider",
+            "serves"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "type",
+          "line": 61,
+          "doc": "Error is a model call that failed, with enough to tell the operator what to do.",
+          "keywords": [
+            "call",
+            "enough",
+            "failed",
+            "model",
+            "operator",
+            "tell"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "method",
+          "line": 67,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "ErrTruncated",
+          "kind": "var",
+          "line": 76,
+          "doc": "ErrTruncated is returned when a reply stopped for lack of room.",
+          "keywords": [
+            "acting",
+            "answer",
+            "errtruncated",
+            "failing",
+            "half",
+            "lack",
+            "rather",
+            "reply"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/model/openai.go",
+      "package": "model",
+      "summary": "",
+      "keywords": [
+        "openai",
+        "client",
+        "chat-completions",
+        "request",
+        "reply",
+        "schema",
+        "response-format",
+        "token",
+        "usage",
+        "truncate",
+        "ollama",
+        "openrouter"
+      ],
+      "symbols": [
+        {
+          "name": "OpenAI",
+          "kind": "type",
+          "line": 22,
+          "doc": "OpenAI talks to any OpenAI-compatible chat-completions endpoint.",
+          "keywords": [
+            "2026-09-22",
+            "accepted",
+            "against",
+            "block",
+            "call",
+            "carries",
+            "chat-completions",
+            "ollama"
+          ]
+        },
+        {
+          "name": "Name",
+          "kind": "method",
+          "line": 29,
+          "doc": "",
+          "keywords": [
+            "name"
+          ]
+        },
+        {
+          "name": "Generate",
+          "kind": "method",
+          "line": 58,
+          "doc": "",
+          "keywords": [
+            "generate"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/model/router.go",
+      "package": "model",
+      "summary": "",
+      "keywords": [
+        "router",
+        "profile",
+        "client",
+        "resolve",
+        "kind",
+        "default",
+        "window",
+        "key",
+        "openai",
+        "claude"
+      ],
+      "symbols": [
+        {
+          "name": "Clients",
+          "kind": "type",
+          "line": 15,
+          "doc": "Clients resolves a profile name to a client and its window.",
+          "keywords": [
+            "client",
+            "clients",
+            "name",
+            "network",
+            "profile",
+            "rather",
+            "reaching",
+            "real"
+          ]
+        },
+        {
+          "name": "Router",
+          "kind": "type",
+          "line": 24,
+          "doc": "Router turns a configured profile into a client.",
+          "keywords": [
+            "client",
+            "configured",
+            "different",
+            "guess",
+            "model",
+            "name",
+            "profile",
+            "router"
+          ]
+        },
+        {
+          "name": "For",
+          "kind": "method",
+          "line": 30,
+          "doc": "For returns the client for a profile name, and the window that profile is configured with.",
+          "keywords": [
+            "client",
+            "configured",
+            "name",
+            "profile",
+            "window"
+          ]
+        },
+        {
+          "name": "Default",
+          "kind": "method",
+          "line": 59,
+          "doc": "Default is the first configured profile, so a root with one model needs no model: line anywhere.",
+          "keywords": [
+            "anywhere",
+            "configured",
+            "default",
+            "line",
+            "model",
+            "needs",
+            "profile",
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/pathx/rooted.go",
+      "package": "pathx",
+      "summary": "Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.",
+      "keywords": [
+        "path",
+        "root",
+        "escape",
+        "containment",
+        "traversal",
+        "drive-letter",
+        "absolute",
+        "backslash",
+        "refuse",
+        "security"
+      ],
+      "symbols": [
+        {
+          "name": "RootedPath",
+          "kind": "type",
+          "line": 17,
+          "doc": "RootedPath is a path known to stay inside Root.",
+          "keywords": [
+            "above",
+            "absolute",
+            "climbs",
+            "inside",
+            "known",
+            "normalized",
+            "path",
+            "root"
+          ]
+        },
+        {
+          "name": "Full",
+          "kind": "method",
+          "line": 23,
+          "doc": "Full is Rel joined to Root with OS separators.",
+          "keywords": [
+            "full",
+            "joined",
+            "rel",
+            "root",
+            "separators"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 25,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Parse",
+          "kind": "func",
+          "line": 32,
+          "doc": "Parse checks text and returns a RootedPath, or an error naming what is wrong.",
+          "keywords": [
+            "accepting",
+            "authoring",
+            "backslashes",
+            "check",
+            "checks",
+            "hides",
+            "linux",
+            "parse"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/binding.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "binding",
+        "parse",
+        "form",
+        "reference",
+        "literal",
+        "file",
+        "file_at",
+        "env",
+        "read",
+        "find",
+        "option",
+        "max_chars",
+        "fit",
+        "cut_from"
+      ],
+      "symbols": [
+        {
+          "name": "BindingKind",
+          "kind": "type",
+          "line": 16,
+          "doc": "BindingKind is which of the seven forms a binding is.",
+          "keywords": [
+            "binding",
+            "bindingkind",
+            "chooses",
+            "documents",
+            "find",
+            "form",
+            "forms",
+            "front"
+          ]
+        },
+        {
+          "name": "BindRef",
+          "kind": "const",
+          "line": 19,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "ref"
+          ]
+        },
+        {
+          "name": "BindValue",
+          "kind": "const",
+          "line": 20,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "value"
+          ]
+        },
+        {
+          "name": "BindFile",
+          "kind": "const",
+          "line": 21,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "file"
+          ]
+        },
+        {
+          "name": "BindFileAt",
+          "kind": "const",
+          "line": 22,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "file"
+          ]
+        },
+        {
+          "name": "BindEnv",
+          "kind": "const",
+          "line": 23,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "env"
+          ]
+        },
+        {
+          "name": "BindRead",
+          "kind": "const",
+          "line": 24,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "read"
+          ]
+        },
+        {
+          "name": "BindFind",
+          "kind": "const",
+          "line": 25,
+          "doc": "",
+          "keywords": [
+            "bind",
+            "find"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 28,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "FitPolicy",
+          "kind": "type",
+          "line": 49,
+          "doc": "FitPolicy is what happens to a context item when the prompt does not fit the window.",
+          "keywords": [
+            "context",
+            "fit",
+            "fitpolicy",
+            "happens",
+            "item",
+            "policy",
+            "prompt",
+            "window"
+          ]
+        },
+        {
+          "name": "FitKeep",
+          "kind": "const",
+          "line": 52,
+          "doc": "",
+          "keywords": [
+            "fit",
+            "keep"
+          ]
+        },
+        {
+          "name": "FitDrop",
+          "kind": "const",
+          "line": 53,
+          "doc": "",
+          "keywords": [
+            "drop",
+            "fit"
+          ]
+        },
+        {
+          "name": "FitSqueeze",
+          "kind": "const",
+          "line": 54,
+          "doc": "",
+          "keywords": [
+            "fit",
+            "squeeze"
+          ]
+        },
+        {
+          "name": "FitCut",
+          "kind": "const",
+          "line": 55,
+          "doc": "",
+          "keywords": [
+            "cut",
+            "fit"
+          ]
+        },
+        {
+          "name": "FitSummarize",
+          "kind": "const",
+          "line": 56,
+          "doc": "",
+          "keywords": [
+            "fit",
+            "summarize"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 63,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "CutFrom",
+          "kind": "type",
+          "line": 73,
+          "doc": "CutFrom is which end of a value is dropped when it is over max_chars.",
+          "keywords": [
+            "cut",
+            "cutfrom",
+            "dropped",
+            "end",
+            "max_chars",
+            "value"
+          ]
+        },
+        {
+          "name": "CutEnd",
+          "kind": "const",
+          "line": 76,
+          "doc": "",
+          "keywords": [
+            "cut",
+            "end"
+          ]
+        },
+        {
+          "name": "CutStart",
+          "kind": "const",
+          "line": 77,
+          "doc": "",
+          "keywords": [
+            "cut",
+            "start"
+          ]
+        },
+        {
+          "name": "CutMiddle",
+          "kind": "const",
+          "line": 78,
+          "doc": "",
+          "keywords": [
+            "cut",
+            "middle"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 83,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "DefaultMaxChars",
+          "kind": "const",
+          "line": 94,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "chars",
+            "default",
+            "form",
+            "limits",
+            "max",
+            "options",
+            "takes"
+          ]
+        },
+        {
+          "name": "MinMaxChars",
+          "kind": "const",
+          "line": 95,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "chars",
+            "form",
+            "limits",
+            "max",
+            "min",
+            "options",
+            "takes"
+          ]
+        },
+        {
+          "name": "MaxMaxChars",
+          "kind": "const",
+          "line": 96,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "chars",
+            "form",
+            "limits",
+            "max",
+            "options",
+            "takes"
+          ]
+        },
+        {
+          "name": "DefaultReadK",
+          "kind": "const",
+          "line": 97,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "default",
+            "form",
+            "limits",
+            "options",
+            "read",
+            "takes"
+          ]
+        },
+        {
+          "name": "DefaultFindK",
+          "kind": "const",
+          "line": 98,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "default",
+            "find",
+            "form",
+            "limits",
+            "options",
+            "takes"
+          ]
+        },
+        {
+          "name": "MaxK",
+          "kind": "const",
+          "line": 99,
+          "doc": "Limits on the options every binding form takes.",
+          "keywords": [
+            "binding",
+            "form",
+            "limits",
+            "max",
+            "options",
+            "takes"
+          ]
+        },
+        {
+          "name": "Binding",
+          "kind": "type",
+          "line": 104,
+          "doc": "Binding is one resolved-at-run-time value: where it comes from, and what to do when it is too big.",
+          "keywords": [
+            "big",
+            "binding",
+            "comes",
+            "decides",
+            "kind",
+            "meaningful",
+            "path",
+            "patterns"
+          ]
+        },
+        {
+          "name": "ParseBinding",
+          "kind": "func",
+          "line": 132,
+          "doc": "ParseBinding reads a binding.",
+          "keywords": [
+            "allowfit",
+            "binding",
+            "carry",
+            "context",
+            "elsewhere",
+            "everywhere",
+            "exactly",
+            "fit"
+          ]
+        },
+        {
+          "name": "parseBindingMapping",
+          "kind": "func",
+          "line": 154,
+          "doc": "",
+          "keywords": [
+            "binding",
+            "mapping",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseBindingOptions",
+          "kind": "func",
+          "line": 274,
+          "doc": "",
+          "keywords": [
+            "binding",
+            "options",
+            "parse"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/catalog.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "catalog",
+        "load",
+        "recipes",
+        "directory",
+        "yaml",
+        "stem",
+        "duplicate",
+        "name"
+      ],
+      "symbols": [
+        {
+          "name": "Catalog",
+          "kind": "type",
+          "line": 13,
+          "doc": "Catalog is every recipe under recipes/, by name.",
+          "keywords": [
+            "catalog",
+            "name",
+            "recipe",
+            "recipes"
+          ]
+        },
+        {
+          "name": "Find",
+          "kind": "method",
+          "line": 19,
+          "doc": "Find returns a recipe by name.",
+          "keywords": [
+            "find",
+            "name",
+            "recipe"
+          ]
+        },
+        {
+          "name": "Names",
+          "kind": "method",
+          "line": 25,
+          "doc": "Names returns every loaded recipe name, sorted.",
+          "keywords": [
+            "loaded",
+            "name",
+            "names",
+            "recipe",
+            "sorted"
+          ]
+        },
+        {
+          "name": "LoadCatalog",
+          "kind": "func",
+          "line": 31,
+          "doc": "LoadCatalog reads every *.yaml and *.yml under \u003croot\u003e/recipes.",
+          "keywords": [
+            "broken",
+            "catalog",
+            "file",
+            "hides",
+            "left",
+            "load",
+            "loadcatalog",
+            "never"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/loader.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "recipe",
+        "load",
+        "parse",
+        "yaml",
+        "step",
+        "kind",
+        "key",
+        "closed-set",
+        "limit",
+        "option",
+        "input",
+        "env",
+        "instruction"
+      ],
+      "symbols": [
+        {
+          "name": "LoadRecipe",
+          "kind": "func",
+          "line": 23,
+          "doc": "LoadRecipe reads one recipe file.",
+          "keywords": [
+            "broken",
+            "file",
+            "hide",
+            "load",
+            "loadrecipe",
+            "others",
+            "problems",
+            "recipe"
+          ]
+        },
+        {
+          "name": "parseInputs",
+          "kind": "func",
+          "line": 86,
+          "doc": "",
+          "keywords": [
+            "inputs",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseSteps",
+          "kind": "func",
+          "line": 138,
+          "doc": "",
+          "keywords": [
+            "parse",
+            "steps"
+          ]
+        },
+        {
+          "name": "parseStep",
+          "kind": "func",
+          "line": 169,
+          "doc": "",
+          "keywords": [
+            "parse",
+            "step"
+          ]
+        },
+        {
+          "name": "parseGenerate",
+          "kind": "func",
+          "line": 225,
+          "doc": "",
+          "keywords": [
+            "generate",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseCheck",
+          "kind": "func",
+          "line": 265,
+          "doc": "",
+          "keywords": [
+            "check",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseTool",
+          "kind": "func",
+          "line": 301,
+          "doc": "",
+          "keywords": [
+            "parse",
+            "tool"
+          ]
+        },
+        {
+          "name": "parseChoose",
+          "kind": "func",
+          "line": 323,
+          "doc": "",
+          "keywords": [
+            "choose",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseBranch",
+          "kind": "func",
+          "line": 390,
+          "doc": "",
+          "keywords": [
+            "branch",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseBranchTarget",
+          "kind": "func",
+          "line": 429,
+          "doc": "parseBranchTarget reads a scalar step id, or {goto: ...} / {recipe: ..., inputs: ...}.",
+          "keywords": [
+            "branch",
+            "goto",
+            "inputs",
+            "parse",
+            "parsebranchtarget",
+            "reads",
+            "recipe",
+            "scalar"
+          ]
+        },
+        {
+          "name": "parseRecipeStep",
+          "kind": "func",
+          "line": 466,
+          "doc": "",
+          "keywords": [
+            "parse",
+            "recipe",
+            "step"
+          ]
+        },
+        {
+          "name": "parseForeach",
+          "kind": "func",
+          "line": 480,
+          "doc": "",
+          "keywords": [
+            "foreach",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseExit",
+          "kind": "func",
+          "line": 521,
+          "doc": "",
+          "keywords": [
+            "exit",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseInstruction",
+          "kind": "func",
+          "line": 557,
+          "doc": "parseInstruction reads the required instruction / instruction_file pair: exactly one.",
+          "keywords": [
+            "exactly",
+            "instruction",
+            "instruction_file",
+            "pair",
+            "parse",
+            "parseinstruction",
+            "reads",
+            "required"
+          ]
+        },
+        {
+          "name": "parseOptionalInstruction",
+          "kind": "func",
+          "line": 565,
+          "doc": "",
+          "keywords": [
+            "instruction",
+            "optional",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseBindingMap",
+          "kind": "func",
+          "line": 588,
+          "doc": "parseBindingMap reads an ordered mapping of name to binding.",
+          "keywords": [
+            "binding",
+            "map",
+            "mapping",
+            "name",
+            "ordered",
+            "parse",
+            "parsebindingmap",
+            "reads"
+          ]
+        },
+        {
+          "name": "parseOptions",
+          "kind": "func",
+          "line": 608,
+          "doc": "",
+          "keywords": [
+            "options",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseBool",
+          "kind": "func",
+          "line": 646,
+          "doc": "parseBool accepts exactly \"true\" or \"false\".",
+          "keywords": [
+            "accepts",
+            "booleans",
+            "exactly",
+            "operator",
+            "parse",
+            "parsebool",
+            "scalar",
+            "text"
+          ]
+        },
+        {
+          "name": "parseLimits",
+          "kind": "func",
+          "line": 662,
+          "doc": "",
+          "keywords": [
+            "limits",
+            "parse"
+          ]
+        },
+        {
+          "name": "parseEnv",
+          "kind": "func",
+          "line": 710,
+          "doc": "",
+          "keywords": [
+            "env",
+            "parse"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/problem.go",
+      "package": "recipes",
+      "summary": "Package recipes turns operator YAML into checked records.",
+      "keywords": [
+        "problem",
+        "error",
+        "warning",
+        "severity",
+        "file",
+        "line",
+        "message",
+        "suggestion",
+        "did-you-mean",
+        "sort"
+      ],
+      "symbols": [
+        {
+          "name": "Severity",
+          "kind": "type",
+          "line": 14,
+          "doc": "Severity separates what stops a run from what is only worth saying.",
+          "keywords": [
+            "run",
+            "saying",
+            "separates",
+            "severity",
+            "stops",
+            "worth"
+          ]
+        },
+        {
+          "name": "Warning",
+          "kind": "const",
+          "line": 17,
+          "doc": "",
+          "keywords": [
+            "warning"
+          ]
+        },
+        {
+          "name": "Error",
+          "kind": "const",
+          "line": 18,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 21,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Problem",
+          "kind": "type",
+          "line": 30,
+          "doc": "Problem is one thing wrong, with somewhere to look.",
+          "keywords": [
+            "broken",
+            "carries",
+            "file",
+            "hide",
+            "line",
+            "loading",
+            "look",
+            "problem"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 38,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Problems",
+          "kind": "type",
+          "line": 47,
+          "doc": "Problems collects problems from loading and lint.",
+          "keywords": [
+            "collects",
+            "lint",
+            "loading",
+            "problems"
+          ]
+        },
+        {
+          "name": "Add",
+          "kind": "method",
+          "line": 49,
+          "doc": "",
+          "keywords": [
+            "add"
+          ]
+        },
+        {
+          "name": "Errorf",
+          "kind": "method",
+          "line": 53,
+          "doc": "",
+          "keywords": [
+            "errorf"
+          ]
+        },
+        {
+          "name": "Warnf",
+          "kind": "method",
+          "line": 57,
+          "doc": "",
+          "keywords": [
+            "warnf"
+          ]
+        },
+        {
+          "name": "HasError",
+          "kind": "method",
+          "line": 62,
+          "doc": "HasError reports whether anything would stop a run.",
+          "keywords": [
+            "anything",
+            "haserror",
+            "reports",
+            "run",
+            "stop",
+            "whether"
+          ]
+        },
+        {
+          "name": "Counts",
+          "kind": "method",
+          "line": 71,
+          "doc": "",
+          "keywords": [
+            "counts"
+          ]
+        },
+        {
+          "name": "Sorted",
+          "kind": "method",
+          "line": 83,
+          "doc": "Sorted returns the problems grouped by file and ordered by line, which is how they are printed.",
+          "keywords": [
+            "file",
+            "grouped",
+            "line",
+            "ordered",
+            "printed",
+            "problems",
+            "sorted"
+          ]
+        },
+        {
+          "name": "DidYouMean",
+          "kind": "func",
+          "line": 98,
+          "doc": "DidYouMean suggests a known key for an unknown one: first a deliberate confusion list, then the closest known key by edit distance, and otherwise nothing.",
+          "keywords": [
+            "changes",
+            "closest",
+            "confusion",
+            "cosmetic",
+            "deliberate",
+            "didyoumean",
+            "key",
+            "known"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/recipe.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "recipe",
+        "model",
+        "limit",
+        "option",
+        "input",
+        "env",
+        "step",
+        "catalog",
+        "name",
+        "summary"
+      ],
+      "symbols": [
+        {
+          "name": "Limits",
+          "kind": "type",
+          "line": 7,
+          "doc": "Limits bound a run.",
+          "keywords": [
+            "asks",
+            "bound",
+            "cap",
+            "clamp",
+            "default",
+            "limits",
+            "never",
+            "quietly"
+          ]
+        },
+        {
+          "name": "DefaultLimitSteps",
+          "kind": "const",
+          "line": 14,
+          "doc": "",
+          "keywords": [
+            "default",
+            "limit",
+            "steps"
+          ]
+        },
+        {
+          "name": "MaxLimitSteps",
+          "kind": "const",
+          "line": 15,
+          "doc": "",
+          "keywords": [
+            "limit",
+            "max",
+            "steps"
+          ]
+        },
+        {
+          "name": "DefaultLimitTokens",
+          "kind": "const",
+          "line": 16,
+          "doc": "",
+          "keywords": [
+            "default",
+            "limit",
+            "tokens"
+          ]
+        },
+        {
+          "name": "MaxLimitTokens",
+          "kind": "const",
+          "line": 17,
+          "doc": "",
+          "keywords": [
+            "limit",
+            "max",
+            "tokens"
+          ]
+        },
+        {
+          "name": "DefaultLimitSeconds",
+          "kind": "const",
+          "line": 18,
+          "doc": "",
+          "keywords": [
+            "default",
+            "limit",
+            "seconds"
+          ]
+        },
+        {
+          "name": "MaxLimitSeconds",
+          "kind": "const",
+          "line": 19,
+          "doc": "",
+          "keywords": [
+            "limit",
+            "max",
+            "seconds"
+          ]
+        },
+        {
+          "name": "DefaultLimits",
+          "kind": "func",
+          "line": 22,
+          "doc": "",
+          "keywords": [
+            "default",
+            "limits"
+          ]
+        },
+        {
+          "name": "Options",
+          "kind": "type",
+          "line": 28,
+          "doc": "Options are the model settings a recipe or step may set.",
+          "keywords": [
+            "erasing",
+            "field",
+            "mention",
+            "model",
+            "options",
+            "override",
+            "recipe",
+            "step"
+          ]
+        },
+        {
+          "name": "Over",
+          "kind": "method",
+          "line": 36,
+          "doc": "Over returns o layered on baseline: what o sets wins, and what it leaves unset is inherited.",
+          "keywords": [
+            "baseline",
+            "inherited",
+            "layered",
+            "leaves",
+            "unset",
+            "wins"
+          ]
+        },
+        {
+          "name": "Input",
+          "kind": "type",
+          "line": 55,
+          "doc": "Input is one value a recipe takes.",
+          "keywords": [
+            "default",
+            "filled",
+            "input",
+            "never",
+            "optional",
+            "positionally",
+            "recipe",
+            "takes"
+          ]
+        },
+        {
+          "name": "Required",
+          "kind": "method",
+          "line": 62,
+          "doc": "",
+          "keywords": [
+            "required"
+          ]
+        },
+        {
+          "name": "NamedBinding",
+          "kind": "type",
+          "line": 66,
+          "doc": "NamedBinding is one entry of an ordered mapping of bindings: a step's context, a tool's args, a call's inputs.",
+          "keywords": [
+            "args",
+            "binding",
+            "bindings",
+            "call",
+            "context",
+            "entry",
+            "inputs",
+            "mapping"
+          ]
+        },
+        {
+          "name": "Recipe",
+          "kind": "type",
+          "line": 73,
+          "doc": "Recipe is one file in recipes/, checked.",
+          "keywords": [
+            "checked",
+            "file",
+            "recipe",
+            "recipes"
+          ]
+        },
+        {
+          "name": "EnvEntry",
+          "kind": "type",
+          "line": 88,
+          "doc": "EnvEntry is one name=value a recipe or step adds to the environment of every tool it runs.",
+          "keywords": [
+            "adds",
+            "entry",
+            "env",
+            "enventry",
+            "environment",
+            "name",
+            "recipe",
+            "runs"
+          ]
+        },
+        {
+          "name": "Find",
+          "kind": "method",
+          "line": 95,
+          "doc": "Find returns the step with this id, and whether there is one.",
+          "keywords": [
+            "find",
+            "step",
+            "whether"
+          ]
+        },
+        {
+          "name": "IndexOf",
+          "kind": "method",
+          "line": 105,
+          "doc": "IndexOf returns the position of a step id, or -1.",
+          "keywords": [
+            "index",
+            "indexof",
+            "position",
+            "step"
+          ]
+        },
+        {
+          "name": "InputNames",
+          "kind": "method",
+          "line": 115,
+          "doc": "InputNames returns the declared input names in order.",
+          "keywords": [
+            "declared",
+            "input",
+            "inputnames",
+            "names",
+            "order"
+          ]
+        },
+        {
+          "name": "HasInput",
+          "kind": "method",
+          "line": 124,
+          "doc": "HasInput reports whether name is a declared input.",
+          "keywords": [
+            "declared",
+            "hasinput",
+            "input",
+            "name",
+            "reports",
+            "whether"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/reference.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "reference",
+        "grammar",
+        "parse",
+        "input",
+        "run",
+        "item",
+        "step",
+        "field",
+        "index",
+        "reserved",
+        "name"
+      ],
+      "symbols": [
+        {
+          "name": "Reference",
+          "kind": "type",
+          "line": 20,
+          "doc": "Reference names a value a step can read: \treference := \"input.\" NAME a recipe input \t | \"run.\" NAME a run value: run.workspace, run.id \t | \"item\" ( \".\" FIELD )* the current item, inside a foreach step...",
+          "keywords": [
+            "a-z0-9",
+            "field",
+            "input",
+            "item",
+            "name",
+            "reference",
+            "run",
+            "step"
+          ]
+        },
+        {
+          "name": "RefRoot",
+          "kind": "type",
+          "line": 27,
+          "doc": "",
+          "keywords": [
+            "ref",
+            "root"
+          ]
+        },
+        {
+          "name": "RefInput",
+          "kind": "const",
+          "line": 30,
+          "doc": "",
+          "keywords": [
+            "input",
+            "ref"
+          ]
+        },
+        {
+          "name": "RefRun",
+          "kind": "const",
+          "line": 31,
+          "doc": "",
+          "keywords": [
+            "ref",
+            "run"
+          ]
+        },
+        {
+          "name": "RefItem",
+          "kind": "const",
+          "line": 32,
+          "doc": "",
+          "keywords": [
+            "item",
+            "ref"
+          ]
+        },
+        {
+          "name": "RefStep",
+          "kind": "const",
+          "line": 33,
+          "doc": "",
+          "keywords": [
+            "ref",
+            "step"
+          ]
+        },
+        {
+          "name": "IsReservedName",
+          "kind": "func",
+          "line": 39,
+          "doc": "",
+          "keywords": [
+            "name",
+            "reserved"
+          ]
+        },
+        {
+          "name": "IsName",
+          "kind": "func",
+          "line": 44,
+          "doc": "IsName reports whether s matches NAME/STEP: [a-z0-9_]+.",
+          "keywords": [
+            "a-z0-9",
+            "isname",
+            "matches",
+            "name",
+            "reports",
+            "step",
+            "whether"
+          ]
+        },
+        {
+          "name": "ParseReference",
+          "kind": "func",
+          "line": 49,
+          "doc": "ParseReference reads a reference, or says why the text is not one.",
+          "keywords": [
+            "parse",
+            "parsereference",
+            "reads",
+            "reference",
+            "says",
+            "text"
+          ]
+        },
+        {
+          "name": "RunWorkspace",
+          "kind": "const",
+          "line": 96,
+          "doc": "RunWorkspace and RunID are the only two run values.",
+          "keywords": [
+            "run",
+            "runid",
+            "runworkspace",
+            "values",
+            "workspace"
+          ]
+        },
+        {
+          "name": "RunID",
+          "kind": "const",
+          "line": 97,
+          "doc": "RunWorkspace and RunID are the only two run values.",
+          "keywords": [
+            "run",
+            "runid",
+            "runworkspace",
+            "values"
+          ]
+        },
+        {
+          "name": "IsRunValue",
+          "kind": "func",
+          "line": 101,
+          "doc": "IsRunValue reports whether name is a run value the engine provides.",
+          "keywords": [
+            "engine",
+            "isrunvalue",
+            "name",
+            "provides",
+            "reports",
+            "run",
+            "value",
+            "whether"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/recipes/step.go",
+      "package": "recipes",
+      "summary": "",
+      "keywords": [
+        "step",
+        "kind",
+        "record",
+        "generate",
+        "tool",
+        "choose",
+        "branch",
+        "recipe",
+        "foreach",
+        "exit",
+        "route",
+        "goto",
+        "on_fail",
+        "check"
+      ],
+      "symbols": [
+        {
+          "name": "Step",
+          "kind": "type",
+          "line": 8,
+          "doc": "Step is one step of a recipe.",
+          "keywords": [
+            "common",
+            "engine",
+            "executor",
+            "kind",
+            "loader",
+            "never",
+            "record",
+            "step"
+          ]
+        },
+        {
+          "name": "StepCommon",
+          "kind": "type",
+          "line": 17,
+          "doc": "StepCommon is the id and the two routes every step kind carries.",
+          "keywords": [
+            "carries",
+            "common",
+            "file",
+            "forward",
+            "kind",
+            "later",
+            "routes",
+            "step"
+          ]
+        },
+        {
+          "name": "Common",
+          "kind": "method",
+          "line": 24,
+          "doc": "",
+          "keywords": [
+            "common"
+          ]
+        },
+        {
+          "name": "StepKinds",
+          "kind": "var",
+          "line": 27,
+          "doc": "StepKinds is every kind an operator may write, for messages.",
+          "keywords": [
+            "kind",
+            "kinds",
+            "messages",
+            "operator",
+            "step",
+            "stepkinds",
+            "write"
+          ]
+        },
+        {
+          "name": "Extract",
+          "kind": "type",
+          "line": 30,
+          "doc": "Extract is what part of a reply becomes the step's output.",
+          "keywords": [
+            "becomes",
+            "extract",
+            "output",
+            "part",
+            "reply",
+            "step"
+          ]
+        },
+        {
+          "name": "ExtractNone",
+          "kind": "const",
+          "line": 33,
+          "doc": "",
+          "keywords": [
+            "extract",
+            "none"
+          ]
+        },
+        {
+          "name": "ExtractCodeBlock",
+          "kind": "const",
+          "line": 34,
+          "doc": "",
+          "keywords": [
+            "block",
+            "code",
+            "extract"
+          ]
+        },
+        {
+          "name": "GenerateStep",
+          "kind": "type",
+          "line": 38,
+          "doc": "GenerateStep asks the model for a value.",
+          "keywords": [
+            "asks",
+            "generate",
+            "generatestep",
+            "model",
+            "step",
+            "value"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 50,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "Check",
+          "kind": "type",
+          "line": 53,
+          "doc": "Check runs a tool over an attempt and, when it fails, asks for a bounded number of repairs.",
+          "keywords": [
+            "asks",
+            "attempt",
+            "bounded",
+            "check",
+            "fails",
+            "number",
+            "repairs",
+            "runs"
+          ]
+        },
+        {
+          "name": "Repair",
+          "kind": "type",
+          "line": 62,
+          "doc": "Repair is the only retry in the engine, and its count is declared.",
+          "keywords": [
+            "count",
+            "declared",
+            "engine",
+            "repair",
+            "retry"
+          ]
+        },
+        {
+          "name": "MaxRepairAttempts",
+          "kind": "const",
+          "line": 68,
+          "doc": "",
+          "keywords": [
+            "attempts",
+            "max",
+            "repair"
+          ]
+        },
+        {
+          "name": "ToolStep",
+          "kind": "type",
+          "line": 71,
+          "doc": "ToolStep runs a declared tool.",
+          "keywords": [
+            "declared",
+            "runs",
+            "step",
+            "tool",
+            "toolstep"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 79,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "ChooseStep",
+          "kind": "type",
+          "line": 82,
+          "doc": "ChooseStep asks the model for one key from a list the recipe wrote.",
+          "keywords": [
+            "asks",
+            "back",
+            "choose",
+            "choosestep",
+            "come",
+            "else",
+            "key",
+            "list"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 93,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "Choice",
+          "kind": "type",
+          "line": 96,
+          "doc": "Choice is one option a choose step offers: what it is for, and where it goes.",
+          "keywords": [
+            "choice",
+            "choose",
+            "goes",
+            "offers",
+            "option",
+            "step"
+          ]
+        },
+        {
+          "name": "BranchStep",
+          "kind": "type",
+          "line": 106,
+          "doc": "BranchStep routes on a resolved value with no model call.",
+          "keywords": [
+            "branch",
+            "branchstep",
+            "call",
+            "model",
+            "resolved",
+            "routes",
+            "step",
+            "value"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 113,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "BranchCase",
+          "kind": "type",
+          "line": 116,
+          "doc": "BranchCase is one literal key and where it goes.",
+          "keywords": [
+            "after",
+            "branch",
+            "branchcase",
+            "case",
+            "compared",
+            "exactly",
+            "goes",
+            "key"
+          ]
+        },
+        {
+          "name": "BranchTarget",
+          "kind": "type",
+          "line": 123,
+          "doc": "BranchTarget is a step to go to, or a recipe to call.",
+          "keywords": [
+            "branch",
+            "branchtarget",
+            "call",
+            "recipe",
+            "step",
+            "target"
+          ]
+        },
+        {
+          "name": "RecipeStep",
+          "kind": "type",
+          "line": 131,
+          "doc": "RecipeStep runs another recipe in the same run: same env table, same budgets, one trace.",
+          "keywords": [
+            "budgets",
+            "env",
+            "recipe",
+            "recipestep",
+            "run",
+            "runs",
+            "step",
+            "table"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 137,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "ForeachStep",
+          "kind": "type",
+          "line": 140,
+          "doc": "ForeachStep runs a recipe once per item.",
+          "keywords": [
+            "foreach",
+            "foreachstep",
+            "item",
+            "recipe",
+            "runs",
+            "step"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 149,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "OnItemFail",
+          "kind": "type",
+          "line": 151,
+          "doc": "",
+          "keywords": [
+            "fail",
+            "item"
+          ]
+        },
+        {
+          "name": "ItemFailStop",
+          "kind": "const",
+          "line": 154,
+          "doc": "",
+          "keywords": [
+            "fail",
+            "item",
+            "stop"
+          ]
+        },
+        {
+          "name": "ItemFailContinue",
+          "kind": "const",
+          "line": 155,
+          "doc": "",
+          "keywords": [
+            "continue",
+            "fail",
+            "item"
+          ]
+        },
+        {
+          "name": "DefaultMaxItems",
+          "kind": "const",
+          "line": 159,
+          "doc": "",
+          "keywords": [
+            "default",
+            "items",
+            "max"
+          ]
+        },
+        {
+          "name": "MaxMaxItems",
+          "kind": "const",
+          "line": 160,
+          "doc": "",
+          "keywords": [
+            "items",
+            "max"
+          ]
+        },
+        {
+          "name": "ExitStep",
+          "kind": "type",
+          "line": 164,
+          "doc": "ExitStep ends the recipe.",
+          "keywords": [
+            "ends",
+            "exit",
+            "exitstep",
+            "goto",
+            "on_fail",
+            "path",
+            "recipe",
+            "step"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "method",
+          "line": 171,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "ExitStatus",
+          "kind": "type",
+          "line": 173,
+          "doc": "",
+          "keywords": [
+            "exit",
+            "status"
+          ]
+        },
+        {
+          "name": "ExitSuccess",
+          "kind": "const",
+          "line": 176,
+          "doc": "",
+          "keywords": [
+            "exit",
+            "success"
+          ]
+        },
+        {
+          "name": "ExitFailure",
+          "kind": "const",
+          "line": 177,
+          "doc": "",
+          "keywords": [
+            "exit",
+            "failure"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 180,
+          "doc": "",
+          "keywords": null
+        }
+      ]
+    },
+    {
+      "path": "internal/search/bm25.go",
+      "package": "search",
+      "summary": "Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.",
+      "keywords": [
+        "against",
+        "analyze",
+        "bm25",
+        "common",
+        "corpus",
+        "doc",
+        "document",
+        "documents",
+        "hit",
+        "index",
+        "keeps",
+        "query",
+        "text",
+        "word"
+      ],
+      "symbols": [
+        {
+          "name": "Doc",
+          "kind": "type",
+          "line": 16,
+          "doc": "Doc is one searchable document: an id (its path, relative to the corpus) and its text.",
+          "keywords": [
+            "corpus",
+            "doc",
+            "document",
+            "path",
+            "relative",
+            "searchable",
+            "text"
+          ]
+        },
+        {
+          "name": "Hit",
+          "kind": "type",
+          "line": 23,
+          "doc": "Hit is one result.",
+          "keywords": [
+            "hit",
+            "result"
+          ]
+        },
+        {
+          "name": "K1",
+          "kind": "const",
+          "line": 30,
+          "doc": "BM25's usual parameters.",
+          "keywords": [
+            "bm25",
+            "match",
+            "parameters",
+            "rankings",
+            "ratchet",
+            "usual"
+          ]
+        },
+        {
+          "name": "B",
+          "kind": "const",
+          "line": 31,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "CommonWordShare",
+          "kind": "const",
+          "line": 36,
+          "doc": "A word in more than this share of a corpus this size tells you nothing about which document you want.",
+          "keywords": [
+            "537",
+            "627",
+            "about",
+            "common",
+            "corpus",
+            "document",
+            "share",
+            "word"
+          ]
+        },
+        {
+          "name": "CommonWordMinDocs",
+          "kind": "const",
+          "line": 37,
+          "doc": "",
+          "keywords": [
+            "common",
+            "docs",
+            "min",
+            "word"
+          ]
+        },
+        {
+          "name": "Tokens",
+          "kind": "func",
+          "line": 43,
+          "doc": "Tokens splits text the way both the index and a query are split.",
+          "keywords": [
+            "index",
+            "query",
+            "split",
+            "splits",
+            "text",
+            "tokens",
+            "way"
+          ]
+        },
+        {
+          "name": "Stem",
+          "kind": "func",
+          "line": 56,
+          "doc": "Stem removes the few endings that change a word's form but not its meaning.",
+          "keywords": [
+            "aggressive",
+            "alone",
+            "before",
+            "change",
+            "conflates",
+            "corpus",
+            "stem",
+            "word"
+          ]
+        },
+        {
+          "name": "Analyze",
+          "kind": "func",
+          "line": 79,
+          "doc": "Analyze turns text into the terms that are scored.",
+          "keywords": [
+            "analyze",
+            "scored",
+            "terms",
+            "text",
+            "turns"
+          ]
+        },
+        {
+          "name": "Rank",
+          "kind": "func",
+          "line": 89,
+          "doc": "Rank scores documents against a query and returns the hits with a score above zero, best first.",
+          "keywords": [
+            "above",
+            "against",
+            "best",
+            "documents",
+            "hits",
+            "query",
+            "rank",
+            "score"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/search/corpus.go",
+      "package": "search",
+      "summary": "",
+      "keywords": [
+        "corpus",
+        "walk",
+        "document",
+        "text-file",
+        "skip",
+        "build",
+        "find",
+        "unindexed",
+        "limit",
+        "directory"
+      ],
+      "symbols": [
+        {
+          "name": "MaxUnindexedDocs",
+          "kind": "const",
+          "line": 18,
+          "doc": "MaxUnindexedDocs is how many documents may be ranked by reading them all.",
+          "keywords": [
+            "000",
+            "210",
+            "990",
+            "better",
+            "corpus",
+            "docs",
+            "documents",
+            "take"
+          ]
+        },
+        {
+          "name": "BuildCorpus",
+          "kind": "func",
+          "line": 36,
+          "doc": "BuildCorpus reads every text document under dir, one document per file.",
+          "keywords": [
+            "build",
+            "buildcorpus",
+            "corpus",
+            "dir",
+            "document",
+            "file",
+            "reads",
+            "text"
+          ]
+        },
+        {
+          "name": "Find",
+          "kind": "func",
+          "line": 77,
+          "doc": "Find ranks the documents under root/dir against a query and returns the best k.",
+          "keywords": [
+            "against",
+            "appear",
+            "best",
+            "corpus",
+            "documents",
+            "find",
+            "query",
+            "reads"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/search/index.go",
+      "package": "search",
+      "summary": "",
+      "keywords": [
+        "index",
+        "postings",
+        "corpus",
+        "fingerprint",
+        "stale",
+        "build",
+        "save",
+        "load",
+        "search",
+        "term",
+        "document"
+      ],
+      "symbols": [
+        {
+          "name": "Index",
+          "kind": "type",
+          "line": 20,
+          "doc": "Index is a postings index over one corpus: for each term, which documents hold it and how often.",
+          "keywords": [
+            "668",
+            "appear",
+            "corpus",
+            "documents",
+            "index",
+            "postings",
+            "query",
+            "text"
+          ]
+        },
+        {
+          "name": "IndexedDoc",
+          "kind": "type",
+          "line": 30,
+          "doc": "IndexedDoc is what the index keeps about a document: enough to score it and to read it back.",
+          "keywords": [
+            "about",
+            "back",
+            "doc",
+            "document",
+            "enough",
+            "index",
+            "indexed",
+            "indexeddoc"
+          ]
+        },
+        {
+          "name": "Post",
+          "kind": "type",
+          "line": 37,
+          "doc": "Post is one term in one document.",
+          "keywords": [
+            "document",
+            "post",
+            "term"
+          ]
+        },
+        {
+          "name": "Fingerprint",
+          "kind": "type",
+          "line": 45,
+          "doc": "Fingerprint says whether a corpus has changed since it was indexed.",
+          "keywords": [
+            "catches",
+            "changed",
+            "cheap",
+            "corpus",
+            "cost",
+            "counting",
+            "edit",
+            "fingerprint"
+          ]
+        },
+        {
+          "name": "IndexVersion",
+          "kind": "const",
+          "line": 50,
+          "doc": "",
+          "keywords": [
+            "index",
+            "version"
+          ]
+        },
+        {
+          "name": "IndexDir",
+          "kind": "const",
+          "line": 54,
+          "doc": "IndexDir is where an index lives, under the root so it is visible, deletable and portable with the corpus.",
+          "keywords": [
+            "corpus",
+            "deletable",
+            "dir",
+            "index",
+            "indexdir",
+            "lives",
+            "portable",
+            "root"
+          ]
+        },
+        {
+          "name": "Covers",
+          "kind": "method",
+          "line": 57,
+          "doc": "Covers reports whether this index is for that corpus directory.",
+          "keywords": [
+            "corpus",
+            "covers",
+            "directory",
+            "index",
+            "reports",
+            "whether"
+          ]
+        },
+        {
+          "name": "Build",
+          "kind": "func",
+          "line": 62,
+          "doc": "Build reads a corpus and returns its index.",
+          "keywords": [
+            "build",
+            "corpus",
+            "index",
+            "reads"
+          ]
+        },
+        {
+          "name": "Search",
+          "kind": "method",
+          "line": 104,
+          "doc": "Search scores only the documents whose terms the query asked for, then reads back the best k.",
+          "keywords": [
+            "asked",
+            "back",
+            "best",
+            "documents",
+            "query",
+            "reads",
+            "scores",
+            "search"
+          ]
+        },
+        {
+          "name": "IndexPath",
+          "kind": "func",
+          "line": 190,
+          "doc": "IndexPath is where the index for a corpus is stored.",
+          "keywords": [
+            "corpus",
+            "index",
+            "indexpath",
+            "path",
+            "stored"
+          ]
+        },
+        {
+          "name": "Save",
+          "kind": "method",
+          "line": 196,
+          "doc": "Save writes the index.",
+          "keywords": [
+            "index",
+            "save",
+            "writes"
+          ]
+        },
+        {
+          "name": "LoadIndex",
+          "kind": "func",
+          "line": 209,
+          "doc": "LoadIndex reads a saved index, or returns nil when there is none.",
+          "keywords": [
+            "index",
+            "load",
+            "loadindex",
+            "none",
+            "reads",
+            "saved"
+          ]
+        },
+        {
+          "name": "UpToDate",
+          "kind": "method",
+          "line": 228,
+          "doc": "UpToDate reports whether the saved index still matches the corpus.",
+          "keywords": [
+            "corpus",
+            "date",
+            "index",
+            "matches",
+            "reports",
+            "saved",
+            "still",
+            "uptodate"
+          ]
+        },
+        {
+          "name": "Stats",
+          "kind": "method",
+          "line": 237,
+          "doc": "Stats describes an index for `loom index`.",
+          "keywords": [
+            "describes",
+            "index",
+            "loom",
+            "stats"
+          ]
+        },
+        {
+          "name": "SortedTerms",
+          "kind": "method",
+          "line": 242,
+          "doc": "SortedTerms is for tests and debugging.",
+          "keywords": [
+            "debugging",
+            "sorted",
+            "sortedterms",
+            "terms",
+            "tests"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/tools/argv.go",
+      "package": "tools",
+      "summary": "",
+      "keywords": [
+        "argv",
+        "placeholder",
+        "substitute",
+        "quoting",
+        "one-element",
+        "value",
+        "never-shell",
+        "escape",
+        "braces"
+      ],
+      "symbols": [
+        {
+          "name": "ParseArgvToken",
+          "kind": "func",
+          "line": 15,
+          "doc": "ParseArgvToken splits one authored argv token into literal text and placeholders.",
+          "keywords": [
+            "argv",
+            "authored",
+            "became",
+            "believed",
+            "brace",
+            "literal",
+            "text",
+            "token"
+          ]
+        },
+        {
+          "name": "Substitute",
+          "kind": "func",
+          "line": 76,
+          "doc": "Substitute fills a token's placeholders with values, producing one argv element.",
+          "keywords": [
+            "after",
+            "argument",
+            "argv",
+            "element",
+            "placeholder",
+            "substitute",
+            "token",
+            "value"
+          ]
+        },
+        {
+          "name": "BuildScriptArgs",
+          "kind": "func",
+          "line": 92,
+          "doc": "BuildScriptArgs spells declared values for a script interpreter's argument style.",
+          "keywords": [
+            "args",
+            "argument",
+            "build",
+            "buildscriptargs",
+            "declared",
+            "interpreter",
+            "script",
+            "spells"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/tools/loader.go",
+      "package": "tools",
+      "summary": "",
+      "keywords": [
+        "tools.yaml",
+        "load",
+        "declare",
+        "tool",
+        "argument",
+        "pattern",
+        "enum",
+        "interpreter",
+        "script",
+        "command",
+        "timeout",
+        "encoding",
+        "refusal"
+      ],
+      "symbols": [
+        {
+          "name": "Load",
+          "kind": "func",
+          "line": 26,
+          "doc": "Load reads tools.yaml.",
+          "keywords": [
+            "available",
+            "below",
+            "declaration",
+            "file",
+            "load",
+            "loading",
+            "reads",
+            "recipe"
+          ]
+        },
+        {
+          "name": "checkInterpreterCommand",
+          "kind": "func",
+          "line": 444,
+          "doc": "checkInterpreterCommand holds the same guarantee as a tool's command: the interpreter runs the script, and can never be talked into running a value.",
+          "keywords": [
+            "check",
+            "checkinterpretercommand",
+            "command",
+            "guarantee",
+            "holds",
+            "interpreter",
+            "never",
+            "running"
+          ]
+        },
+        {
+          "name": "OptionWarnings",
+          "kind": "func",
+          "line": 494,
+          "doc": "OptionWarnings reports a value that could be read as an option if it began with '-'.",
+          "keywords": [
+            "anchored",
+            "before",
+            "began",
+            "option",
+            "optionwarnings",
+            "pattern",
+            "read",
+            "refusal"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/tools/refuse.go",
+      "package": "tools",
+      "summary": "Package tools loads tools.yaml: every command a recipe may run.",
+      "keywords": [
+        "refuse",
+        "injection",
+        "shell",
+        "inline-code",
+        "launcher",
+        "powershell",
+        "placeholder",
+        "argv",
+        "security",
+        "guardrail",
+        "cmd",
+        "bat",
+        "sudo",
+        "env",
+        "xargs"
+      ],
+      "symbols": [
+        {
+          "name": "ProgramName",
+          "kind": "func",
+          "line": 56,
+          "doc": "ProgramName reduces argv[0] to the name the refusals compare: lower-cased, no directory, and without a .exe suffix, so \"C:\\Windows\\System32\\cmd.exe\" and \"cmd\" are the same program.",
+          "keywords": [
+            "argv",
+            "cmd",
+            "compare",
+            "directory",
+            "exe",
+            "lower-cased",
+            "name",
+            "program"
+          ]
+        },
+        {
+          "name": "IsCmdScript",
+          "kind": "func",
+          "line": 65,
+          "doc": "IsCmdScript reports whether a name is a .cmd or .bat file.",
+          "keywords": [
+            "after",
+            "argument",
+            "arguments",
+            "bat",
+            "built",
+            "cmd",
+            "engine",
+            "exe"
+          ]
+        },
+        {
+          "name": "Token",
+          "kind": "type",
+          "line": 71,
+          "doc": "Token is one argv token: literal text, or text with placeholders in it.",
+          "keywords": [
+            "argv",
+            "literal",
+            "placeholders",
+            "text",
+            "token"
+          ]
+        },
+        {
+          "name": "HasPlaceholder",
+          "kind": "method",
+          "line": 76,
+          "doc": "",
+          "keywords": [
+            "placeholder"
+          ]
+        },
+        {
+          "name": "IsWholePlaceholder",
+          "kind": "method",
+          "line": 79,
+          "doc": "IsWholePlaceholder reports whether the token is exactly one placeholder and nothing else.",
+          "keywords": [
+            "else",
+            "exactly",
+            "iswholeplaceholder",
+            "nothing",
+            "placeholder",
+            "reports",
+            "token",
+            "whether"
+          ]
+        },
+        {
+          "name": "IsInlineCodeRunner",
+          "kind": "func",
+          "line": 88,
+          "doc": "IsInlineCodeRunner reports whether this argv, with placeholders where they are, could run a value as code or let a value choose the program.",
+          "keywords": [
+            "alone",
+            "argv",
+            "before",
+            "check",
+            "code",
+            "flag",
+            "script",
+            "value"
+          ]
+        },
+        {
+          "name": "PowerShellRunsValues",
+          "kind": "func",
+          "line": 180,
+          "doc": "PowerShellRunsValues reports whether a powershell/pwsh argv could run a value as code.",
+          "keywords": [
+            "argv",
+            "code",
+            "power",
+            "powershell",
+            "powershellrunsvalues",
+            "pwsh",
+            "reports",
+            "run"
+          ]
+        },
+        {
+          "name": "CommandProblems",
+          "kind": "func",
+          "line": 238,
+          "doc": "CommandProblems returns why this declared command may not be used, or nil.",
+          "keywords": [
+            "command",
+            "commandproblems",
+            "declared",
+            "problems"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/tools/tool.go",
+      "package": "tools",
+      "summary": "",
+      "keywords": [
+        "tool",
+        "model",
+        "argument",
+        "kind",
+        "enum",
+        "pattern",
+        "interpreter",
+        "gnu",
+        "powershell",
+        "catalog",
+        "encoding"
+      ],
+      "symbols": [
+        {
+          "name": "ArgKind",
+          "kind": "type",
+          "line": 13,
+          "doc": "ArgKind is the type a declared argument takes.",
+          "keywords": [
+            "arg",
+            "argkind",
+            "argument",
+            "argv",
+            "becomes",
+            "decides",
+            "declared",
+            "fills"
+          ]
+        },
+        {
+          "name": "ArgText",
+          "kind": "const",
+          "line": 16,
+          "doc": "",
+          "keywords": [
+            "arg",
+            "text"
+          ]
+        },
+        {
+          "name": "ArgWholeNumber",
+          "kind": "const",
+          "line": 17,
+          "doc": "",
+          "keywords": [
+            "arg",
+            "number",
+            "whole"
+          ]
+        },
+        {
+          "name": "ArgTrueFalse",
+          "kind": "const",
+          "line": 18,
+          "doc": "",
+          "keywords": [
+            "arg"
+          ]
+        },
+        {
+          "name": "String",
+          "kind": "method",
+          "line": 21,
+          "doc": "",
+          "keywords": null
+        },
+        {
+          "name": "Arg",
+          "kind": "type",
+          "line": 33,
+          "doc": "Arg is one declared argument.",
+          "keywords": [
+            "arg",
+            "argument",
+            "before",
+            "constrained",
+            "declared",
+            "decoding",
+            "enforced",
+            "engine"
+          ]
+        },
+        {
+          "name": "Matches",
+          "kind": "method",
+          "line": 51,
+          "doc": "Matches reports whether a value satisfies this argument's type, enum and pattern.",
+          "keywords": [
+            "anchored",
+            "anchoring",
+            "argument",
+            "author",
+            "before",
+            "default",
+            "matches",
+            "pattern"
+          ]
+        },
+        {
+          "name": "ArgStyle",
+          "kind": "type",
+          "line": 81,
+          "doc": "ArgStyle is how a script's arguments are spelled on the command line.",
+          "keywords": [
+            "arg",
+            "argstyle",
+            "arguments",
+            "command",
+            "line",
+            "script",
+            "spelled",
+            "style"
+          ]
+        },
+        {
+          "name": "StyleGnu",
+          "kind": "const",
+          "line": 84,
+          "doc": "",
+          "keywords": [
+            "gnu",
+            "style"
+          ]
+        },
+        {
+          "name": "StylePowerShell",
+          "kind": "const",
+          "line": 85,
+          "doc": "",
+          "keywords": [
+            "power",
+            "shell",
+            "style"
+          ]
+        },
+        {
+          "name": "Interpreter",
+          "kind": "type",
+          "line": 89,
+          "doc": "Interpreter runs a script of one extension.",
+          "keywords": [
+            "extension",
+            "interpreter",
+            "runs",
+            "script"
+          ]
+        },
+        {
+          "name": "DefaultInterpreters",
+          "kind": "func",
+          "line": 103,
+          "doc": "DefaultInterpreters is what a tools.yaml gets without saying so.",
+          "keywords": [
+            "absent",
+            "bake",
+            "declare",
+            "default",
+            "interpreters",
+            "python",
+            "tools",
+            "yaml"
+          ]
+        },
+        {
+          "name": "Output",
+          "kind": "type",
+          "line": 111,
+          "doc": "Output is how a tool's stdout is read.",
+          "keywords": [
+            "output",
+            "read",
+            "stdout",
+            "tool"
+          ]
+        },
+        {
+          "name": "OutputText",
+          "kind": "const",
+          "line": 114,
+          "doc": "",
+          "keywords": [
+            "output",
+            "text"
+          ]
+        },
+        {
+          "name": "OutputJSON",
+          "kind": "const",
+          "line": 115,
+          "doc": "",
+          "keywords": [
+            "output"
+          ]
+        },
+        {
+          "name": "Encoding",
+          "kind": "type",
+          "line": 120,
+          "doc": "Encoding is how the program writes stdout.",
+          "keywords": [
+            "becomes",
+            "before",
+            "byte-order",
+            "encoding",
+            "mark",
+            "output",
+            "present",
+            "program"
+          ]
+        },
+        {
+          "name": "EncodingUTF8",
+          "kind": "const",
+          "line": 123,
+          "doc": "",
+          "keywords": [
+            "encoding"
+          ]
+        },
+        {
+          "name": "EncodingUTF16",
+          "kind": "const",
+          "line": 124,
+          "doc": "",
+          "keywords": [
+            "encoding",
+            "f16"
+          ]
+        },
+        {
+          "name": "Tool",
+          "kind": "type",
+          "line": 128,
+          "doc": "Tool is one declared command, checked.",
+          "keywords": [
+            "checked",
+            "command",
+            "declared",
+            "tool"
+          ]
+        },
+        {
+          "name": "Arg",
+          "kind": "method",
+          "line": 142,
+          "doc": "Arg returns the declared argument by name.",
+          "keywords": [
+            "arg",
+            "argument",
+            "declared",
+            "name"
+          ]
+        },
+        {
+          "name": "ArgNames",
+          "kind": "method",
+          "line": 152,
+          "doc": "ArgNames returns the declared argument names in the order written.",
+          "keywords": [
+            "arg",
+            "argnames",
+            "argument",
+            "declared",
+            "names",
+            "order",
+            "written"
+          ]
+        },
+        {
+          "name": "Catalog",
+          "kind": "type",
+          "line": 161,
+          "doc": "Catalog is every tool a recipe may run, plus the file-level settings.",
+          "keywords": [
+            "catalog",
+            "file-level",
+            "plus",
+            "recipe",
+            "run",
+            "settings",
+            "tool"
+          ]
+        },
+        {
+          "name": "Find",
+          "kind": "method",
+          "line": 169,
+          "doc": "Find returns the tool by name.",
+          "keywords": [
+            "find",
+            "name",
+            "tool"
+          ]
+        },
+        {
+          "name": "Names",
+          "kind": "method",
+          "line": 179,
+          "doc": "Names returns every declared tool name, in the order written.",
+          "keywords": [
+            "declared",
+            "name",
+            "names",
+            "order",
+            "tool",
+            "written"
+          ]
+        },
+        {
+          "name": "DefaultToolTimeout",
+          "kind": "const",
+          "line": 188,
+          "doc": "",
+          "keywords": [
+            "default",
+            "timeout",
+            "tool"
+          ]
+        },
+        {
+          "name": "MaxToolTimeout",
+          "kind": "const",
+          "line": 189,
+          "doc": "",
+          "keywords": [
+            "max",
+            "timeout",
+            "tool"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "internal/yamlx/yamlx.go",
+      "package": "yamlx",
+      "summary": "Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer.",
+      "keywords": [
+        "yaml",
+        "parse",
+        "node",
+        "scalar",
+        "mapping",
+        "sequence",
+        "anchor",
+        "alias",
+        "tag",
+        "duplicate",
+        "implicit-typing",
+        "bom",
+        "refuse"
+      ],
+      "symbols": [
+        {
+          "name": "Node",
+          "kind": "type",
+          "line": 27,
+          "doc": "Node is one node of the document: a scalar, a mapping, or a sequence, with the line it was written on.",
+          "keywords": [
+            "document",
+            "line",
+            "mapping",
+            "node",
+            "scalar",
+            "sequence",
+            "written"
+          ]
+        },
+        {
+          "name": "Kind",
+          "kind": "type",
+          "line": 35,
+          "doc": "",
+          "keywords": [
+            "kind"
+          ]
+        },
+        {
+          "name": "Scalar",
+          "kind": "const",
+          "line": 38,
+          "doc": "",
+          "keywords": [
+            "scalar"
+          ]
+        },
+        {
+          "name": "Mapping",
+          "kind": "const",
+          "line": 39,
+          "doc": "",
+          "keywords": [
+            "mapping"
+          ]
+        },
+        {
+          "name": "Sequence",
+          "kind": "const",
+          "line": 40,
+          "doc": "",
+          "keywords": [
+            "sequence"
+          ]
+        },
+        {
+          "name": "Pair",
+          "kind": "type",
+          "line": 45,
+          "doc": "Pair is one key and its value in a mapping.",
+          "keywords": [
+            "arguments",
+            "branch",
+            "cases",
+            "context",
+            "declare",
+            "items",
+            "key",
+            "pair"
+          ]
+        },
+        {
+          "name": "Get",
+          "kind": "method",
+          "line": 52,
+          "doc": "Get returns the value for key, and whether it was present.",
+          "keywords": [
+            "key",
+            "present",
+            "value",
+            "whether"
+          ]
+        },
+        {
+          "name": "Keys",
+          "kind": "method",
+          "line": 65,
+          "doc": "Keys returns the mapping's keys in the order written.",
+          "keywords": [
+            "keys",
+            "mapping",
+            "order",
+            "written"
+          ]
+        },
+        {
+          "name": "KeyLine",
+          "kind": "method",
+          "line": 77,
+          "doc": "KeyLine returns the line a key was written on, or the node's own line.",
+          "keywords": [
+            "key",
+            "keyline",
+            "line",
+            "node",
+            "written"
+          ]
+        },
+        {
+          "name": "Parse",
+          "kind": "func",
+          "line": 93,
+          "doc": "Parse reads one YAML document into a Node tree.",
+          "keywords": [
+            "caller",
+            "document",
+            "empty",
+            "file",
+            "keys",
+            "missing",
+            "node",
+            "parse"
+          ]
+        }
+      ]
+    }
+  ]
+}

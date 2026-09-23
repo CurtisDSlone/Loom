@@ -12,6 +12,8 @@
 //     predict a run.
 package yamlx
 
+// file-kw: yaml parse node scalar mapping sequence anchor alias tag duplicate implicit-typing bom refuse
+
 import (
 	"bytes"
 	"fmt"
