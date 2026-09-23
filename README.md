@@ -139,10 +139,20 @@ It sets `LOOM_ROOT`, so all of it works from any directory. The key comes from
 `~/.secret/openrouter` by default; point `LOOM_KEY_FILE` somewhere else to change that. `lwhich`
 says whether a key is set and how long it is, never what it is.
 
+## Documentation
+
+| | |
+|---|---|
+| [docs/COOKBOOK.md](docs/COOKBOOK.md) | how to do a thing |
+| [docs/QRG.md](docs/QRG.md) | every verb, flag and key, terse |
+| [docs/RECIPE_LANG.md](docs/RECIPE_LANG.md) | the recipe format in full |
+| [CONTEXT.md](CONTEXT.md) | working on loom itself |
+
 ## Layout
 
 ```
 loom/         the Go source
+docs/         the cookbook, the quick reference, the recipe language
 recipes/      one recipe per file; the file name is the recipe name
 templates/    what a new project starts as; spec_new copies one
 tools/        tools.yaml and the scripts it names
