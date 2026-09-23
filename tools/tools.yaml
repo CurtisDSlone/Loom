@@ -10,3 +10,17 @@ tools:
       Prints OK, or the gofmt and go vet diagnostics.
     script: tools/go_check.sh
     stdin: true
+
+  - name: new_project
+    description: >
+      Create a new Go project in the workspace. Use it when the task asks for a new program or
+      library to be scaffolded.
+    script: tools/new_project.sh
+    args:
+      name:
+        description: The project name, letters digits and underscores, such as calc or todo_list.
+        pattern: "^[a-z][a-z0-9_]{0,30}$"
+      kind:
+        description: cmd builds a program with main; library builds an importable package.
+        enum: [cmd, library]
+        default: cmd

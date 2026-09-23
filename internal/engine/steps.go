@@ -392,6 +392,12 @@ func runChoose(ctx context.Context, s *recipes.ChooseStep, env *StepEnv) (StepRe
 		if r.Failed {
 			return StepResult{Failed: true, Output: out, Message: r.Message}, nil
 		}
+		// The step's output is what the child produced: routing into a recipe to throw its result
+		// away would make the call pointless. The choice stays readable as <id>.choice and
+		// <id>.reason.
+		if r.Output != nil {
+			out.Text = r.Output.Text
+		}
 		// A choice that calls a recipe continues after this step.
 		return StepResult{Output: out}, nil
 	}
@@ -442,6 +448,11 @@ func runBranch(ctx context.Context, s *recipes.BranchStep, env *StepEnv) (StepRe
 		}
 		if r.Failed {
 			return StepResult{Failed: true, Output: out, Message: r.Message}, nil
+		}
+		// As with choose: the step's output is what the child produced, and the matched case
+		// stays readable as <id>.case.
+		if r.Output != nil {
+			out.Text = r.Output.Text
 		}
 		return StepResult{Output: out}, nil
 	}

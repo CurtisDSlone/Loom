@@ -505,3 +505,110 @@ func TestExtractCodeBlock(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+// A choice that calls a recipe must hand back what the child produced. Throwing it away would
+// make routing into a recipe pointless, and the run would return the chosen key instead.
+func TestChooseRecipeCallReturnsChildOutput(t *testing.T) {
+	client := &scriptedClient{replies: []string{
+		`{"reason":"it asks for code","choice":"code"}`,
+		"the child's answer",
+	}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/main.yaml": `
+recipe: main
+summary: s
+inputs: [q]
+steps:
+  - id: route
+    kind: choose
+    instruction: pick
+    default: done
+    goto: done
+    choices:
+      code: {when: "it asks for code", recipe: child, inputs: {task: input.q}}
+      none: {when: "nothing fits", goto: unclear}
+  - {id: done,    kind: exit}
+  - {id: unclear, kind: exit, status: failure, message: "unclear"}
+`,
+		"recipes/child.yaml": `
+recipe: child
+summary: s
+inputs: [task]
+steps:
+  - {id: work, kind: generate, instruction: i, context: {t: input.task}}
+  - {id: out,  kind: exit, output: work}
+`,
+	})
+	res := f.run(t, "main", "write something")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if res.Output == nil || res.Output.Text != "the child's answer" {
+		t.Errorf("output = %+v, want the child's answer, not the chosen key", res.Output)
+	}
+}
+
+// The same for a branch case that calls a recipe.
+func TestBranchRecipeCallReturnsChildOutput(t *testing.T) {
+	client := &scriptedClient{replies: []string{"library", "the child's answer"}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/main.yaml": `
+recipe: main
+summary: s
+steps:
+  - {id: kind, kind: generate, instruction: i}
+  - id: pick
+    kind: branch
+    value: kind
+    cases:
+      library: {recipe: child, inputs: {task: {value: make a library}}}
+    default: {goto: unknown}
+    goto: done
+  - {id: done,    kind: exit}
+  - {id: unknown, kind: exit, status: failure, message: "unknown"}
+`,
+		"recipes/child.yaml": `
+recipe: child
+summary: s
+inputs: [task]
+steps:
+  - {id: work, kind: generate, instruction: i, context: {t: input.task}}
+  - {id: out,  kind: exit, output: work}
+`,
+	})
+	res := f.run(t, "main")
+	if res.Status != recipes.ExitSuccess {
+		t.Fatalf("status = %v: %s", res.Status, res.Message)
+	}
+	if res.Output == nil || res.Output.Text != "the child's answer" {
+		t.Errorf("output = %+v, want the child's answer", res.Output)
+	}
+}
+
+// A choice's own target wins over the step's goto; the goto is what a recipe-calling choice uses,
+// since it continues after the step.
+func TestChoiceTargetWinsOverGoto(t *testing.T) {
+	client := &scriptedClient{replies: []string{`{"reason":"r","choice":"other"}`}}
+	f := newFixture(t, client, map[string]string{
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - id: route
+    kind: choose
+    instruction: pick
+    default: done
+    goto: done
+    choices:
+      other: {when: "w", goto: elsewhere}
+      none:  {when: "w", goto: bad}
+  - {id: elsewhere, kind: exit, message: "took the choice target"}
+  - {id: done,      kind: exit, message: "took the step goto"}
+  - {id: bad,       kind: exit, status: failure, message: "no"}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Message != "took the choice target" {
+		t.Errorf("message = %q, want the choice's own target to win", res.Message)
+	}
+}

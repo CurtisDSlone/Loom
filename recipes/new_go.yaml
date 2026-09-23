@@ -1,0 +1,25 @@
+recipe: new_go
+summary: Scaffold a Go project in the workspace from a description, then write its main file.
+inputs: [task]
+options: {temperature: 0.2}
+
+steps:
+  - id: plan
+    kind: generate
+    instruction: >
+      Choose a name and a kind for the project the task describes.
+      The name is lower-case letters, digits and underscores.
+    fills: new_project
+    context:
+      task: input.task
+
+  - id: create
+    kind: tool
+    tool: new_project
+    args:
+      name: plan.name
+      kind: plan.kind
+    on_fail: failed
+
+  - {id: done,   kind: exit, output: create}
+  - {id: failed, kind: exit, status: failure, message: "could not create the project"}

@@ -1,0 +1,37 @@
+recipe: triage
+summary: Decide what a Go question needs, then answer it that way.
+inputs: [question]
+options: {temperature: 0.1}
+
+steps:
+  - id: route
+    kind: choose
+    # A choice that calls a recipe continues after this step, so say where that is: the child
+    # already produced the answer, and falling into `answer` would replace it.
+    goto: done
+    instruction: >
+      Decide what the question needs. Pick the option that fits, and say why in one sentence.
+    default: answer
+    context:
+      question: input.question
+    choices:
+      code:
+        when: "it asks for a program or function to be written"
+        recipe: go
+        inputs: {task: input.question}
+      explain:
+        when: "it asks how something works, or for an explanation"
+        goto: answer
+      none:
+        when: "it is not about Go at all"
+        goto: unclear
+
+  - id: answer
+    kind: generate
+    instruction: Answer the question in two or three sentences. No code fences.
+    context:
+      question: input.question
+    goto: done
+
+  - {id: done,    kind: exit}
+  - {id: unclear, kind: exit, status: failure, message: "that does not look like a Go question"}
