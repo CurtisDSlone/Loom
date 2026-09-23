@@ -401,3 +401,65 @@ func TestToolPin(t *testing.T) {
 		t.Errorf("the label should be used: %q", out)
 	}
 }
+
+// A trace that stops with no run.finished was interrupted; counting it as neither success nor
+// failure is what makes the outcome line add up.
+func TestStatsUnfinished(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, lines ...string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	done := write("a.jsonl",
+		`{"event":"run.started","scope":"","fields":{"runId":"r1"}}`,
+		`{"event":"run.finished","scope":"","fields":{"status":"success","steps":2}}`)
+	cut := write("b.jsonl",
+		`{"event":"run.started","scope":"","fields":{"runId":"r2"}}`,
+		`{"event":"step.started","scope":"go/code","fields":{"step":"code"}}`)
+
+	root := fixture(t)
+	// Two finished runs in separate files must not be reported as unfinished.
+	if _, out, _ := runCLI(root, "stats", done, done); strings.Contains(out, "unfinished") {
+		t.Errorf("two finished runs reported unfinished:\n%s", out)
+	}
+	// One that stops mid-run is.
+	_, out, _ := runCLI(root, "stats", cut)
+	if !strings.Contains(out, "1 unfinished") {
+		t.Errorf("an interrupted run should be unfinished:\n%s", out)
+	}
+}
+
+// Window pressure is where the window went: what the server cut and what the fit stage had to do.
+func TestStatsWindowPressure(t *testing.T) {
+	dir := t.TempDir()
+	lines := []string{
+		`{"event":"run.started","scope":"","fields":{"runId":"r1"}}`,
+		`{"event":"context.bound","scope":"go/code","fields":{"name":"rules","truncated":true}}`,
+		`{"event":"fit.planned","scope":"go/code","fields":{"fits":true,"changes":[{"name":"rules","verb":"cut"}]}}`,
+		`{"event":"fit.summarized","scope":"go/code","fields":{"chunks":2}}`,
+		`{"event":"model.replied","scope":"go/code","fields":{"promptTokens":100,"replyTokens":10,"window":4096,"promptCut":true,"replyCut":true}}`,
+		`{"event":"tool.ran","scope":"go/code","fields":{"tool":"go_check","exit":1,"ms":50,"timedOut":false}}`,
+		`{"event":"run.finished","scope":"","fields":{"status":"failure","message":"check failed: nope"}}`,
+	}
+	p := filepath.Join(dir, "t.jsonl")
+	if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	root := fixture(t)
+	code, out, _ := runCLI(root, "stats", p)
+	if code != ExitOK {
+		t.Fatalf("stats: %d", code)
+	}
+	for _, want := range []string{
+		"window pressure", "prompt cut by the server", "reply cut at num_predict",
+		"cut to max_chars", "fit changed the context", "summary call",
+		"tools", "go_check", "failures", "check failed: nope",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stats missing %q:\n%s", want, out)
+		}
+	}
+}

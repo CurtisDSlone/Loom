@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -144,6 +145,22 @@ func (r *Runner) Run(ctx context.Context, req Request) Result {
 
 	start := now()
 	totals := &Totals{}
+
+	// A panic is a bug in the engine, not a recipe failure - but it should still end as a traced
+	// run with an id the operator can quote, rather than a Go stack trace on their terminal.
+	defer func() {
+		if p := recover(); p != nil {
+			root.Emit("run.crashed", map[string]any{
+				"panic": fmt.Sprint(p), "stack": string(debug.Stack()),
+			})
+			root.Emit("run.finished", map[string]any{
+				"status": "failure", "message": fmt.Sprintf("internal error: %v", p),
+				"steps": totals.Steps, "modelCalls": totals.ModelCalls,
+			})
+			fmt.Fprintf(os.Stderr, "loom: internal error in run %s: %v\n", runID, p)
+		}
+	}()
+
 	out, status, message, err := r.runRecipe(deadline, recipe, inputs, &runContext{
 		req: req, runID: runID, workspace: ws.Rel, tempDir: tempDir,
 		budget: budget, gateway: gw, env: envTable, totals: totals,

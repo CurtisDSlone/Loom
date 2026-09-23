@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -124,6 +125,32 @@ type stepStats struct {
 	checkRuns int
 	pending   int
 	pendingOK bool
+
+	// Window pressure, and what the fit stage had to do to get under it.
+	PromptCuts   int
+	ReplyCuts    int
+	NotFit       int
+	FitChanges   int
+	SummaryCalls int
+	FitVerbs     map[string]int
+	CutValues    map[string]int
+	MaxWindow    int
+	WindowUseSum float64
+	MaxWindowUse float64
+	Measured     int
+
+	Choices map[string]int
+	Items   int
+	ItemsNG int
+}
+
+// toolStats is what one tool cost across the runs read.
+type toolStats struct {
+	Name     string
+	Runs     int
+	Failed   int
+	TimedOut int
+	Millis   int64
 }
 
 // corpusStats is what one corpus contributed to one step.
@@ -149,7 +176,11 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 
 	steps := map[string]*stepStats{}
 	corpora := map[string]*corpusStats{}
-	runs, failures := 0, 0
+	toolsSeen := map[string]*toolStats{}
+	failureMsgs := map[string]int{}
+	stepRuns, toolRuns, repairs := 0, 0, 0
+	runs, failures, unfinished := 0, 0, 0
+	var elapsed int64
 	var totalTokens, promptTokens, replyTokens int
 	for _, f := range files {
 		events, err := readTrace(f)
@@ -158,14 +189,29 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 			missing++
 			continue
 		}
+		open := false // a run.started with no run.finished yet
 		for _, ev := range events {
 			switch ev.Name {
 			case "run.started":
+				// A trace that stops with no run.finished was interrupted or crashed. Counting it
+				// as neither success nor failure is what makes the outcome line add up.
+				if open {
+					unfinished++
+				}
+				open = true
 				runs++
 			case "run.finished":
+				open = false
 				if str(ev.Fields["status"]) == "failure" {
 					failures++
+					if m := str(ev.Fields["message"]); m != "" {
+						failureMsgs[m]++
+					}
 				}
+				elapsed += int64(intOf(ev.Fields["ms"]))
+				stepRuns += intOf(ev.Fields["steps"])
+				toolRuns += intOf(ev.Fields["toolRuns"])
+				repairs += intOf(ev.Fields["repairs"])
 			case "step.finished":
 				s := statsFor(steps, ev.Scope, str(ev.Fields["kind"]))
 				s.Runs++
@@ -185,6 +231,25 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 				promptTokens += in
 				replyTokens += out
 				totalTokens += in + out
+				if ev.Fields["promptCut"] == true {
+					s.PromptCuts++
+				}
+				if ev.Fields["replyCut"] == true {
+					s.ReplyCuts++
+				}
+				if w := intOf(ev.Fields["window"]); w > 0 {
+					if w > s.MaxWindow {
+						s.MaxWindow = w
+					}
+					if in > 0 {
+						use := float64(in+out) / float64(w)
+						s.WindowUseSum += use
+						s.Measured++
+						if use > s.MaxWindowUse {
+							s.MaxWindowUse = use
+						}
+					}
+				}
 			case "check.result":
 				s := statsFor(steps, ev.Scope, "")
 				s.Checks++
@@ -200,6 +265,67 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 				s.pendingOK = ok
 			case "repair.started":
 				statsFor(steps, ev.Scope, "").Repairs++
+			case "fit.planned":
+				s := statsFor(steps, ev.Scope, "")
+				if ev.Fields["fits"] == false {
+					s.NotFit++
+				}
+				if changes, ok := ev.Fields["changes"].([]any); ok && len(changes) > 0 {
+					s.FitChanges++
+					for _, c := range changes {
+						if m, ok := c.(map[string]any); ok {
+							if s.FitVerbs == nil {
+								s.FitVerbs = map[string]int{}
+							}
+							s.FitVerbs[str(m["verb"])]++
+						}
+					}
+				}
+			case "fit.summarized":
+				statsFor(steps, ev.Scope, "").SummaryCalls++
+			case "context.bound":
+				if ev.Fields["truncated"] == true {
+					s := statsFor(steps, ev.Scope, "")
+					if s.CutValues == nil {
+						s.CutValues = map[string]int{}
+					}
+					s.CutValues[str(ev.Fields["name"])]++
+				}
+			case "choice.made", "branch.taken":
+				s := statsFor(steps, ev.Scope, "")
+				if s.Choices == nil {
+					s.Choices = map[string]int{}
+				}
+				key := str(ev.Fields["choice"])
+				if key == "" {
+					key = str(ev.Fields["case"])
+				}
+				if key == "" {
+					key = "(default)"
+				}
+				s.Choices[key]++
+			case "foreach.item":
+				s := statsFor(steps, ev.Scope, "")
+				if str(ev.Fields["status"]) == "failure" {
+					s.ItemsNG++
+				} else if _, repeat := ev.Fields["status"]; !repeat {
+					s.Items++
+				}
+			case "tool.ran":
+				name := str(ev.Fields["tool"])
+				t, ok := toolsSeen[name]
+				if !ok {
+					t = &toolStats{Name: name}
+					toolsSeen[name] = t
+				}
+				t.Runs++
+				if intOf(ev.Fields["exit"]) != 0 {
+					t.Failed++
+				}
+				if ev.Fields["timedOut"] == true {
+					t.TimedOut++
+				}
+				t.Millis += int64(intOf(ev.Fields["ms"]))
 			case "find.ranked":
 				key := ev.Scope + "\x00" + str(ev.Fields["dir"])
 				c, ok := corpora[key]
@@ -220,16 +346,27 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 				}
 			}
 		}
+		if open {
+			unfinished++
+		}
 	}
 	for _, s := range steps {
 		s.closeCheck()
 	}
 
-	fmt.Fprintf(e.Stdout, "%d run(s): %d failure(s) · %d model call(s) · %d tokens (%d in, %d out)\n\n",
-		runs, failures, callTotal(steps), totalTokens, promptTokens, replyTokens)
+	outcome := fmt.Sprintf("%d success", runs-failures-unfinished)
+	if failures > 0 {
+		outcome += fmt.Sprintf(", %d failure", failures)
+	}
+	if unfinished > 0 {
+		outcome += fmt.Sprintf(", %d unfinished", unfinished)
+	}
+	fmt.Fprintf(e.Stdout, "%d run(s): %s · %d steps · %d model calls · %d tokens (%d in, %d out) · %d tool runs · %d repairs · %s\n\n",
+		runs, outcome, stepRuns, callTotal(steps), totalTokens, promptTokens, replyTokens,
+		toolRuns, repairs, duration(elapsed))
 
 	tw := tabwriter.NewWriter(e.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "STEP\tKIND\tRUNS\tFAILED\tCALLS\tAVG IN\tMAX IN\tAVG OUT\tAVG MS")
+	fmt.Fprintln(tw, "STEP\tKIND\tRUNS\tFAILED\tCALLS\tAVG IN\tMAX IN\tAVG OUT\tAVG MS\tWINDOW\tUSE AVG\tUSE MAX")
 	names := make([]string, 0, len(steps))
 	for k := range steps {
 		names = append(names, k)
@@ -237,10 +374,11 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 	sort.Strings(names)
 	for _, n := range names {
 		s := steps[n]
-		fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%s\t%d\t%s\t%s\n",
+		fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%d\t%s\t%d\t%s\t%s\t%s\t%s\t%s\n",
 			s.Scope, dash(s.Kind), s.Runs, s.Failed, s.ModelCalls,
 			avg(s.PromptIn, s.ModelCalls), s.MaxIn, avg(s.ReplyOut, s.ModelCalls),
-			avg(int(s.Millis), s.ModelCalls))
+			avg(int(s.Millis), s.ModelCalls), num(s.MaxWindow),
+			pct(s.WindowUseSum/float64(max1(s.Measured))), pct(s.MaxWindowUse))
 	}
 	tw.Flush()
 
@@ -307,10 +445,194 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 			}
 		}
 	}
+	// Which way a choose or a branch actually went, across runs.
+	var choiceLines []string
+	for _, n := range names {
+		st := steps[n]
+		if len(st.Choices) == 0 {
+			continue
+		}
+		total := 0
+		for _, c := range st.Choices {
+			total += c
+		}
+		keys := make([]string, 0, len(st.Choices))
+		for k := range st.Choices {
+			keys = append(keys, k)
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			if st.Choices[keys[i]] != st.Choices[keys[j]] {
+				return st.Choices[keys[i]] > st.Choices[keys[j]]
+			}
+			return keys[i] < keys[j]
+		})
+		parts := make([]string, 0, len(keys))
+		for _, k := range keys {
+			parts = append(parts, fmt.Sprintf("%s %d (%d%%)", k, st.Choices[k], st.Choices[k]*100/total))
+		}
+		choiceLines = append(choiceLines, fmt.Sprintf("  %s  %s", st.Scope, strings.Join(parts, ", ")))
+	}
+	section(e.Stdout, "choices", choiceLines)
+
+	var foreachLines []string
+	for _, n := range names {
+		st := steps[n]
+		if st.Items == 0 && st.ItemsNG == 0 {
+			continue
+		}
+		foreachLines = append(foreachLines, fmt.Sprintf("  %s  %d item(s), %d failed", st.Scope, st.Items, st.ItemsNG))
+	}
+	section(e.Stdout, "foreach", foreachLines)
+
+	if len(toolsSeen) > 0 {
+		fmt.Fprintln(e.Stdout, "\ntools")
+		tnames := make([]string, 0, len(toolsSeen))
+		for k := range toolsSeen {
+			tnames = append(tnames, k)
+		}
+		sort.Strings(tnames)
+		ttw := tabwriter.NewWriter(e.Stdout, 0, 0, 2, ' ', 0)
+		fmt.Fprintln(ttw, "  TOOL\tRUNS\tFAILED\tTIMED OUT\tAVG MS")
+		for _, n := range tnames {
+			t := toolsSeen[n]
+			fmt.Fprintf(ttw, "  %s\t%d\t%d\t%d\t%s\n", t.Name, t.Runs, t.Failed, t.TimedOut, avg(int(t.Millis), t.Runs))
+		}
+		ttw.Flush()
+	}
+
+	// Where the window went: what the server cut, what did not fit, and what the fit stage had to
+	// do about it.
+	var pressure []string
+	pressure = appendCounts(pressure, "prompt cut by the server", names, steps, func(s *stepStats) int { return s.PromptCuts })
+	pressure = appendCounts(pressure, "reply cut at num_predict", names, steps, func(s *stepStats) int { return s.ReplyCuts })
+	pressure = appendCounts(pressure, "context did not fit", names, steps, func(s *stepStats) int { return s.NotFit })
+	for _, n := range names {
+		st := steps[n]
+		if len(st.FitVerbs) == 0 {
+			continue
+		}
+		verbs := make([]string, 0, len(st.FitVerbs))
+		for v := range st.FitVerbs {
+			verbs = append(verbs, v)
+		}
+		sort.Strings(verbs)
+		parts := make([]string, 0, len(verbs))
+		for _, v := range verbs {
+			parts = append(parts, fmt.Sprintf("%s %d", v, st.FitVerbs[v]))
+		}
+		line := fmt.Sprintf("  fit changed the context  %s: %d call(s) (%s)", st.Scope, st.FitChanges, strings.Join(parts, ", "))
+		if st.SummaryCalls > 0 {
+			line += fmt.Sprintf(", %d summary call(s)", st.SummaryCalls)
+		}
+		pressure = append(pressure, line)
+	}
+	for _, n := range names {
+		st := steps[n]
+		if len(st.CutValues) == 0 {
+			continue
+		}
+		keys := make([]string, 0, len(st.CutValues))
+		for k := range st.CutValues {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		parts := make([]string, 0, len(keys))
+		for _, k := range keys {
+			parts = append(parts, fmt.Sprintf("%s %d", k, st.CutValues[k]))
+		}
+		pressure = append(pressure, fmt.Sprintf("  cut to max_chars  %s: %s", st.Scope, strings.Join(parts, ", ")))
+	}
+	section(e.Stdout, "window pressure", pressure)
+
+	// What actually went wrong, most often first.
+	if len(failureMsgs) > 0 {
+		msgs := make([]string, 0, len(failureMsgs))
+		for m := range failureMsgs {
+			msgs = append(msgs, m)
+		}
+		sort.Slice(msgs, func(i, j int) bool {
+			if failureMsgs[msgs[i]] != failureMsgs[msgs[j]] {
+				return failureMsgs[msgs[i]] > failureMsgs[msgs[j]]
+			}
+			return msgs[i] < msgs[j]
+		})
+		var lines []string
+		for _, m := range msgs {
+			lines = append(lines, fmt.Sprintf("  %4d  %s", failureMsgs[m], truncTo(firstLine(m), 150)))
+		}
+		section(e.Stdout, "failures", lines)
+	}
+
 	if missing > 0 {
 		return ExitFailure
 	}
 	return ExitOK
+}
+
+// section prints a titled block, or nothing when there is nothing to say.
+func section(w io.Writer, title string, lines []string) {
+	if len(lines) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "\n%s\n", title)
+	for _, l := range lines {
+		fmt.Fprintln(w, l)
+	}
+}
+
+func appendCounts(lines []string, title string, names []string, steps map[string]*stepStats, count func(*stepStats) int) []string {
+	var parts []string
+	for _, n := range names {
+		if c := count(steps[n]); c > 0 {
+			parts = append(parts, fmt.Sprintf("%s %d", steps[n].Scope, c))
+		}
+	}
+	if len(parts) == 0 {
+		return lines
+	}
+	return append(lines, fmt.Sprintf("  %s  %s", title, strings.Join(parts, ", ")))
+}
+
+// duration reads as a person would say it: 1.2s, 3m 04s, 2h 15m.
+func duration(ms int64) string {
+	switch {
+	case ms < 1000:
+		return fmt.Sprintf("%dms", ms)
+	case ms < 60_000:
+		return fmt.Sprintf("%.1fs", float64(ms)/1000)
+	case ms < 3_600_000:
+		return fmt.Sprintf("%dm %02ds", ms/60_000, (ms%60_000)/1000)
+	default:
+		return fmt.Sprintf("%dh %02dm", ms/3_600_000, (ms%3_600_000)/60_000)
+	}
+}
+
+func pct(f float64) string {
+	if f <= 0 {
+		return "-"
+	}
+	return fmt.Sprintf("%.0f%%", f*100)
+}
+
+func num(n int) string {
+	if n == 0 {
+		return "-"
+	}
+	return fmt.Sprintf("%d", n)
+}
+
+func max1(n int) int {
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
+func truncTo(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "..."
 }
 
 func callTotal(steps map[string]*stepStats) int {

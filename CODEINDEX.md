@@ -91,7 +91,8 @@ Package cli holds loom's verbs.
 
 **kw:** trace · stats · index · verb · render · replay · step · totals · check-rate · corpus
 
-- `closeCheck` (method :325) — closeCheck settles one step's finished group of check attempts.
+- `truncTo` (func :631)
+- `closeCheck` (method :647) — closeCheck settles one step's finished group of check attempts.
 
 ## loom/internal/config
 
@@ -184,14 +185,16 @@ Package config finds the loom root and reads the model profiles.
 
 **kw:** model · call · gateway · precedence · window · budget · summarize · trace · prompt · settings · profile
 
-- `ModelCall` (type :15) — ModelCall is one request from a step.
-- `RepairContext` (type :28) — RepairContext is what a repair adds: the attempt that failed and what the check said.
-- `Gateway` (type :38) — Gateway is the one way a step reaches a model: it settles which model and which settings, makes the context fit, spends the budget, and traces all of it.
-- `Defaults` (type :45) — Defaults are the settings a step inherits, most specific first.
-- `resolveModel` (method :58) — resolveModel settles which profile answers this call.
-- `Generate` (method :71) — Generate makes the call and returns the reply text.
-- `MaxSummaryChunks` (const :169) — MaxSummaryChunks bounds how much a summarize policy can cost.
-- `Summarize` (method :171)
+- `ModelCall` (type :16) — ModelCall is one request from a step.
+- `RepairContext` (type :30) — RepairContext is what a repair adds: the attempt that failed and what the check said.
+- `Gateway` (type :40) — Gateway is the one way a step reaches a model: it settles which model and which settings, makes the context fit, spends the budget, and traces all of it.
+- `Defaults` (type :47) — Defaults are the settings a step inherits, most specific first.
+- `resolveModel` (method :60) — resolveModel settles which profile answers this call.
+- `Generate` (method :73) — Generate makes the call and returns the reply text.
+- `RoleTokensIn` (func :199) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
+- `looksCut` (func :215) — looksCut reports whether the server truncated the prompt before reading it.
+- `MaxSummaryChunks` (const :269) — MaxSummaryChunks bounds how much a summarize policy can cost.
+- `Summarize` (method :271)
 
 ### `loom/internal/engine/prompt.go`
 
@@ -207,15 +210,15 @@ Package config finds the loom root and reads the model profiles.
 
 **kw:** run · loop · route · cursor · recipe · budget · deadline · interrupt · workspace · input · split · child · depth
 
-- `DefaultWorkspace` (const :22) — DefaultWorkspace is where tools create things when --ws does not say otherwise.
-- `MaxDepth` (const :26) — MaxDepth bounds nested recipe calls at run time.
-- `Request` (type :29) — Request is one run.
-- `Result` (type :41) — Result is how a run ended.
-- `Runner` (type :53) — Runner holds what every run of this root needs.
-- `Run` (method :63) — Run loads, lints, and then steps through a recipe.
-- `runContext` (type :181) — runContext is what one recipe's run carries.
-- `runRecipe` (method :195) — runRecipe is the loop.
-- `SplitInputs` (func :384) — SplitInputs fills a recipe's inputs from the command line.
+- `DefaultWorkspace` (const :23) — DefaultWorkspace is where tools create things when --ws does not say otherwise.
+- `MaxDepth` (const :27) — MaxDepth bounds nested recipe calls at run time.
+- `Request` (type :30) — Request is one run.
+- `Result` (type :42) — Result is how a run ended.
+- `Runner` (type :54) — Runner holds what every run of this root needs.
+- `Run` (method :64) — Run loads, lints, and then steps through a recipe.
+- `runContext` (type :198) — runContext is what one recipe's run carries.
+- `runRecipe` (method :212) — runRecipe is the loop.
+- `SplitInputs` (func :401) — SplitInputs fills a recipe's inputs from the command line.
 
 ### `loom/internal/engine/schema.go`
 
@@ -262,20 +265,20 @@ Package config finds the loom root and reads the model profiles.
 - `RecipeCaller` (type :48) — RecipeCaller runs a child recipe.
 - `RunStep` (func :51) — RunStep dispatches to the executor for this kind.
 - `runGenerate` (func :76)
-- `buildOutput` (func :123) — buildOutput applies extract, and for a fills step parses and checks the JSON.
-- `runCheck` (func :165) — runCheck runs the step's check and, when it fails, repairs a bounded number of times.
-- `runCheckOnce` (func :231)
-- `runToolStep` (func :262)
-- `runToolProcess` (func :308) — runToolProcess runs a tool and folds its exports into the run's environment.
-- `runChoose` (func :340)
-- `runBranch` (func :426)
-- `runRecipeStep` (func :471)
-- `runForeach` (func :500)
-- `runExit` (func :573)
-- `resolveArgs` (func :586) — resolveArgs turns named bindings into string values.
-- `ExtractCodeBlock` (func :625) — ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.
-- `SplitItems` (func :649) — SplitItems turns a resolved value into canonical items.
-- `truncate` (func :698)
+- `buildOutput` (func :132) — buildOutput applies extract, and for a fills step parses and checks the JSON.
+- `runCheck` (func :174) — runCheck runs the step's check and, when it fails, repairs a bounded number of times.
+- `runCheckOnce` (func :240)
+- `runToolStep` (func :271)
+- `runToolProcess` (func :317) — runToolProcess runs a tool and folds its exports into the run's environment.
+- `runChoose` (func :349)
+- `runBranch` (func :435)
+- `runRecipeStep` (func :480)
+- `runForeach` (func :509)
+- `runExit` (func :591)
+- `resolveArgs` (func :604) — resolveArgs turns named bindings into string values.
+- `ExtractCodeBlock` (func :643) — ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.
+- `SplitItems` (func :667) — SplitItems turns a resolved value into canonical items.
+- `truncate` (func :716)
 
 ### `loom/internal/engine/toolrun.go`
 

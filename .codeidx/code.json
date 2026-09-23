@@ -583,9 +583,18 @@
       ],
       "symbols": [
         {
+          "name": "truncTo",
+          "kind": "func",
+          "line": 631,
+          "doc": "",
+          "keywords": [
+            "trunc"
+          ]
+        },
+        {
           "name": "closeCheck",
           "kind": "method",
-          "line": 325,
+          "line": 647,
           "doc": "closeCheck settles one step's finished group of check attempts.",
           "keywords": [
             "attempts",
@@ -1438,7 +1447,7 @@
         {
           "name": "ModelCall",
           "kind": "type",
-          "line": 15,
+          "line": 16,
           "doc": "ModelCall is one request from a step.",
           "keywords": [
             "call",
@@ -1451,7 +1460,7 @@
         {
           "name": "RepairContext",
           "kind": "type",
-          "line": 28,
+          "line": 30,
           "doc": "RepairContext is what a repair adds: the attempt that failed and what the check said.",
           "keywords": [
             "adds",
@@ -1467,7 +1476,7 @@
         {
           "name": "Gateway",
           "kind": "type",
-          "line": 38,
+          "line": 40,
           "doc": "Gateway is the one way a step reaches a model: it settles which model and which settings, makes the context fit, spends the budget, and traces all of it.",
           "keywords": [
             "bounded",
@@ -1483,7 +1492,7 @@
         {
           "name": "Defaults",
           "kind": "type",
-          "line": 45,
+          "line": 47,
           "doc": "Defaults are the settings a step inherits, most specific first.",
           "keywords": [
             "defaults",
@@ -1496,7 +1505,7 @@
         {
           "name": "resolveModel",
           "kind": "method",
-          "line": 58,
+          "line": 60,
           "doc": "resolveModel settles which profile answers this call.",
           "keywords": [
             "answers",
@@ -1512,7 +1521,7 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 71,
+          "line": 73,
           "doc": "Generate makes the call and returns the reply text.",
           "keywords": [
             "call",
@@ -1522,9 +1531,41 @@
           ]
         },
         {
+          "name": "RoleTokensIn",
+          "kind": "func",
+          "line": 199,
+          "doc": "RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.",
+          "keywords": [
+            "chat-template",
+            "order",
+            "present",
+            "role",
+            "roletokensin",
+            "stable",
+            "text",
+            "tokens"
+          ]
+        },
+        {
+          "name": "looksCut",
+          "kind": "func",
+          "line": 215,
+          "doc": "looksCut reports whether the server truncated the prompt before reading it.",
+          "keywords": [
+            "alone",
+            "apart",
+            "before",
+            "prompt",
+            "reported",
+            "reports",
+            "server",
+            "window"
+          ]
+        },
+        {
           "name": "MaxSummaryChunks",
           "kind": "const",
-          "line": 169,
+          "line": 269,
           "doc": "MaxSummaryChunks bounds how much a summarize policy can cost.",
           "keywords": [
             "big",
@@ -1540,7 +1581,7 @@
         {
           "name": "Summarize",
           "kind": "method",
-          "line": 171,
+          "line": 271,
           "doc": "",
           "keywords": [
             "summarize"
@@ -1667,7 +1708,7 @@
         {
           "name": "DefaultWorkspace",
           "kind": "const",
-          "line": 22,
+          "line": 23,
           "doc": "DefaultWorkspace is where tools create things when --ws does not say otherwise.",
           "keywords": [
             "create",
@@ -1683,7 +1724,7 @@
         {
           "name": "MaxDepth",
           "kind": "const",
-          "line": 26,
+          "line": 27,
           "doc": "MaxDepth bounds nested recipe calls at run time.",
           "keywords": [
             "bounds",
@@ -1699,7 +1740,7 @@
         {
           "name": "Request",
           "kind": "type",
-          "line": 29,
+          "line": 30,
           "doc": "Request is one run.",
           "keywords": [
             "request",
@@ -1709,7 +1750,7 @@
         {
           "name": "Result",
           "kind": "type",
-          "line": 41,
+          "line": 42,
           "doc": "Result is how a run ended.",
           "keywords": [
             "ended",
@@ -1720,7 +1761,7 @@
         {
           "name": "Runner",
           "kind": "type",
-          "line": 53,
+          "line": 54,
           "doc": "Runner holds what every run of this root needs.",
           "keywords": [
             "holds",
@@ -1733,7 +1774,7 @@
         {
           "name": "Run",
           "kind": "method",
-          "line": 63,
+          "line": 64,
           "doc": "Run loads, lints, and then steps through a recipe.",
           "keywords": [
             "lints",
@@ -1747,7 +1788,7 @@
         {
           "name": "runContext",
           "kind": "type",
-          "line": 181,
+          "line": 198,
           "doc": "runContext is what one recipe's run carries.",
           "keywords": [
             "carries",
@@ -1760,7 +1801,7 @@
         {
           "name": "runRecipe",
           "kind": "method",
-          "line": 195,
+          "line": 212,
           "doc": "runRecipe is the loop.",
           "keywords": [
             "cursor",
@@ -1776,7 +1817,7 @@
         {
           "name": "SplitInputs",
           "kind": "func",
-          "line": 384,
+          "line": 401,
           "doc": "SplitInputs fills a recipe's inputs from the command line.",
           "keywords": [
             "command",
@@ -2237,7 +2278,7 @@
         {
           "name": "buildOutput",
           "kind": "func",
-          "line": 123,
+          "line": 132,
           "doc": "buildOutput applies extract, and for a fills step parses and checks the JSON.",
           "keywords": [
             "applies",
@@ -2253,7 +2294,7 @@
         {
           "name": "runCheck",
           "kind": "func",
-          "line": 165,
+          "line": 174,
           "doc": "runCheck runs the step's check and, when it fails, repairs a bounded number of times.",
           "keywords": [
             "bounded",
@@ -2269,7 +2310,7 @@
         {
           "name": "runCheckOnce",
           "kind": "func",
-          "line": 231,
+          "line": 240,
           "doc": "",
           "keywords": [
             "check",
@@ -2279,7 +2320,7 @@
         {
           "name": "runToolStep",
           "kind": "func",
-          "line": 262,
+          "line": 271,
           "doc": "",
           "keywords": [
             "run",
@@ -2290,7 +2331,7 @@
         {
           "name": "runToolProcess",
           "kind": "func",
-          "line": 308,
+          "line": 317,
           "doc": "runToolProcess runs a tool and folds its exports into the run's environment.",
           "keywords": [
             "environment",
@@ -2306,7 +2347,7 @@
         {
           "name": "runChoose",
           "kind": "func",
-          "line": 340,
+          "line": 349,
           "doc": "",
           "keywords": [
             "choose",
@@ -2316,7 +2357,7 @@
         {
           "name": "runBranch",
           "kind": "func",
-          "line": 426,
+          "line": 435,
           "doc": "",
           "keywords": [
             "branch",
@@ -2326,7 +2367,7 @@
         {
           "name": "runRecipeStep",
           "kind": "func",
-          "line": 471,
+          "line": 480,
           "doc": "",
           "keywords": [
             "recipe",
@@ -2337,7 +2378,7 @@
         {
           "name": "runForeach",
           "kind": "func",
-          "line": 500,
+          "line": 509,
           "doc": "",
           "keywords": [
             "foreach",
@@ -2347,7 +2388,7 @@
         {
           "name": "runExit",
           "kind": "func",
-          "line": 573,
+          "line": 591,
           "doc": "",
           "keywords": [
             "exit",
@@ -2357,7 +2398,7 @@
         {
           "name": "resolveArgs",
           "kind": "func",
-          "line": 586,
+          "line": 604,
           "doc": "resolveArgs turns named bindings into string values.",
           "keywords": [
             "args",
@@ -2372,7 +2413,7 @@
         {
           "name": "ExtractCodeBlock",
           "kind": "func",
-          "line": 625,
+          "line": 643,
           "doc": "ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.",
           "keywords": [
             "block",
@@ -2388,7 +2429,7 @@
         {
           "name": "SplitItems",
           "kind": "func",
-          "line": 649,
+          "line": 667,
           "doc": "SplitItems turns a resolved value into canonical items.",
           "keywords": [
             "array",
@@ -2404,7 +2445,7 @@
         {
           "name": "truncate",
           "kind": "func",
-          "line": 698,
+          "line": 716,
           "doc": "",
           "keywords": [
             "truncate"

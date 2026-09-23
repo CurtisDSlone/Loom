@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/CurtisDSlone/loom/internal/model"
@@ -19,6 +20,7 @@ type ModelCall struct {
 	Options     recipes.Options
 	Schema      *model.Schema
 	Repair      *RepairContext
+	Purpose     string // "step" by default, "summarize" for a fit-stage call
 	Trace       TraceScope
 	Budget      *Budget
 	Totals      *Totals
@@ -99,7 +101,7 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		}
 	}
 
-	fitted, err := Fit(call.Instruction, call.Items, window, reserve, g.summarizer(ctx, client, name))
+	fitted, err := Fit(call.Instruction, call.Items, window, reserve, g.summarizer(ctx, client, call.Trace))
 	if err != nil {
 		return "", err
 	}
@@ -108,8 +110,15 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		for _, a := range fitted.Actions {
 			names = append(names, fmt.Sprintf("%s:%s", a.Name, a.Note))
 		}
+		acts := make([]map[string]any, 0, len(fitted.Actions))
+		for _, a := range fitted.Actions {
+			acts = append(acts, map[string]any{
+				"name": a.Name, "verb": a.Policy.String(), "before": a.Before, "after": a.After,
+			})
+		}
 		call.Trace.Emit("fit.planned", map[string]any{
-			"before": fitted.Tokens, "after": fitted.Prompt.Tokens(), "actions": names, "window": window,
+			"before": fitted.Tokens, "after": fitted.Prompt.Tokens(), "actions": names,
+			"window": window, "reserve": reserve, "fits": fitted.Fitted, "changes": acts,
 		})
 	}
 
@@ -118,12 +127,24 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		prompt = RepairPrompt(prompt, call.Repair.Attempt, call.Repair.CheckOutput)
 	}
 
+	// A retrieved document can contain a model's own chat-template tokens, and a model reads them
+	// as a new conversation turn: a runbook that happens to quote one is a prompt injection nobody
+	// wrote on purpose. It warns rather than refuses - the token may be exactly what the document
+	// is about - but an operator who sees this knows why a reply went strange.
+	for _, tok := range RoleTokensIn(prompt.Input) {
+		call.Trace.Emit("model.warning", map[string]any{
+			"model": name, "token": tok,
+			"message": fmt.Sprintf("the context contains %q, a chat-template token; the model may read what follows as a new turn", tok),
+		})
+	}
+
 	call.Trace.Emit("prompt.assembled", map[string]any{
 		"system": prompt.System, "input": prompt.Input,
 	})
 	call.Trace.Emit("model.called", map[string]any{
 		"model": name, "promptTokens": prompt.Tokens(), "window": window,
-		"schema": call.Schema != nil,
+		"schema": call.Schema != nil, "purpose": purposeOf(call),
+		"options": optionsOf(opts, window),
 	})
 
 	start := time.Now()
@@ -147,21 +168,100 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 	if reply.Thinking != "" {
 		call.Trace.Emit("model.thinking", map[string]any{"text": CleanTerminal(reply.Thinking)})
 	}
+	// promptCut and replyCut are what the window-pressure report is made of. The server does not
+	// say it truncated a prompt, so it is inferred: a reported prompt far under what we estimated,
+	// or one that lands suspiciously exactly on the window, means the front of it is gone.
 	call.Trace.Emit("model.replied", map[string]any{
 		"replyTokens": reply.ReplyTokens, "promptTokens": reply.PromptTokens,
+		"estSentTokens": prompt.Tokens(), "window": window,
 		"ms": time.Since(start).Milliseconds(), "finish": reply.FinishReason,
+		"promptCut": looksCut(prompt.Tokens(), reply.PromptTokens, window),
+		"replyCut":  reply.Truncated(),
+		"purpose":   purposeOf(call),
 	})
 	return reply.Text, nil
 }
 
+// roleTokens are the chat-template markers the common instruct formats use. They are matched as
+// literal text because that is how they would arrive in a document - the point is to notice one in
+// context, not to parse a template.
+var roleTokens = []string{
+	"<|im_start|>", "<|im_end|>",
+	"<|start_header_id|>", "<|end_header_id|>", "<|eot_id|>",
+	"<|user|>", "<|assistant|>", "<|system|>",
+	"<|endoftext|>", "<|begin_of_text|>",
+	"[INST]", "[/INST]", "<<SYS>>", "<</SYS>>",
+	"<start_of_turn>", "<end_of_turn>",
+	"\n\nHuman:", "\n\nAssistant:",
+}
+
+// RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
+func RoleTokensIn(text string) []string {
+	var found []string
+	for _, t := range roleTokens {
+		if strings.Contains(text, t) {
+			found = append(found, t)
+		}
+	}
+	return found
+}
+
+// looksCut reports whether the server truncated the prompt before reading it.
+//
+// Three measured signs, from the C# engine's own testing: a reported prompt less than half our
+// estimate and far enough apart to be real; a reported count sitting on the window; and the
+// window/2+2 the server reports when it keeps a head and a tail. None is conclusive alone, which
+// is why this is a trace field and a report line rather than an error.
+func looksCut(estimated, reported, window int) bool {
+	if reported <= 0 || estimated <= 0 {
+		return false
+	}
+	if estimated >= reported*2 && estimated-reported >= 512 {
+		return true
+	}
+	if window > 0 && reported >= window-16 {
+		return true
+	}
+	if window > 0 && reported == window/2+2 && estimated > window/2 {
+		return true
+	}
+	return false
+}
+
+// purposeOf separates a step's own call from one the fit stage made to summarize, so an average
+// prompt size is not dragged around by compression calls.
+func purposeOf(call ModelCall) string {
+	if call.Purpose != "" {
+		return call.Purpose
+	}
+	return "step"
+}
+
+// optionsOf records what was actually sent, which is how an operator confirms a recipe's settings
+// took effect.
+func optionsOf(o recipes.Options, window int) map[string]any {
+	out := map[string]any{"num_ctx": window}
+	if o.Temperature != nil {
+		out["temperature"] = *o.Temperature
+	}
+	if o.NumPredict != nil {
+		out["num_predict"] = *o.NumPredict
+	}
+	if o.Think != nil {
+		out["think"] = *o.Think
+	}
+	return out
+}
+
 // summarizer lets the fit stage compress a document with the same model the call will use.
-func (g *Gateway) summarizer(ctx context.Context, client model.Client, name string) Summarizer {
-	return &modelSummarizer{ctx: ctx, client: client}
+func (g *Gateway) summarizer(ctx context.Context, client model.Client, trace TraceScope) Summarizer {
+	return &modelSummarizer{ctx: ctx, client: client, trace: trace}
 }
 
 type modelSummarizer struct {
 	ctx    context.Context
 	client model.Client
+	trace  TraceScope
 }
 
 // MaxSummaryChunks bounds how much a summarize policy can cost. Past this the document is too big
@@ -192,9 +292,16 @@ func (m *modelSummarizer) Summarize(text string, targetTokens int) (string, erro
 		}
 		joined += s
 	}
+	dropped := false
 	if len(chunks) == MaxSummaryChunks {
 		joined += "\n\n[the document was longer than could be summarized; the end is not included]"
+		dropped = true
 	}
+	m.trace.Emit("fit.summarized", map[string]any{
+		"beforeChars": len(text), "afterChars": len(joined),
+		"beforeTokens": EstimateTokens(text), "afterTokens": EstimateTokens(joined),
+		"chunks": len(chunks), "target": targetTokens, "dropped": dropped,
+	})
 	return joined, nil
 }
 

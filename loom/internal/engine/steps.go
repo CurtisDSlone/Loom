@@ -109,6 +109,15 @@ func runGenerate(ctx context.Context, s *recipes.GenerateStep, env *StepEnv) (St
 	}
 
 	out, err := buildOutput(text, s.Extract, tool)
+	if s.Fills != "" {
+		// Whether the reply parsed as the tool's arguments, and why not when it did not. A schema
+		// failure is otherwise only visible as a step failure with no record of what came back.
+		fields := map[string]any{"tool": s.Fills, "ok": err == nil}
+		if err != nil {
+			fields["error"] = err.Error()
+		}
+		env.Trace.Emit("reply.checked", fields)
+	}
 	if err != nil {
 		return fail("%v", err), nil
 	}
@@ -523,7 +532,12 @@ func runForeach(ctx context.Context, s *recipes.ForeachStep, env *StepEnv) (Step
 	var succeeded []string
 	anyFailed := false
 
-	for _, item := range items {
+	for idx, item := range items {
+		// One event per item: on a twenty-item loop the operator otherwise watches a blank console
+		// until the whole thing finishes.
+		env.Trace.Emit("foreach.item", map[string]any{
+			"index": idx + 1, "count": len(items), "item": truncate(item, 200),
+		})
 		scope := env.Scope
 		if rs, ok := env.Scope.Values.(*RunState); ok {
 			scope.Values = rs.WithItem(item)
@@ -546,6 +560,10 @@ func runForeach(ctx context.Context, s *recipes.ForeachStep, env *StepEnv) (Step
 		}
 		if r.Failed {
 			anyFailed = true
+			env.Trace.Emit("foreach.item", map[string]any{
+				"index": idx + 1, "count": len(items), "item": truncate(item, 200),
+				"status": "failure", "message": r.Message,
+			})
 			results = append(results, itemResult{Item: item, Status: "failure", Message: r.Message})
 			if s.OnItemFail == recipes.ItemFailStop {
 				break
