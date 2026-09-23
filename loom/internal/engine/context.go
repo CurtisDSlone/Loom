@@ -5,6 +5,7 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -38,6 +39,7 @@ type Scope struct {
 	Env    func(string) (string, bool)
 	Root   string
 	Index  *search.Index // nil when no corpus is indexed
+	Trace  TraceScope    // where a find reports what it ranked
 }
 
 // ContextError is a binding that could not be resolved. The step fails with this message and its
@@ -231,12 +233,40 @@ func resolveFind(b recipes.Binding, label string, sc Scope) (Resolved, error) {
 	if k <= 0 {
 		k = recipes.DefaultFindK
 	}
+	// An empty query means the recipe decided not to search here - a planning step that leaves a
+	// corpus out. Saying so beats ranking every document against nothing.
+	if strings.TrimSpace(q.Text) == "" {
+		sc.Trace.Emit("find.ranked", map[string]any{
+			"dir": b.Path.Rel, "query": "", "hits": 0, "skipped": true,
+		})
+		return Resolved{
+			Text:   fmt.Sprintf("[%s was not searched: the query was empty]", b.Path.Rel),
+			Source: "find " + b.Path.Rel,
+		}, nil
+	}
+
 	hits, err := search.Find(sc.Root, b.Path.Rel, q.Text, k, sc.Index)
 	if err != nil {
 		return Resolved{}, ctxErr("%s: %v", label, err)
 	}
+
+	// What was ranked and what it scored, so `loom stats` can say which documents a corpus
+	// actually contributes and an operator can see whether the knowledge base is earning its
+	// window.
+	ranked := make([]map[string]any, 0, len(hits))
+	for _, h := range hits {
+		ranked = append(ranked, map[string]any{"id": h.Doc.ID, "score": round2(h.Score)})
+	}
+	sc.Trace.Emit("find.ranked", map[string]any{
+		"dir": b.Path.Rel, "query": previewOf(q.Text, 120), "k": k,
+		"hits": len(hits), "documents": ranked, "indexed": sc.Index != nil,
+	})
+
 	if len(hits) == 0 {
-		return Resolved{Text: "", Source: "find " + b.Path.Rel}, nil
+		return Resolved{
+			Text:   fmt.Sprintf("[nothing under %s matched: %s]", b.Path.Rel, previewOf(q.Text, 80)),
+			Source: "find " + b.Path.Rel,
+		}, nil
 	}
 	docs := make([]search.Doc, 0, len(hits))
 	for _, h := range hits {
@@ -300,6 +330,18 @@ func cut(r Resolved, maxChars int, from recipes.CutFrom) Resolved {
 	}
 	return r
 }
+
+// previewOf shortens text for a trace field, so a long query does not fill the file.
+func previewOf(s string, max int) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if len(s) > max {
+		return s[:max] + "..."
+	}
+	return s
+}
+
+// round2 keeps a score readable in a trace without pretending to more precision than BM25 has.
+func round2(f float64) float64 { return math.Round(f*100) / 100 }
 
 // readRooted reads a file named relative to the root, checking containment.
 func readRooted(root, rel string) ([]byte, error) {

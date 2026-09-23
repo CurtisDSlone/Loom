@@ -57,6 +57,8 @@ func Main(e Env) int {
 		return cmdCtx(e, flags, words)
 	case "ask":
 		return cmdAsk(e, flags, words)
+	case "tool":
+		return cmdTool(e, flags, words)
 	case "lint":
 		return cmdLint(e, flags, words)
 	case "recipes":

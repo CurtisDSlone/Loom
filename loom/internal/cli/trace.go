@@ -114,6 +114,24 @@ type stepStats struct {
 	Checks     int
 	ChecksOK   int
 	Repairs    int
+
+	// Check outcomes in order per run, so "passed on the first try" can be told from "passed
+	// after two repairs" - the number that says whether repair earns its tokens.
+	attempts  []int
+	firstTry  int
+	afterFix  int
+	neverPass int
+	checkRuns int
+	pending   int
+	pendingOK bool
+}
+
+// corpusStats is what one corpus contributed to one step.
+type corpusStats struct {
+	Dir       string
+	Searches  int
+	Empty     int
+	Documents map[string]int // document id -> how often it reached the prompt
 }
 
 // cmdStats totals saved runs, which is how an operator sees whether repair helps and where the
@@ -130,6 +148,7 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 	}
 
 	steps := map[string]*stepStats{}
+	corpora := map[string]*corpusStats{}
 	runs, failures := 0, 0
 	var totalTokens, promptTokens, replyTokens int
 	for _, f := range files {
@@ -169,13 +188,41 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 			case "check.result":
 				s := statsFor(steps, ev.Scope, "")
 				s.Checks++
-				if ev.Fields["passed"] == true {
+				ok := ev.Fields["passed"] == true
+				if ok {
 					s.ChecksOK++
 				}
+				// Attempt 1 starting a new group means the previous group is finished.
+				if intOf(ev.Fields["attempt"]) <= 1 {
+					s.closeCheck()
+				}
+				s.pending++
+				s.pendingOK = ok
 			case "repair.started":
 				statsFor(steps, ev.Scope, "").Repairs++
+			case "find.ranked":
+				key := ev.Scope + "\x00" + str(ev.Fields["dir"])
+				c, ok := corpora[key]
+				if !ok {
+					c = &corpusStats{Dir: str(ev.Fields["dir"]), Documents: map[string]int{}}
+					corpora[key] = c
+				}
+				c.Searches++
+				if intOf(ev.Fields["hits"]) == 0 {
+					c.Empty++
+				}
+				if docs, ok := ev.Fields["documents"].([]any); ok {
+					for _, d := range docs {
+						if m, ok := d.(map[string]any); ok {
+							c.Documents[str(m["id"])]++
+						}
+					}
+				}
 			}
 		}
+	}
+	for _, s := range steps {
+		s.closeCheck()
 	}
 
 	fmt.Fprintf(e.Stdout, "%d run(s): %d failure(s) · %d model call(s) · %d tokens (%d in, %d out)\n\n",
@@ -197,20 +244,67 @@ func cmdStats(e Env, flags flagSet, words []string) int {
 	}
 	tw.Flush()
 
-	// Check pass rates are the number that says whether repair is worth its tokens.
+	// The check split is the number that says whether repair earns its tokens: passing on the
+	// first try and passing after two repairs cost very different amounts.
 	var checkLines []string
 	for _, n := range names {
 		s := steps[n]
 		if s.Checks == 0 {
 			continue
 		}
-		checkLines = append(checkLines, fmt.Sprintf("  %s: %d checked, %d passed, %d repair(s)",
-			s.Scope, s.Checks, s.ChecksOK, s.Repairs))
+		pct := 0
+		if s.checkRuns > 0 {
+			pct = s.firstTry * 100 / s.checkRuns
+		}
+		per := 0.0
+		if s.checkRuns > 0 {
+			per = float64(s.Checks) / float64(s.checkRuns)
+		}
+		checkLines = append(checkLines, fmt.Sprintf(
+			"  %s  %d checked · first try %d (%d%%) · after repair %d · never passed %d · %.1f attempts per run",
+			s.Scope, s.Checks, s.firstTry, pct, s.afterFix, s.neverPass, per))
 	}
 	if len(checkLines) > 0 {
 		fmt.Fprintln(e.Stdout, "\nchecks")
 		for _, l := range checkLines {
 			fmt.Fprintln(e.Stdout, l)
+		}
+	}
+
+	// Which documents a corpus actually put in front of the model, and how often. This is how an
+	// operator sees whether a knowledge base is earning the window it costs.
+	if len(corpora) > 0 {
+		fmt.Fprintln(e.Stdout, "\nretrieval")
+		keys := make([]string, 0, len(corpora))
+		for k := range corpora {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			c := corpora[k]
+			scope := k[:strings.IndexByte(k, 0)]
+			note := ""
+			if c.Empty > 0 {
+				note = fmt.Sprintf(", %d found nothing", c.Empty)
+			}
+			fmt.Fprintf(e.Stdout, "  %s  %s: %d search(es)%s\n", scope, c.Dir, c.Searches, note)
+			type docCount struct {
+				id string
+				n  int
+			}
+			docs := make([]docCount, 0, len(c.Documents))
+			for id, n := range c.Documents {
+				docs = append(docs, docCount{id, n})
+			}
+			sort.Slice(docs, func(i, j int) bool {
+				if docs[i].n != docs[j].n {
+					return docs[i].n > docs[j].n
+				}
+				return docs[i].id < docs[j].id
+			})
+			for _, d := range docs {
+				fmt.Fprintf(e.Stdout, "      %-40s %d\n", d.id, d.n)
+			}
 		}
 	}
 	if missing > 0 {
@@ -225,6 +319,23 @@ func callTotal(steps map[string]*stepStats) int {
 		n += s.ModelCalls
 	}
 	return n
+}
+
+// closeCheck settles one step's finished group of check attempts.
+func (s *stepStats) closeCheck() {
+	if s.pending == 0 {
+		return
+	}
+	s.checkRuns++
+	switch {
+	case s.pendingOK && s.pending == 1:
+		s.firstTry++
+	case s.pendingOK:
+		s.afterFix++
+	default:
+		s.neverPass++
+	}
+	s.pending, s.pendingOK = 0, false
 }
 
 func statsFor(m map[string]*stepStats, scope, kind string) *stepStats {

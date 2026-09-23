@@ -288,3 +288,116 @@ func TestShortFlags(t *testing.T) {
 		t.Errorf("words = %v", words)
 	}
 }
+
+// The check split is what says whether repair earns its tokens, so it has to tell "passed on the
+// first try" from "passed after two repairs".
+func TestStatsCheckSplit(t *testing.T) {
+	dir := t.TempDir()
+	// Three check groups: one passed first try, one passed after a repair, one never passed.
+	lines := []string{
+		`{"seq":1,"event":"run.started","scope":"","fields":{"runId":"r1","recipe":"go"}}`,
+		`{"seq":2,"event":"check.result","scope":"go/code","fields":{"tool":"c","passed":true,"attempt":1}}`,
+		`{"seq":3,"event":"check.result","scope":"go/code","fields":{"tool":"c","passed":false,"attempt":1}}`,
+		`{"seq":4,"event":"check.result","scope":"go/code","fields":{"tool":"c","passed":true,"attempt":2}}`,
+		`{"seq":5,"event":"check.result","scope":"go/code","fields":{"tool":"c","passed":false,"attempt":1}}`,
+		`{"seq":6,"event":"check.result","scope":"go/code","fields":{"tool":"c","passed":false,"attempt":2}}`,
+		`{"seq":7,"event":"run.finished","scope":"","fields":{"status":"success"}}`,
+	}
+	p := filepath.Join(dir, "t.jsonl")
+	if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	root := fixture(t)
+	code, out, _ := runCLI(root, "stats", p)
+	if code != ExitOK {
+		t.Fatalf("stats: %d", code)
+	}
+	for _, want := range []string{"first try 1", "after repair 1", "never passed 1"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stats missing %q:\n%s", want, out)
+		}
+	}
+}
+
+// Retrieval says which documents a corpus actually put in front of the model.
+func TestStatsRetrieval(t *testing.T) {
+	dir := t.TempDir()
+	lines := []string{
+		`{"seq":1,"event":"run.started","scope":"","fields":{"runId":"r1","recipe":"ask"}}`,
+		`{"seq":2,"event":"find.ranked","scope":"ask/answer","fields":{"dir":"kb/go","hits":1,"documents":[{"id":"errors.md","score":5.2}]}}`,
+		`{"seq":3,"event":"find.ranked","scope":"ask/answer","fields":{"dir":"kb/go","hits":1,"documents":[{"id":"errors.md","score":4.1}]}}`,
+		`{"seq":4,"event":"find.ranked","scope":"ask/answer","fields":{"dir":"kb/go","hits":0,"documents":[]}}`,
+		`{"seq":5,"event":"run.finished","scope":"","fields":{"status":"success"}}`,
+	}
+	p := filepath.Join(dir, "t.jsonl")
+	if err := os.WriteFile(p, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	root := fixture(t)
+	code, out, _ := runCLI(root, "stats", p)
+	if code != ExitOK {
+		t.Fatalf("stats: %d", code)
+	}
+	for _, want := range []string{"retrieval", "kb/go: 3 search(es)", "1 found nothing", "errors.md"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stats missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestToolVerb(t *testing.T) {
+	root := runRoot(t)
+	// A tool with an argument, given positionally and by name.
+	if code, out, errb := runIn(t, root, "", "tool", "say", "hello there"); code != ExitOK {
+		t.Fatalf("positional: %d %q %q", code, out, errb)
+	} else if !strings.Contains(out, "hello there") {
+		t.Errorf("stdout = %q", out)
+	}
+	if _, out, _ := runIn(t, root, "", "tool", "say", "what=by name"); !strings.Contains(out, "by name") {
+		t.Errorf("name=value = %q", out)
+	}
+	// An unknown tool names the ones that exist.
+	code, _, errb := runIn(t, root, "", "tool", "nosuch")
+	if code != ExitUsage || !strings.Contains(errb, "say") {
+		t.Errorf("unknown tool: %d %q", code, errb)
+	}
+	// No tool name lists them.
+	if code, _, errb := runIn(t, root, "", "tool"); code != ExitUsage || !strings.Contains(errb, "say") {
+		t.Errorf("no name: %d %q", code, errb)
+	}
+	// A failing tool is exit 1, and its stderr reaches the operator.
+	if code, _, _ := runIn(t, root, "", "tool", "nope"); code != ExitFailure {
+		t.Errorf("failing tool: %d", code)
+	}
+}
+
+// A value is checked against its pattern before the process starts, whoever supplied it.
+func TestToolChecksValues(t *testing.T) {
+	root := runRoot(t)
+	code, _, errb := runIn(t, root, "", "tool", "say", "NOT LOWERCASE")
+	if code != ExitUsage {
+		t.Errorf("a bad value should be a usage error, got %d", code)
+	}
+	if !strings.Contains(errb, "not a valid value") || !strings.Contains(errb, "pattern:") {
+		t.Errorf("the message should name the pattern: %q", errb)
+	}
+}
+
+// --pin puts a tool's output in the buffer, which is why running one by hand is useful.
+func TestToolPin(t *testing.T) {
+	root := runRoot(t)
+	if code, _, errb := runIn(t, root, "", "tool", "say", "pinned output", "--pin"); code != ExitOK {
+		t.Fatalf("pin: %d %q", code, errb)
+	}
+	_, out, _ := runIn(t, root, "", "ctx")
+	if !strings.Contains(out, "say") || !strings.Contains(out, "pinned output") {
+		t.Errorf("the buffer should hold the tool's output: %q", out)
+	}
+	// A label is --pin=name; taking the next word would swallow a positional argument.
+	if code, _, errb := runIn(t, root, "", "tool", "say", "more", "--pin=custom"); code != ExitOK {
+		t.Fatalf("labelled pin should work: %q", errb)
+	}
+	if _, out, _ := runIn(t, root, "", "ctx"); !strings.Contains(out, "custom") {
+		t.Errorf("the label should be used: %q", out)
+	}
+}

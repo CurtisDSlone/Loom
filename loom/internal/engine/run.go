@@ -218,6 +218,7 @@ func (r *Runner) runRecipe(ctx context.Context, recipe *recipes.Recipe, inputs m
 				Values: state, Root: rc.req.Root,
 				Env:   func(n string) (string, bool) { return rc.env.Get(n) },
 				Index: indexFor(rc.req.Root, step),
+				Trace: stepTrace,
 			},
 			Env: rc.env, Tools: r.Tools, Models: rc.gateway, Trace: stepTrace,
 			Budget: rc.budget, Root: rc.req.Root, RunID: rc.runID, TempDir: rc.tempDir,

@@ -71,6 +71,12 @@ lstats() { command "$LOOM_EXE" stats "$@"; }
 # Build the search index for every corpus the recipes name.
 lindex() { command "$LOOM_EXE" index "$@"; }
 
+# Run one declared tool, no recipe needed. --pin puts its output straight in the buffer.
+#   ltool go_check < main.go
+#   ltool new_project demo kind=library
+#   go build ./... 2>&1 | ltool go_check --pin
+ltool() { command "$LOOM_EXE" tool "$@"; }
+
 # ---- the shared buffer -------------------------------------------------------------------------
 # The buffer is a plain markdown file you and the model both read. Pipe something into it, look at
 # what it costs, then ask against it.
@@ -186,13 +192,21 @@ _loom_complete_verbs() {
     fi
 }
 
+_loom_complete_tools() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    if [ "$COMP_CWORD" -eq 1 ]; then
+        COMPREPLY=($(compgen -W "$(_loom_names tools)" -- "$cur"))
+    fi
+}
+
 if [ -n "${BASH_VERSION:-}" ]; then
     complete -F _loom_complete_verbs loom
     complete -F _loom_complete_recipes lrun lgen
+    complete -F _loom_complete_tools ltool
 fi
 
 unset _loom_profile_dir
 _loom_session_note=""
 [ -n "${LOOM_SESSION:-}" ] && _loom_session_note="  session $LOOM_SESSION"
-echo "loom: pin ctx q session · lrun lgen lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})${_loom_session_note}"
+echo "loom: pin ctx q session · lrun lgen ltool lrecipes ltools llint ltrace lstats lindex lwhich   (root ${LOOM_ROOT})${_loom_session_note}"
 unset _loom_session_note

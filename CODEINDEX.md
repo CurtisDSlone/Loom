@@ -67,7 +67,7 @@ Package cli holds loom's verbs.
 - `ExitInterrupted` (const :25) — Exit codes.
 - `Env` (type :29) — Env is what the verbs read and write, so they can be driven by a test.
 - `Main` (func :39) — Main runs one verb and returns the exit code.
-- `Get` (method :111) — Get returns the last value for a flag, which is what a single-valued flag means.
+- `Get` (method :113) — Get returns the last value for a flag, which is what a single-valued flag means.
 
 ### `loom/internal/cli/ctx.go`
 
@@ -82,10 +82,16 @@ Package cli holds loom's verbs.
 - `parseIn` (func :145) — parseIn reads the repeatable --in name=value.
 - `parseCtx` (func :162) — parseCtx accepts a number or a k suffix: 32k is 32,768.
 
+### `loom/internal/cli/tool.go`
+
+**kw:** tool · verb · run · one · declared · tool · without · a · recipe · pin · stdin · argument · value · check
+
+
 ### `loom/internal/cli/trace.go`
 
 **kw:** trace · stats · index · verb · render · replay · step · totals · check-rate · corpus
 
+- `closeCheck` (method :325) — closeCheck settles one step's finished group of check attempts.
 
 ## loom/internal/config
 
@@ -124,19 +130,19 @@ Package config finds the loom root and reads the model profiles.
 
 **kw:** context · binding · resolve · reference · file · read · find · env · literal · cut · label · document · file_at
 
-- `Resolved` (type :19) — Resolved is one binding turned into text, with what it cost.
-- `ResolvedItem` (type :28) — ResolvedItem is one named context item, with the policy for making it fit.
-- `Scope` (type :36) — Scope is everything resolving a binding may read.
-- `ContextError` (type :45) — ContextError is a binding that could not be resolved.
-- `Error` (method :47)
-- `ResolveValue` (func :54) — ResolveValue turns one binding into text.
-- `ResolveContext` (func :86) — ResolveContext resolves a step's context items in the order the operator wrote them.
-- `resolveRef` (func :100)
-- `resolveFileAt` (func :152) — resolveFileAt reads a file whose path came from an input.
-- `resolveRead` (func :178) — resolveRead returns whole named documents: a path, a glob, or a list of them.
-- `resolveFind` (func :222) — resolveFind ranks every document under a directory against a query and returns the best k.
-- `CutMarker` (const :275) — CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.
-- `cut` (func :278) — cut trims a value to max_chars from the declared end, leaving a visible marker.
+- `Resolved` (type :20) — Resolved is one binding turned into text, with what it cost.
+- `ResolvedItem` (type :29) — ResolvedItem is one named context item, with the policy for making it fit.
+- `Scope` (type :37) — Scope is everything resolving a binding may read.
+- `ContextError` (type :47) — ContextError is a binding that could not be resolved.
+- `Error` (method :49)
+- `ResolveValue` (func :56) — ResolveValue turns one binding into text.
+- `ResolveContext` (func :88) — ResolveContext resolves a step's context items in the order the operator wrote them.
+- `resolveRef` (func :102)
+- `resolveFileAt` (func :154) — resolveFileAt reads a file whose path came from an input.
+- `resolveRead` (func :180) — resolveRead returns whole named documents: a path, a glob, or a list of them.
+- `resolveFind` (func :224) — resolveFind ranks every document under a directory against a query and returns the best k.
+- `CutMarker` (const :305) — CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.
+- `cut` (func :308) — cut trims a value to max_chars from the declared end, leaving a visible marker.
 
 ### `loom/internal/engine/env.go`
 
@@ -209,7 +215,7 @@ Package config finds the loom root and reads the model profiles.
 - `Run` (method :63) — Run loads, lints, and then steps through a recipe.
 - `runContext` (type :181) — runContext is what one recipe's run carries.
 - `runRecipe` (method :195) — runRecipe is the loop.
-- `SplitInputs` (func :383) — SplitInputs fills a recipe's inputs from the command line.
+- `SplitInputs` (func :384) — SplitInputs fills a recipe's inputs from the command line.
 
 ### `loom/internal/engine/schema.go`
 

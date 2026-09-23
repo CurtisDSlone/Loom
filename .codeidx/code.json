@@ -449,7 +449,7 @@
         {
           "name": "Get",
           "kind": "method",
-          "line": 111,
+          "line": 113,
           "doc": "Get returns the last value for a flag, which is what a single-valued flag means.",
           "keywords": [
             "flag",
@@ -544,6 +544,28 @@
       ]
     },
     {
+      "path": "loom/internal/cli/tool.go",
+      "package": "cli",
+      "summary": "",
+      "keywords": [
+        "tool",
+        "verb",
+        "run",
+        "one",
+        "declared",
+        "tool",
+        "without",
+        "a",
+        "recipe",
+        "pin",
+        "stdin",
+        "argument",
+        "value",
+        "check"
+      ],
+      "symbols": null
+    },
+    {
       "path": "loom/internal/cli/trace.go",
       "package": "cli",
       "summary": "",
@@ -559,7 +581,24 @@
         "check-rate",
         "corpus"
       ],
-      "symbols": null
+      "symbols": [
+        {
+          "name": "closeCheck",
+          "kind": "method",
+          "line": 325,
+          "doc": "closeCheck settles one step's finished group of check attempts.",
+          "keywords": [
+            "attempts",
+            "check",
+            "close",
+            "closecheck",
+            "finished",
+            "group",
+            "settles",
+            "step"
+          ]
+        }
+      ]
     },
     {
       "path": "loom/internal/config/models.go",
@@ -789,7 +828,7 @@
         {
           "name": "Resolved",
           "kind": "type",
-          "line": 19,
+          "line": 20,
           "doc": "Resolved is one binding turned into text, with what it cost.",
           "keywords": [
             "binding",
@@ -802,7 +841,7 @@
         {
           "name": "ResolvedItem",
           "kind": "type",
-          "line": 28,
+          "line": 29,
           "doc": "ResolvedItem is one named context item, with the policy for making it fit.",
           "keywords": [
             "context",
@@ -818,7 +857,7 @@
         {
           "name": "Scope",
           "kind": "type",
-          "line": 36,
+          "line": 37,
           "doc": "Scope is everything resolving a binding may read.",
           "keywords": [
             "binding",
@@ -834,7 +873,7 @@
         {
           "name": "ContextError",
           "kind": "type",
-          "line": 45,
+          "line": 47,
           "doc": "ContextError is a binding that could not be resolved.",
           "keywords": [
             "applies",
@@ -850,14 +889,14 @@
         {
           "name": "Error",
           "kind": "method",
-          "line": 47,
+          "line": 49,
           "doc": "",
           "keywords": null
         },
         {
           "name": "ResolveValue",
           "kind": "func",
-          "line": 54,
+          "line": 56,
           "doc": "ResolveValue turns one binding into text.",
           "keywords": [
             "binding",
@@ -871,7 +910,7 @@
         {
           "name": "ResolveContext",
           "kind": "func",
-          "line": 86,
+          "line": 88,
           "doc": "ResolveContext resolves a step's context items in the order the operator wrote them.",
           "keywords": [
             "context",
@@ -887,7 +926,7 @@
         {
           "name": "resolveRef",
           "kind": "func",
-          "line": 100,
+          "line": 102,
           "doc": "",
           "keywords": [
             "ref",
@@ -897,7 +936,7 @@
         {
           "name": "resolveFileAt",
           "kind": "func",
-          "line": 152,
+          "line": 154,
           "doc": "resolveFileAt reads a file whose path came from an input.",
           "keywords": [
             "came",
@@ -913,7 +952,7 @@
         {
           "name": "resolveRead",
           "kind": "func",
-          "line": 178,
+          "line": 180,
           "doc": "resolveRead returns whole named documents: a path, a glob, or a list of them.",
           "keywords": [
             "closing",
@@ -929,7 +968,7 @@
         {
           "name": "resolveFind",
           "kind": "func",
-          "line": 222,
+          "line": 224,
           "doc": "resolveFind ranks every document under a directory against a query and returns the best k.",
           "keywords": [
             "against",
@@ -945,7 +984,7 @@
         {
           "name": "CutMarker",
           "kind": "const",
-          "line": 275,
+          "line": 305,
           "doc": "CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.",
           "keywords": [
             "behind",
@@ -961,7 +1000,7 @@
         {
           "name": "cut",
           "kind": "func",
-          "line": 278,
+          "line": 308,
           "doc": "cut trims a value to max_chars from the declared end, leaving a visible marker.",
           "keywords": [
             "cut",
@@ -1737,7 +1776,7 @@
         {
           "name": "SplitInputs",
           "kind": "func",
-          "line": 383,
+          "line": 384,
           "doc": "SplitInputs fills a recipe's inputs from the command line.",
           "keywords": [
             "command",
