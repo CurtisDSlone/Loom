@@ -1,0 +1,223 @@
+package model
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/CurtisDSlone/loom/internal/config"
+)
+
+// fakeServer replies with whatever the handler writes, and records the request body.
+func fakeServer(t *testing.T, status int, reply string) (*httptest.Server, *map[string]any) {
+	t.Helper()
+	got := map[string]any{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(b, &got)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		io.WriteString(w, reply)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &got
+}
+
+const okReply = `{"choices":[{"message":{"role":"assistant","content":"hello"},"finish_reason":"stop"}],
+	"usage":{"prompt_tokens":10,"completion_tokens":3}}`
+
+func TestOpenAIGenerate(t *testing.T) {
+	srv, got := fakeServer(t, 200, okReply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", APIKey: "k", HTTP: srv.Client()}
+
+	r, err := c.Generate(context.Background(), Request{System: "sys", Input: "in"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Text != "hello" || r.PromptTokens != 10 || r.ReplyTokens != 3 {
+		t.Errorf("reply = %+v", r)
+	}
+	// The System slot goes in as a system message, the Input as the user message.
+	msgs := (*got)["messages"].([]any)
+	if len(msgs) != 2 {
+		t.Fatalf("messages = %v", msgs)
+	}
+	first := msgs[0].(map[string]any)
+	if first["role"] != "system" || first["content"] != "sys" {
+		t.Errorf("system message = %v", first)
+	}
+}
+
+func TestOpenAISchemaIsSent(t *testing.T) {
+	srv, got := fakeServer(t, 200, okReply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	_, err := c.Generate(context.Background(), Request{
+		Input: "in",
+		Schema: &Schema{Name: "choice", Strict: true, Body: map[string]any{
+			"type": "object", "properties": map[string]any{"choice": map[string]any{"type": "string"}},
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rf, ok := (*got)["response_format"].(map[string]any)
+	if !ok || rf["type"] != "json_schema" {
+		t.Fatalf("response_format = %v", (*got)["response_format"])
+	}
+	js := rf["json_schema"].(map[string]any)
+	if js["name"] != "choice" || js["strict"] != true {
+		t.Errorf("json_schema = %v", js)
+	}
+}
+
+// A reply cut off for lack of room is an error: acting on half a value is worse than failing.
+func TestOpenAITruncatedIsAnError(t *testing.T) {
+	reply := `{"choices":[{"message":{"content":"half"},"finish_reason":"length"}],"usage":{"completion_tokens":100}}`
+	srv, _ := fakeServer(t, 200, reply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	_, err := c.Generate(context.Background(), Request{Input: "in"})
+	if !errors.Is(err, ErrTruncated) {
+		t.Errorf("err = %v, want ErrTruncated", err)
+	}
+}
+
+func TestOpenAIErrors(t *testing.T) {
+	// A refused call carries the server's message.
+	srv, _ := fakeServer(t, 400, `{"error":{"message":"model not found"}}`)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	_, err := c.Generate(context.Background(), Request{Input: "in"})
+	if err == nil || !strings.Contains(err.Error(), "model not found") {
+		t.Errorf("err = %v", err)
+	}
+	// A reply that is not JSON says so rather than being parsed hopefully.
+	srv2, _ := fakeServer(t, 200, `<html>bad gateway</html>`)
+	c2 := OpenAI{BaseURL: srv2.URL, Model: "m", HTTP: srv2.Client()}
+	if _, err := c2.Generate(context.Background(), Request{Input: "in"}); err == nil {
+		t.Error("want an error for a non-JSON reply")
+	}
+	// No choices is not an empty answer.
+	srv3, _ := fakeServer(t, 200, `{"choices":[]}`)
+	c3 := OpenAI{BaseURL: srv3.URL, Model: "m", HTTP: srv3.Client()}
+	if _, err := c3.Generate(context.Background(), Request{Input: "in"}); err == nil {
+		t.Error("want an error when no content came back")
+	}
+}
+
+// Ctrl+C must not look like a model failure.
+func TestOpenAICancellation(t *testing.T) {
+	srv, _ := fakeServer(t, 200, okReply)
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := c.Generate(ctx, Request{Input: "in"})
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("err = %v, want context.Canceled", err)
+	}
+}
+
+const claudeReply = `{"content":[{"type":"text","text":"hi"}],"stop_reason":"end_turn",
+	"usage":{"input_tokens":7,"output_tokens":2}}`
+
+func TestClaudeGenerate(t *testing.T) {
+	srv, got := fakeServer(t, 200, claudeReply)
+	c := Claude{BaseURL: srv.URL, Model: "claude-x", APIKey: "k", HTTP: srv.Client()}
+	r, err := c.Generate(context.Background(), Request{System: "sys", Input: "in"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Text != "hi" || r.PromptTokens != 7 || r.ReplyTokens != 2 {
+		t.Errorf("reply = %+v", r)
+	}
+	// The system prompt is a top-level field here, not a message.
+	if (*got)["system"] != "sys" {
+		t.Errorf("system = %v", (*got)["system"])
+	}
+	// max_tokens is required by the API.
+	if _, ok := (*got)["max_tokens"]; !ok {
+		t.Error("max_tokens must be sent")
+	}
+}
+
+// The Messages API has no response_format, so a constrained reply is a forced tool call.
+func TestClaudeSchemaUsesForcedTool(t *testing.T) {
+	reply := `{"content":[{"type":"tool_use","name":"choice","input":{"choice":"a"}}],
+		"stop_reason":"tool_use","usage":{"input_tokens":1,"output_tokens":1}}`
+	srv, got := fakeServer(t, 200, reply)
+	c := Claude{BaseURL: srv.URL, Model: "claude-x", APIKey: "k", HTTP: srv.Client()}
+	r, err := c.Generate(context.Background(), Request{
+		Input:  "in",
+		Schema: &Schema{Name: "choice", Body: map[string]any{"type": "object"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The tool's input is the value.
+	if !strings.Contains(r.Text, `"choice":"a"`) {
+		t.Errorf("text = %q", r.Text)
+	}
+	tc, ok := (*got)["tool_choice"].(map[string]any)
+	if !ok || tc["name"] != "choice" {
+		t.Errorf("tool_choice = %v", (*got)["tool_choice"])
+	}
+}
+
+// max_tokens means the same thing as finish_reason length, whichever provider answered.
+func TestClaudeTruncated(t *testing.T) {
+	reply := `{"content":[{"type":"text","text":"half"}],"stop_reason":"max_tokens","usage":{"output_tokens":9}}`
+	srv, _ := fakeServer(t, 200, reply)
+	c := Claude{BaseURL: srv.URL, Model: "m", APIKey: "k", HTTP: srv.Client()}
+	if _, err := c.Generate(context.Background(), Request{Input: "in"}); !errors.Is(err, ErrTruncated) {
+		t.Errorf("err = %v, want ErrTruncated", err)
+	}
+}
+
+func TestRouter(t *testing.T) {
+	models := &config.Models{Profiles: []config.Model{
+		{Name: "native", Kind: config.KindOpenAI, BaseURL: "http://x/v1", ModelID: "m", APIKey: "k", NumCtx: 8192, Timeout: 30},
+		{Name: "claude", Kind: config.KindClaude, ModelID: "c", APIKeyEnv: "KEY", NumCtx: 200000, Timeout: 30},
+	}}
+	r := Router{Models: models, Getenv: func(n string) string {
+		if n == "KEY" {
+			return "secret"
+		}
+		return ""
+	}}
+
+	c, ctx, err := r.For("native")
+	if err != nil || ctx != 8192 {
+		t.Fatalf("native: %v ctx %d", err, ctx)
+	}
+	if _, ok := c.(OpenAI); !ok {
+		t.Errorf("native should be an OpenAI client, got %T", c)
+	}
+	c, ctx, err = r.For("claude")
+	if err != nil || ctx != 200000 {
+		t.Fatalf("claude: %v ctx %d", err, ctx)
+	}
+	if _, ok := c.(Claude); !ok {
+		t.Errorf("claude should be a Claude client, got %T", c)
+	}
+
+	// An unknown name is an error, never a guess: quietly using another model would make a run
+	// unreproducible in a way no trace could show.
+	if _, _, err := r.For("nope"); err == nil {
+		t.Error("an unknown profile must be an error")
+	}
+	// A claude profile with no key cannot be used.
+	noKey := Router{Models: &config.Models{Profiles: []config.Model{
+		{Name: "c", Kind: config.KindClaude, ModelID: "m", APIKeyEnv: "MISSING"},
+	}}, Getenv: func(string) string { return "" }}
+	if _, _, err := noKey.For("c"); err == nil {
+		t.Error("a claude profile with no key must be an error")
+	}
+	// No models at all says what to do.
+	empty := Router{Models: &config.Models{}}
+	if _, _, err := empty.For("x"); err == nil || !strings.Contains(err.Error(), "models.json") {
+		t.Errorf("err = %v", err)
+	}
+}
