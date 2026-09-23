@@ -6,11 +6,11 @@ marker to the source and run it again, or improve the doc comment it derives fro
 Looking for something? `make find W="cut window fit"` searches what the code says it is
 FOR, not the identifiers a compiler sees.
 
-## cmd/codeindex
+## loom/cmd/codeindex
 
 > Command codeindex builds a searchable map of loom from what the source says it is FOR.
 
-### `cmd/codeindex/main.go`
+### `loom/cmd/codeindex/main.go`
 
 Command codeindex builds a searchable map of loom from what the source says it is FOR.
 
@@ -19,24 +19,24 @@ Command codeindex builds a searchable map of loom from what the source says it i
 - `Entry` (type :45) — Entry is one indexed file.
 - `Symbol` (type :54) — Symbol is one declaration worth finding on its own.
 - `Index` (type :63) — Index is the whole map.
-- `build` (func :138) — build walks the Go source and indexes every non-test file.
+- `build` (func :146) — build walks the Go source and indexes every non-test file.
 
-## cmd/loom
+## loom/cmd/loom
 
 > Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.
 
-### `cmd/loom/main.go`
+### `loom/cmd/loom/main.go`
 
 Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.
 
 **kw:** command · decides · engine · happens · loom · model · operator · produces · recipes · runs · steps · values · writes
 
 
-## internal/cli
+## loom/internal/cli
 
 > Package cli holds loom's verbs.
 
-### `internal/cli/cli.go`
+### `loom/internal/cli/cli.go`
 
 Package cli holds loom's verbs.
 
@@ -50,7 +50,7 @@ Package cli holds loom's verbs.
 - `Main` (func :38) — Main runs one verb and returns the exit code.
 - `Get` (method :106) — Get returns the last value for a flag, which is what a single-valued flag means.
 
-### `internal/cli/run.go`
+### `loom/internal/cli/run.go`
 
 **kw:** run · verb · command · model · trace · workspace · input · append · stdin · signal · interrupt · exit-code
 
@@ -58,16 +58,16 @@ Package cli holds loom's verbs.
 - `parseIn` (func :145) — parseIn reads the repeatable --in name=value.
 - `parseCtx` (func :162) — parseCtx accepts a number or a k suffix: 32k is 32,768.
 
-### `internal/cli/trace.go`
+### `loom/internal/cli/trace.go`
 
 **kw:** trace · stats · index · verb · render · replay · step · totals · check-rate · corpus
 
 
-## internal/config
+## loom/internal/config
 
 > Package config finds the loom root and reads the model profiles.
 
-### `internal/config/models.go`
+### `loom/internal/config/models.go`
 
 **kw:** model · profile · config · json · openai · claude · apikey · apikeyenv · baseurl · numctx · openrouter · ollama · xdg
 
@@ -84,7 +84,7 @@ Package cli holds loom's verbs.
 - `LoadModels` (func :94) — LoadModels reads the first models.json that exists.
 - `check` (method :119) — check applies the defaults and refuses a profile that could not be used.
 
-### `internal/config/root.go`
+### `loom/internal/config/root.go`
 
 Package config finds the loom root and reads the model profiles.
 
@@ -92,11 +92,11 @@ Package config finds the loom root and reads the model profiles.
 
 - `FindRoot` (func :17) — FindRoot resolves the root, first that applies winning: 1.
 
-## internal/engine
+## loom/internal/engine
 
 > Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.
 
-### `internal/engine/context.go`
+### `loom/internal/engine/context.go`
 
 **kw:** context · binding · resolve · reference · file · read · find · env · literal · cut · label · document · file_at
 
@@ -114,7 +114,7 @@ Package config finds the loom root and reads the model profiles.
 - `CutMarker` (const :275) — CutMarker is what a cut leaves behind, so a model and an operator can both see it happened.
 - `cut` (func :278) — cut trims a value to max_chars from the declared end, leaving a visible marker.
 
-### `internal/engine/env.go`
+### `loom/internal/engine/env.go`
 
 **kw:** environment · table · layer · tool · inherit · allow · reserved · loom_root · workspace · export · platform-base
 
@@ -138,7 +138,7 @@ Package config finds the loom root and reads the model profiles.
 - `Names` (method :110) — Names lists the variable names, sorted.
 - `OsGetenv` (func :120) — OsGetenv is the operator's own environment.
 
-### `internal/engine/fit.go`
+### `loom/internal/engine/fit.go`
 
 **kw:** fit · window · budget · drop · squeeze · cut · summarize · token · estimate · spend · overflow · context-size
 
@@ -150,7 +150,7 @@ Package config finds the loom root and reads the model profiles.
 - `cutToFit` (func :139) — cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.
 - `Squeeze` (func :190) — Squeeze removes what a model does not need without changing what the text says: repeated blank lines, trailing whitespace, runs of spaces, and comment-only lines in fenced code.
 
-### `internal/engine/gateway.go`
+### `loom/internal/engine/gateway.go`
 
 **kw:** model · call · gateway · precedence · window · budget · summarize · trace · prompt · settings · profile
 
@@ -163,7 +163,7 @@ Package config finds the loom root and reads the model profiles.
 - `MaxSummaryChunks` (const :169) — MaxSummaryChunks bounds how much a summarize policy can cost.
 - `Summarize` (method :171)
 
-### `internal/engine/prompt.go`
+### `loom/internal/engine/prompt.go`
 
 **kw:** prompt · system · input · slot · block · label · instruction · repair · token · estimate · assemble
 
@@ -173,7 +173,7 @@ Package config finds the loom root and reads the model profiles.
 - `RepairPrompt` (func :62) — RepairPrompt adds what a check said about the last attempt.
 - `Tokens` (method :75) — Tokens estimates what this prompt will cost.
 
-### `internal/engine/run.go`
+### `loom/internal/engine/run.go`
 
 **kw:** run · loop · route · cursor · recipe · budget · deadline · interrupt · workspace · input · split · child · depth
 
@@ -187,7 +187,7 @@ Package config finds the loom root and reads the model profiles.
 - `runRecipe` (method :195) — runRecipe is the loop.
 - `SplitInputs` (func :383) — SplitInputs fills a recipe's inputs from the command line.
 
-### `internal/engine/schema.go`
+### `loom/internal/engine/schema.go`
 
 **kw:** schema · json · constrained · decoding · fills · choose · enum · strict · duplicate-key · parse · arguments · reason
 
@@ -196,7 +196,7 @@ Package config finds the loom root and reads the model profiles.
 - `ParseStrict` (func :99) — ParseStrict reads JSON a model produced, refusing what a lenient parser would quietly accept.
 - `FillValues` (func :167) — FillValues turns a parsed `fills` reply into the string values a tool takes.
 
-### `internal/engine/state.go`
+### `loom/internal/engine/state.go`
 
 **kw:** run · state · value · output · budget · step · token · limit · interrupt · item · overlay · run-id · totals
 
@@ -223,7 +223,7 @@ Package config finds the loom root and reads the model profiles.
 - `NewRunID` (func :128) — NewRunID is a sortable id with enough randomness that two runs in the same second differ.
 - `Totals` (type :133) — Totals are what a run spent.
 
-### `internal/engine/steps.go`
+### `loom/internal/engine/steps.go`
 
 **kw:** step · executor · generate · tool · choose · branch · recipe · foreach · exit · check · repair · fills · extract · route
 
@@ -247,7 +247,7 @@ Package config finds the loom root and reads the model profiles.
 - `SplitItems` (func :649) — SplitItems turns a resolved value into canonical items.
 - `truncate` (func :698)
 
-### `internal/engine/toolrun.go`
+### `loom/internal/engine/toolrun.go`
 
 **kw:** tool · process · run · argv · exec · timeout · kill · process-group · pgid · grandchild · stdin · encoding · utf16 · export
 
@@ -262,7 +262,7 @@ Package config finds the loom root and reads the model profiles.
 - `Read` (method :216) — Read parses the NAME=value lines a tool wrote.
 - `Remove` (method :245) — Remove deletes the file.
 
-### `internal/engine/trace.go`
+### `loom/internal/engine/trace.go`
 
 **kw:** trace · event · sink · jsonl · console · emit · scope · step · render · terminal-clean · control-character
 
@@ -292,7 +292,7 @@ Package config finds the loom root and reads the model profiles.
 - `cutNote` (func :229)
 - `CleanTerminal` (func :261) — CleanTerminal makes control and bidi characters visible.
 
-### `internal/engine/values.go`
+### `loom/internal/engine/values.go`
 
 Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.
 
@@ -303,11 +303,11 @@ Package engine runs a recipe: context, prompts, tools, steps, routing, budgets a
 - `Field` (func :31) — Field walks a JSON value by field name or array index, as `plan.files.0.path` does.
 - `TextOf` (func :76) — TextOf renders a resolved JSON value as the text a prompt or an argument gets.
 
-## internal/lint
+## loom/internal/lint
 
 > Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.
 
-### `internal/lint/graph.go`
+### `loom/internal/lint/graph.go`
 
 Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.
 
@@ -319,7 +319,7 @@ Package lint holds the static checks that run over recipes and tools before anyt
 - `Dominates` (method :157) — Dominates reports whether a runs on every path that reaches b.
 - `IsReachable` (method :163) — IsReachable reports whether any path reaches this step.
 
-### `internal/lint/lint.go`
+### `loom/internal/lint/lint.go`
 
 **kw:** lint · rule · check · error · warning · route · reference · field · tool · recipe · call · file-at-origin · cycle
 
@@ -375,11 +375,11 @@ Package lint holds the static checks that run over recipes and tools before anyt
 - `ID` (method :911)
 - `Check` (method :913)
 
-## internal/model
+## loom/internal/model
 
 > Package model is the one way a step reaches a language model.
 
-### `internal/model/claude.go`
+### `loom/internal/model/claude.go`
 
 **kw:** claude · anthropic · messages-api · client · system · max-tokens · tool-use · constrained · stop-reason
 
@@ -387,7 +387,7 @@ Package lint holds the static checks that run over recipes and tools before anyt
 - `Name` (method :28)
 - `Generate` (method :70)
 
-### `internal/model/model.go`
+### `loom/internal/model/model.go`
 
 Package model is the one way a step reaches a language model.
 
@@ -402,7 +402,7 @@ Package model is the one way a step reaches a language model.
 - `Error` (method :67)
 - `ErrTruncated` (var :76) — ErrTruncated is returned when a reply stopped for lack of room.
 
-### `internal/model/openai.go`
+### `loom/internal/model/openai.go`
 
 **kw:** openai · client · chat-completions · request · reply · schema · response-format · token · usage · truncate · ollama · openrouter
 
@@ -410,7 +410,7 @@ Package model is the one way a step reaches a language model.
 - `Name` (method :29)
 - `Generate` (method :58)
 
-### `internal/model/router.go`
+### `loom/internal/model/router.go`
 
 **kw:** router · profile · client · resolve · kind · default · window · key · openai · claude
 
@@ -419,11 +419,11 @@ Package model is the one way a step reaches a language model.
 - `For` (method :30) — For returns the client for a profile name, and the window that profile is configured with.
 - `Default` (method :59) — Default is the first configured profile, so a root with one model needs no model: line anywhere.
 
-## internal/pathx
+## loom/internal/pathx
 
 > Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.
 
-### `internal/pathx/rooted.go`
+### `loom/internal/pathx/rooted.go`
 
 Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.
 
@@ -434,11 +434,11 @@ Package pathx holds RootedPath: the one place a path a recipe or tool names is c
 - `String` (method :25)
 - `Parse` (func :32) — Parse checks text and returns a RootedPath, or an error naming what is wrong.
 
-## internal/recipes
+## loom/internal/recipes
 
 > Package recipes turns operator YAML into checked records.
 
-### `internal/recipes/binding.go`
+### `loom/internal/recipes/binding.go`
 
 **kw:** binding · parse · form · reference · literal · file · file_at · env · read · find · option · max_chars · fit · cut_from
 
@@ -474,7 +474,7 @@ Package pathx holds RootedPath: the one place a path a recipe or tool names is c
 - `parseBindingMapping` (func :154)
 - `parseBindingOptions` (func :274)
 
-### `internal/recipes/catalog.go`
+### `loom/internal/recipes/catalog.go`
 
 **kw:** catalog · load · recipes · directory · yaml · stem · duplicate · name
 
@@ -483,7 +483,7 @@ Package pathx holds RootedPath: the one place a path a recipe or tool names is c
 - `Names` (method :25) — Names returns every loaded recipe name, sorted.
 - `LoadCatalog` (func :31) — LoadCatalog reads every *.yaml and *.yml under <root>/recipes.
 
-### `internal/recipes/loader.go`
+### `loom/internal/recipes/loader.go`
 
 **kw:** recipe · load · parse · yaml · step · kind · key · closed-set · limit · option · input · env · instruction
 
@@ -508,7 +508,7 @@ Package pathx holds RootedPath: the one place a path a recipe or tool names is c
 - `parseLimits` (func :662)
 - `parseEnv` (func :710)
 
-### `internal/recipes/problem.go`
+### `loom/internal/recipes/problem.go`
 
 Package recipes turns operator YAML into checked records.
 
@@ -529,7 +529,7 @@ Package recipes turns operator YAML into checked records.
 - `Sorted` (method :83) — Sorted returns the problems grouped by file and ordered by line, which is how they are printed.
 - `DidYouMean` (func :98) — DidYouMean suggests a known key for an unknown one: first a deliberate confusion list, then the closest known key by edit distance, and otherwise nothing.
 
-### `internal/recipes/recipe.go`
+### `loom/internal/recipes/recipe.go`
 
 **kw:** recipe · model · limit · option · input · env · step · catalog · name · summary
 
@@ -553,7 +553,7 @@ Package recipes turns operator YAML into checked records.
 - `InputNames` (method :115) — InputNames returns the declared input names in order.
 - `HasInput` (method :124) — HasInput reports whether name is a declared input.
 
-### `internal/recipes/reference.go`
+### `loom/internal/recipes/reference.go`
 
 **kw:** reference · grammar · parse · input · run · item · step · field · index · reserved · name
 
@@ -570,7 +570,7 @@ Package recipes turns operator YAML into checked records.
 - `RunID` (const :97) — RunWorkspace and RunID are the only two run values.
 - `IsRunValue` (func :101) — IsRunValue reports whether name is a run value the engine provides.
 
-### `internal/recipes/step.go`
+### `loom/internal/recipes/step.go`
 
 **kw:** step · kind · record · generate · tool · choose · branch · recipe · foreach · exit · route · goto · on_fail · check
 
@@ -611,11 +611,11 @@ Package recipes turns operator YAML into checked records.
 - `ExitFailure` (const :177)
 - `String` (method :180)
 
-## internal/search
+## loom/internal/search
 
 > Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.
 
-### `internal/search/bm25.go`
+### `loom/internal/search/bm25.go`
 
 Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.
 
@@ -632,7 +632,7 @@ Package search ranks documents against a query with BM25, and keeps a postings i
 - `Analyze` (func :79) — Analyze turns text into the terms that are scored.
 - `Rank` (func :89) — Rank scores documents against a query and returns the hits with a score above zero, best first.
 
-### `internal/search/corpus.go`
+### `loom/internal/search/corpus.go`
 
 **kw:** corpus · walk · document · text-file · skip · build · find · unindexed · limit · directory
 
@@ -640,7 +640,7 @@ Package search ranks documents against a query with BM25, and keeps a postings i
 - `BuildCorpus` (func :36) — BuildCorpus reads every text document under dir, one document per file.
 - `Find` (func :77) — Find ranks the documents under root/dir against a query and returns the best k.
 
-### `internal/search/index.go`
+### `loom/internal/search/index.go`
 
 **kw:** index · postings · corpus · fingerprint · stale · build · save · load · search · term · document
 
@@ -660,11 +660,11 @@ Package search ranks documents against a query with BM25, and keeps a postings i
 - `Stats` (method :237) — Stats describes an index for `loom index`.
 - `SortedTerms` (method :242) — SortedTerms is for tests and debugging.
 
-## internal/tools
+## loom/internal/tools
 
 > Package tools loads tools.yaml: every command a recipe may run.
 
-### `internal/tools/argv.go`
+### `loom/internal/tools/argv.go`
 
 **kw:** argv · placeholder · substitute · quoting · one-element · value · never-shell · escape · braces
 
@@ -672,7 +672,7 @@ Package search ranks documents against a query with BM25, and keeps a postings i
 - `Substitute` (func :76) — Substitute fills a token's placeholders with values, producing one argv element.
 - `BuildScriptArgs` (func :92) — BuildScriptArgs spells declared values for a script interpreter's argument style.
 
-### `internal/tools/loader.go`
+### `loom/internal/tools/loader.go`
 
 **kw:** tools.yaml · load · declare · tool · argument · pattern · enum · interpreter · script · command · timeout · encoding · refusal
 
@@ -680,7 +680,7 @@ Package search ranks documents against a query with BM25, and keeps a postings i
 - `checkInterpreterCommand` (func :444) — checkInterpreterCommand holds the same guarantee as a tool's command: the interpreter runs the script, and can never be talked into running a value.
 - `OptionWarnings` (func :494) — OptionWarnings reports a value that could be read as an option if it began with '-'.
 
-### `internal/tools/refuse.go`
+### `loom/internal/tools/refuse.go`
 
 Package tools loads tools.yaml: every command a recipe may run.
 
@@ -695,7 +695,7 @@ Package tools loads tools.yaml: every command a recipe may run.
 - `PowerShellRunsValues` (func :180) — PowerShellRunsValues reports whether a powershell/pwsh argv could run a value as code.
 - `CommandProblems` (func :238) — CommandProblems returns why this declared command may not be used, or nil.
 
-### `internal/tools/tool.go`
+### `loom/internal/tools/tool.go`
 
 **kw:** tool · model · argument · kind · enum · pattern · interpreter · gnu · powershell · catalog · encoding
 
@@ -726,11 +726,11 @@ Package tools loads tools.yaml: every command a recipe may run.
 - `DefaultToolTimeout` (const :188)
 - `MaxToolTimeout` (const :189)
 
-## internal/yamlx
+## loom/internal/yamlx
 
 > Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer.
 
-### `internal/yamlx/yamlx.go`
+### `loom/internal/yamlx/yamlx.go`
 
 Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer.
 

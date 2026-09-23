@@ -26,30 +26,48 @@ change, not a refactor. Say so before making it.
 
 ## Layout
 
+The repo root IS a loom root: `recipes/` and `tools/tools.yaml` are here, so `./bin/loom lint` and
+`./bin/loom run go ...` work from it with no `--root`. All the Go source is in `loom/`, and
+everything beside it is the harness that source runs.
+
 ```
-cmd/loom/           the binary
-cmd/codeindex/      the code map
-CODEINDEX.md        what each file is FOR (built by `make index`)
-internal/
-  pathx/            RootedPath: the one place root escape is checked
-  yamlx/            YAML through the node tree; no implicit typing
-  recipes/          recipe records, the loader, references and bindings
-  tools/            tools.yaml, the load-time refusals, argv building
-  lint/             the route graph and the lint rules
-  config/           root discovery and the model profiles
-  model/            the providers: openai and claude, behind one interface
-  search/           BM25 and the postings index
-  engine/           context, prompt, fit, env, tool runner, steps, the run loop, the trace
-  cli/              the verbs
+loom/               ALL the Go source, and nothing else
+  go.mod  Makefile
+  cmd/loom/         the binary
+  cmd/codeindex/    the code map
+  internal/
+    pathx/          RootedPath: the one place root escape is checked
+    yamlx/          YAML through the node tree; no implicit typing
+    recipes/        recipe records, the loader, references and bindings
+    tools/          tools.yaml, the load-time refusals, argv building
+    lint/           the route graph and the lint rules
+    config/         root discovery and the model profiles
+    model/          the providers: openai and claude, behind one interface
+    search/         BM25 and the postings index
+    engine/         context, prompt, fit, env, tool runner, steps, the run loop, the trace
+    cli/            the verbs
+
+recipes/            one recipe per file; the file name is the recipe name
+tools/              tools.yaml, the scripts it names, and the shell profile
+context/            runbooks bound into steps; prompts/ holds instruction files
+kb/                 corpora a `find` binding searches
+models.json         the model profiles
+CODEINDEX.md        what each Go file is FOR (built by `make index`)
+bin/  workspace/  .index/     build output, where tools write, and the postings
 ```
+
+`scratch/` beside the root is untracked working context.
 
 The dependency runs one way: `cli -> engine -> {recipes, tools, model, search} -> {pathx, yamlx}`.
 
 ## Working here
 
+Every `make` target runs from `loom/`, and writes its output to the root beside the harness.
+
 ```bash
+cd loom
 make check                    # gofmt, vet, tests, index freshness - before every commit
-make build                    # -> bin/loom
+make build                    # -> ../bin/loom
 make index                    # after adding or renaming a file
 make find W="cut window fit"  # find code by what it is FOR
 ./bin/loom lint --root .

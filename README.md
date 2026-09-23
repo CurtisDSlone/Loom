@@ -16,11 +16,12 @@ loom lint
 ## Install
 
 ```
-make build            # -> bin/loom
-make install          # -> ~/.local/bin/loom
+cd loom && make build     # -> ../bin/loom
+cd loom && make install   # -> ~/.local/bin/loom
 ```
 
-Go 1.26 or later. No other dependency.
+Go 1.26 or later. No other dependency. The Go source is in `loom/`; everything beside it is the
+harness that source runs, and the repo root is itself a loom root.
 
 ## Configure a model
 
@@ -87,6 +88,7 @@ says whether a key is set and how long it is, never what it is.
 ## Layout
 
 ```
+loom/         the Go source
 recipes/      one recipe per file; the file name is the recipe name
 tools/        tools.yaml and the scripts it names
 context/      runbooks bound into steps; prompts/ holds instruction files

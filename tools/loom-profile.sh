@@ -78,11 +78,16 @@ lwhich() {
     local models="$LOOM_ROOT/models.json"
     if [ -r "$models" ]; then
         echo "models: $models"
+        # BrokenPipeError is ignored: `lwhich | head` closes the pipe early, and a traceback there
+        # would look like a failure when nothing went wrong.
         command -v python3 >/dev/null 2>&1 && python3 -c "
-import json,sys
+import json, sys
 try:
     for p in json.load(open('$models')):
         print('    %-10s %-8s %s' % (p.get('name','?'), p.get('kind','openai'), p.get('model','?')))
+    sys.stdout.flush()
+except BrokenPipeError:
+    sys.stderr.close()
 except Exception as e:
     print('    unreadable:', e)
 "

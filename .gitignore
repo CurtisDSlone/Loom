@@ -1,3 +1,5 @@
+# Build output and generated indexes. `make` writes them here, beside the harness, so
+# ./bin/loom works from the root with no --root.
 bin/
 .index/
 workspace/

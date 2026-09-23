@@ -73,20 +73,28 @@ const (
 func main() {
 	check := flag.Bool("check", false, "exit 1 when the index is stale")
 	find := flag.Bool("find", false, "search the index for the words that follow")
+	// The Go source and the map it produces live in different directories: the source is a module
+	// of its own, the map belongs beside the harness a reader opens first.
+	src := flag.String("src", ".", "directory holding the Go source to index")
+	out := flag.String("out", ".", "directory to write CODEINDEX.md and .codeidx into")
 	flag.Parse()
 
-	root, err := os.Getwd()
+	srcRoot, err := filepath.Abs(*src)
+	if err != nil {
+		fail(err)
+	}
+	outRoot, err := filepath.Abs(*out)
 	if err != nil {
 		fail(err)
 	}
 	if *find {
-		if err := search(root, flag.Args()); err != nil {
+		if err := search(outRoot, flag.Args()); err != nil {
 			fail(err)
 		}
 		return
 	}
 
-	idx, err := build(root)
+	idx, err := build(srcRoot)
 	if err != nil {
 		fail(err)
 	}
@@ -98,7 +106,7 @@ func main() {
 
 	if *check {
 		stale := false
-		if old, err := os.ReadFile(filepath.Join(root, indexMD)); err != nil || !bytes.Equal(old, []byte(md)) {
+		if old, err := os.ReadFile(filepath.Join(outRoot, indexMD)); err != nil || !bytes.Equal(old, []byte(md)) {
 			stale = true
 		}
 		if stale {
@@ -109,13 +117,13 @@ func main() {
 		return
 	}
 
-	if err := os.WriteFile(filepath.Join(root, indexMD), []byte(md), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(outRoot, indexMD), []byte(md), 0o644); err != nil {
 		fail(err)
 	}
-	if err := os.MkdirAll(filepath.Join(root, ".codeidx"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(outRoot, ".codeidx"), 0o755); err != nil {
 		fail(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, indexJSON), js, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(outRoot, indexJSON), js, 0o644); err != nil {
 		fail(err)
 	}
 	fmt.Printf("codeindex: %d files, %d symbols\n", len(idx.Entries), countSymbols(idx))
@@ -163,11 +171,11 @@ func build(root string) (*Index, error) {
 		if err != nil {
 			return nil
 		}
-		e, pkgDoc, err := indexFile(fset, p, filepath.ToSlash(rel))
+		e, pkgDoc, err := indexFile(fset, p, filepath.ToSlash(filepath.Join(filepath.Base(root), rel)))
 		if err != nil {
 			return nil
 		}
-		dir := filepath.ToSlash(filepath.Dir(rel))
+		dir := filepath.ToSlash(filepath.Dir(e.Path))
 		if pkgDoc != "" {
 			if _, seen := idx.Packages[dir]; !seen {
 				idx.Packages[dir] = pkgDoc

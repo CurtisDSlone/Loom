@@ -1,21 +1,21 @@
 {
   "packages": {
-    "cmd/codeindex": "Command codeindex builds a searchable map of loom from what the source says it is FOR.",
-    "cmd/loom": "Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.",
-    "internal/cli": "Package cli holds loom's verbs.",
-    "internal/config": "Package config finds the loom root and reads the model profiles.",
-    "internal/engine": "Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.",
-    "internal/lint": "Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.",
-    "internal/model": "Package model is the one way a step reaches a language model.",
-    "internal/pathx": "Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.",
-    "internal/recipes": "Package recipes turns operator YAML into checked records.",
-    "internal/search": "Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.",
-    "internal/tools": "Package tools loads tools.yaml: every command a recipe may run.",
-    "internal/yamlx": "Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer."
+    "loom/cmd/codeindex": "Command codeindex builds a searchable map of loom from what the source says it is FOR.",
+    "loom/cmd/loom": "Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.",
+    "loom/internal/cli": "Package cli holds loom's verbs.",
+    "loom/internal/config": "Package config finds the loom root and reads the model profiles.",
+    "loom/internal/engine": "Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.",
+    "loom/internal/lint": "Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.",
+    "loom/internal/model": "Package model is the one way a step reaches a language model.",
+    "loom/internal/pathx": "Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.",
+    "loom/internal/recipes": "Package recipes turns operator YAML into checked records.",
+    "loom/internal/search": "Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.",
+    "loom/internal/tools": "Package tools loads tools.yaml: every command a recipe may run.",
+    "loom/internal/yamlx": "Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer."
   },
   "entries": [
     {
-      "path": "cmd/codeindex/main.go",
+      "path": "loom/cmd/codeindex/main.go",
       "package": "main",
       "summary": "Command codeindex builds a searchable map of loom from what the source says it is FOR.",
       "keywords": [
@@ -72,7 +72,7 @@
         {
           "name": "build",
           "kind": "func",
-          "line": 138,
+          "line": 146,
           "doc": "build walks the Go source and indexes every non-test file.",
           "keywords": [
             "build",
@@ -86,7 +86,7 @@
       ]
     },
     {
-      "path": "cmd/loom/main.go",
+      "path": "loom/cmd/loom/main.go",
       "package": "main",
       "summary": "Command loom runs recipes: the operator writes the steps, the model produces values at each one, and the engine decides what happens with them.",
       "keywords": [
@@ -107,7 +107,7 @@
       "symbols": null
     },
     {
-      "path": "internal/cli/cli.go",
+      "path": "loom/internal/cli/cli.go",
       "package": "cli",
       "summary": "Package cli holds loom's verbs.",
       "keywords": [
@@ -232,7 +232,7 @@
       ]
     },
     {
-      "path": "internal/cli/run.go",
+      "path": "loom/internal/cli/run.go",
       "package": "cli",
       "summary": "",
       "keywords": [
@@ -293,7 +293,7 @@
       ]
     },
     {
-      "path": "internal/cli/trace.go",
+      "path": "loom/internal/cli/trace.go",
       "package": "cli",
       "summary": "",
       "keywords": [
@@ -311,7 +311,7 @@
       "symbols": null
     },
     {
-      "path": "internal/config/models.go",
+      "path": "loom/internal/config/models.go",
       "package": "config",
       "summary": "",
       "keywords": [
@@ -482,7 +482,7 @@
       ]
     },
     {
-      "path": "internal/config/root.go",
+      "path": "loom/internal/config/root.go",
       "package": "config",
       "summary": "Package config finds the loom root and reads the model profiles.",
       "keywords": [
@@ -516,7 +516,7 @@
       ]
     },
     {
-      "path": "internal/engine/context.go",
+      "path": "loom/internal/engine/context.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -726,7 +726,7 @@
       ]
     },
     {
-      "path": "internal/engine/env.go",
+      "path": "loom/internal/engine/env.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -999,7 +999,7 @@
       ]
     },
     {
-      "path": "internal/engine/fit.go",
+      "path": "loom/internal/engine/fit.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1128,7 +1128,7 @@
       ]
     },
     {
-      "path": "internal/engine/gateway.go",
+      "path": "loom/internal/engine/gateway.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1259,7 +1259,7 @@
       ]
     },
     {
-      "path": "internal/engine/prompt.go",
+      "path": "loom/internal/engine/prompt.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1355,7 +1355,7 @@
       ]
     },
     {
-      "path": "internal/engine/run.go",
+      "path": "loom/internal/engine/run.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1502,7 +1502,7 @@
       ]
     },
     {
-      "path": "internal/engine/schema.go",
+      "path": "loom/internal/engine/schema.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1587,7 +1587,7 @@
       ]
     },
     {
-      "path": "internal/engine/state.go",
+      "path": "loom/internal/engine/state.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -1852,7 +1852,7 @@
       ]
     },
     {
-      "path": "internal/engine/steps.go",
+      "path": "loom/internal/engine/steps.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -2123,7 +2123,7 @@
       ]
     },
     {
-      "path": "internal/engine/toolrun.go",
+      "path": "loom/internal/engine/toolrun.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -2288,7 +2288,7 @@
       ]
     },
     {
-      "path": "internal/engine/trace.go",
+      "path": "loom/internal/engine/trace.go",
       "package": "engine",
       "summary": "",
       "keywords": [
@@ -2603,7 +2603,7 @@
       ]
     },
     {
-      "path": "internal/engine/values.go",
+      "path": "loom/internal/engine/values.go",
       "package": "engine",
       "summary": "Package engine runs a recipe: context, prompts, tools, steps, routing, budgets and the trace.",
       "keywords": [
@@ -2689,7 +2689,7 @@
       ]
     },
     {
-      "path": "internal/lint/graph.go",
+      "path": "loom/internal/lint/graph.go",
       "package": "lint",
       "summary": "Package lint holds the static checks that run over recipes and tools before anything executes: on `loom lint`, and on `loom run` over the recipes a run can reach.",
       "keywords": [
@@ -2780,7 +2780,7 @@
       ]
     },
     {
-      "path": "internal/lint/lint.go",
+      "path": "loom/internal/lint/lint.go",
       "package": "lint",
       "summary": "",
       "keywords": [
@@ -3360,7 +3360,7 @@
       ]
     },
     {
-      "path": "internal/model/claude.go",
+      "path": "loom/internal/model/claude.go",
       "package": "model",
       "summary": "",
       "keywords": [
@@ -3412,7 +3412,7 @@
       ]
     },
     {
-      "path": "internal/model/model.go",
+      "path": "loom/internal/model/model.go",
       "package": "model",
       "summary": "Package model is the one way a step reaches a language model.",
       "keywords": [
@@ -3539,7 +3539,7 @@
       ]
     },
     {
-      "path": "internal/model/openai.go",
+      "path": "loom/internal/model/openai.go",
       "package": "model",
       "summary": "",
       "keywords": [
@@ -3594,7 +3594,7 @@
       ]
     },
     {
-      "path": "internal/model/router.go",
+      "path": "loom/internal/model/router.go",
       "package": "model",
       "summary": "",
       "keywords": [
@@ -3674,7 +3674,7 @@
       ]
     },
     {
-      "path": "internal/pathx/rooted.go",
+      "path": "loom/internal/pathx/rooted.go",
       "package": "pathx",
       "summary": "Package pathx holds RootedPath: the one place a path a recipe or tool names is checked against the root.",
       "keywords": [
@@ -3745,7 +3745,7 @@
       ]
     },
     {
-      "path": "internal/recipes/binding.go",
+      "path": "loom/internal/recipes/binding.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -4130,7 +4130,7 @@
       ]
     },
     {
-      "path": "internal/recipes/catalog.go",
+      "path": "loom/internal/recipes/catalog.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -4199,7 +4199,7 @@
       ]
     },
     {
-      "path": "internal/recipes/loader.go",
+      "path": "loom/internal/recipes/loader.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -4453,7 +4453,7 @@
       ]
     },
     {
-      "path": "internal/recipes/problem.go",
+      "path": "loom/internal/recipes/problem.go",
       "package": "recipes",
       "summary": "Package recipes turns operator YAML into checked records.",
       "keywords": [
@@ -4625,7 +4625,7 @@
       ]
     },
     {
-      "path": "internal/recipes/recipe.go",
+      "path": "loom/internal/recipes/recipe.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -4885,7 +4885,7 @@
       ]
     },
     {
-      "path": "internal/recipes/reference.go",
+      "path": "loom/internal/recipes/reference.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -5051,7 +5051,7 @@
       ]
     },
     {
-      "path": "internal/recipes/step.go",
+      "path": "loom/internal/recipes/step.go",
       "package": "recipes",
       "summary": "",
       "keywords": [
@@ -5507,7 +5507,7 @@
       ]
     },
     {
-      "path": "internal/search/bm25.go",
+      "path": "loom/internal/search/bm25.go",
       "package": "search",
       "summary": "Package search ranks documents against a query with BM25, and keeps a postings index so a large corpus can be searched without reading all of it.",
       "keywords": [
@@ -5664,7 +5664,7 @@
       ]
     },
     {
-      "path": "internal/search/corpus.go",
+      "path": "loom/internal/search/corpus.go",
       "package": "search",
       "summary": "",
       "keywords": [
@@ -5731,7 +5731,7 @@
       ]
     },
     {
-      "path": "internal/search/index.go",
+      "path": "loom/internal/search/index.go",
       "package": "search",
       "summary": "",
       "keywords": [
@@ -5957,7 +5957,7 @@
       ]
     },
     {
-      "path": "internal/tools/argv.go",
+      "path": "loom/internal/tools/argv.go",
       "package": "tools",
       "summary": "",
       "keywords": [
@@ -6023,7 +6023,7 @@
       ]
     },
     {
-      "path": "internal/tools/loader.go",
+      "path": "loom/internal/tools/loader.go",
       "package": "tools",
       "summary": "",
       "keywords": [
@@ -6093,7 +6093,7 @@
       ]
     },
     {
-      "path": "internal/tools/refuse.go",
+      "path": "loom/internal/tools/refuse.go",
       "package": "tools",
       "summary": "Package tools loads tools.yaml: every command a recipe may run.",
       "keywords": [
@@ -6231,7 +6231,7 @@
       ]
     },
     {
-      "path": "internal/tools/tool.go",
+      "path": "loom/internal/tools/tool.go",
       "package": "tools",
       "summary": "",
       "keywords": [
@@ -6568,7 +6568,7 @@
       ]
     },
     {
-      "path": "internal/yamlx/yamlx.go",
+      "path": "loom/internal/yamlx/yamlx.go",
       "package": "yamlx",
       "summary": "Package yamlx reads YAML through the representation model (a node tree), never a reflection deserializer.",
       "keywords": [
