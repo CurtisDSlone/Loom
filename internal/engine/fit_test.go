@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -154,4 +155,54 @@ type fakeSummarizer struct{ calls int }
 func (f *fakeSummarizer) Summarize(text string, target int) (string, error) {
 	f.calls++
 	return "summary", nil
+}
+
+// A cut must land inside the budget, not near it. The first version converted tokens to characters
+// at a fixed 3:1, but EstimateTokens charges a token per digit, so digit-bearing text was
+// under-cut and the step failed with a prompt just over the window.
+func TestCutLandsInsideTheBudget(t *testing.T) {
+	// Deliberately digit-heavy, which is where a fixed ratio goes wrong.
+	var sb strings.Builder
+	for i := 0; i < 1200; i++ {
+		fmt.Fprintf(&sb, "Section %d: reference prose with numbers 1234567890 in it.\n", i)
+	}
+	big := sb.String()
+
+	for _, window := range []int{4096, 16384, 32768} {
+		items := []ResolvedItem{
+			item("task", "say ok", recipes.FitKeep),
+			item("big", big, recipes.FitCut),
+		}
+		res, err := Fit("Answer in one sentence.", items, window, ReplyReserve, nil)
+		if err != nil {
+			t.Errorf("window %d: %v", window, err)
+			continue
+		}
+		budget := window - ReplyReserve
+		got := res.Prompt.Tokens()
+		if got > budget {
+			t.Errorf("window %d: cut to %d tokens, over the %d budget", window, got, budget)
+		}
+		// It should also use most of what it was given, or `cut` would be throwing away context
+		// the operator paid for.
+		if got < budget*9/10 {
+			t.Errorf("window %d: cut to %d tokens, well under the %d budget", window, got, budget)
+		}
+	}
+}
+
+// Cutting must not lose the other items.
+func TestCutKeepsTheOtherItems(t *testing.T) {
+	big := strings.Repeat("filler words here. ", 5000)
+	items := []ResolvedItem{
+		item("task", "the important task", recipes.FitKeep),
+		item("big", big, recipes.FitCut),
+	}
+	res, err := Fit("i", items, 4096, ReplyReserve, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(res.Prompt.Input, "the important task") {
+		t.Error("a keep item was lost while cutting another")
+	}
 }

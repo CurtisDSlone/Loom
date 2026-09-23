@@ -1,11 +1,29 @@
 [
   {
-    "name": "native",
+    "name": "fast",
     "kind": "openai",
-    "baseUrl": "http://172.18.160.1:11434/v1",
-    "model": "native",
-    "apiKey": "ollama",
-    "numCtx": 16384,
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "apiKeyEnv": "OPENROUTER_API_KEY",
+    "numCtx": 32768,
     "timeoutSeconds": 180
+  },
+  {
+    "name": "coder",
+    "kind": "openai",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3.8-27b",
+    "apiKeyEnv": "OPENROUTER_API_KEY",
+    "numCtx": 32768,
+    "timeoutSeconds": 180
+  },
+  {
+    "name": "best",
+    "kind": "openai",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "anthropic/claude-opus-5.5",
+    "apiKeyEnv": "OPENROUTER_API_KEY",
+    "numCtx": 200000,
+    "timeoutSeconds": 300
   }
 ]

@@ -81,12 +81,11 @@ func Fit(instruction string, items []ResolvedItem, window int, reply int, sum Su
 				work[i].Value.Text = Squeeze(work[i].Value.Text)
 				act.Note = "squeezed"
 			case recipes.FitCut:
-				over := res.Tokens - budget
-				keep := before - over - 8
-				if keep < 32 {
-					keep = 32
-				}
-				work[i].Value = cut(work[i].Value, keep*3, work[i].CutFrom)
+				// Converge on a character count rather than converting tokens to characters with
+				// a fixed ratio. EstimateTokens charges a token per digit and a third of one per
+				// other character, so any single ratio is wrong for mixed text, and a cut that
+				// lands over the budget fails a step that should have fitted.
+				work[i].Value = cutToFit(work[i], instruction, work, i, budget)
 				act.Note = "cut"
 			case recipes.FitSummarize:
 				if sum == nil {
@@ -129,6 +128,35 @@ func Fit(instruction string, items []ResolvedItem, window int, reply int, sum Su
 			res.Tokens, budget, window, reply)
 	}
 	return res, nil
+}
+
+// cutToFit shortens one item until the whole prompt fits, by bisecting on the character count.
+//
+// It measures the assembled prompt rather than the item alone, so the block markup, the
+// instruction and every other item are all accounted for.
+func cutToFit(item ResolvedItem, instruction string, all []ResolvedItem, idx, budget int) Resolved {
+	original := item.Value
+	fitsAt := func(chars int) bool {
+		trial := make([]ResolvedItem, len(all))
+		copy(trial, all)
+		trial[idx].Value = cut(original, chars, item.CutFrom)
+		return BuildPrompt(instruction, trial).Tokens() <= budget
+	}
+	lo, hi := 0, len(original.Text)
+	if fitsAt(hi) {
+		return original
+	}
+	// Bisect for the largest length that still fits. At most ~20 iterations for a 1 MB document,
+	// and every one is arithmetic - no model call and no I/O.
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if fitsAt(mid) {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	return cut(original, lo, item.CutFrom)
 }
 
 // largestWith returns the index of the biggest item still carrying this policy, or -1.
