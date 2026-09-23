@@ -336,9 +336,12 @@ recipes/broken.yaml
 Exit codes: `0` success, `1` the run failed, `2` nothing ran, `130` interrupted.
 
 ```sh
-lrun go "..." --verbose            # every prompt and reply
+lrun go "..." --verbose            # every prompt, and the reply as it arrives
 ltrace t.jsonl --step code         # the exact text a step sent
 ```
+
+A model that reasons separately streams its thinking to stderr on every run, `--verbose` or not. It
+never becomes output or context, so `lrun go ... > main.go` still captures only the code.
 
 If a value that should be text is being read as a reference:
 

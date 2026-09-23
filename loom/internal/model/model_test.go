@@ -283,3 +283,86 @@ func TestReasoningIsCaptured(t *testing.T) {
 		t.Errorf("thinking = %q", r.Thinking)
 	}
 }
+
+// A streamed reply arrives in pieces and still assembles into the same thing a blocking call
+// returns - a caller that wants both gets both.
+func TestOpenAIStream(t *testing.T) {
+	frames := strings.Join([]string{
+		`data: {"choices":[{"delta":{"content":"Hello"}}]}`,
+		`data: {"choices":[{"delta":{"reasoning":"thinking first"}}]}`,
+		`data: {"choices":[{"delta":{"content":" world"},"finish_reason":"stop"}]}`,
+		`data: {"usage":{"prompt_tokens":7,"completion_tokens":3}}`,
+		`data: [DONE]`,
+	}, "\n\n")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		io.WriteString(w, frames)
+	}))
+	defer srv.Close()
+
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	var got []string
+	r, err := c.GenerateStream(context.Background(), Request{Input: "in"}, func(ch Chunk) {
+		if ch.Text != "" {
+			got = append(got, ch.Text)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Text != "Hello world" {
+		t.Errorf("text = %q", r.Text)
+	}
+	if strings.Join(got, "|") != "Hello| world" {
+		t.Errorf("chunks = %v", got)
+	}
+	// Thinking is captured separately and never mixed into the text.
+	if r.Thinking != "thinking first" {
+		t.Errorf("thinking = %q", r.Thinking)
+	}
+	if r.PromptTokens != 7 || r.ReplyTokens != 3 {
+		t.Errorf("usage = %d/%d; a stream without usage would count as free", r.PromptTokens, r.ReplyTokens)
+	}
+}
+
+// A stream that stops before [DONE] is an error: a reply cut off mid-stream is not a shorter reply.
+func TestStreamCutOffIsAnError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		io.WriteString(w, `data: {"choices":[{"delta":{"content":"half"}}]}`+"\n\n")
+	}))
+	defer srv.Close()
+	c := OpenAI{BaseURL: srv.URL, Model: "m", HTTP: srv.Client()}
+	_, err := c.GenerateStream(context.Background(), Request{Input: "in"}, func(Chunk) {})
+	if err == nil || !strings.Contains(err.Error(), "before the reply finished") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestClaudeStream(t *testing.T) {
+	frames := strings.Join([]string{
+		`data: {"type":"message_start","message":{"usage":{"input_tokens":5}}}`,
+		`data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"let me see"}}`,
+		`data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"the "}}`,
+		`data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"answer"}}`,
+		`data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":4}}`,
+		`data: {"type":"message_stop"}`,
+	}, "\n\n")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		io.WriteString(w, frames)
+	}))
+	defer srv.Close()
+
+	c := Claude{BaseURL: srv.URL, Model: "m", APIKey: "k", HTTP: srv.Client()}
+	r, err := c.GenerateStream(context.Background(), Request{Input: "in"}, func(Chunk) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Text != "the answer" || r.Thinking != "let me see" {
+		t.Errorf("text = %q thinking = %q", r.Text, r.Thinking)
+	}
+	if r.PromptTokens != 5 || r.ReplyTokens != 4 {
+		t.Errorf("usage = %d/%d", r.PromptTokens, r.ReplyTokens)
+	}
+}

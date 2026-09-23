@@ -22,6 +22,16 @@ type scriptedClient struct {
 
 func (c *scriptedClient) Name() string { return "scripted" }
 
+// GenerateStream feeds the scripted reply through onChunk, so a test exercises the streaming path
+// the real providers take.
+func (c *scriptedClient) GenerateStream(ctx context.Context, r model.Request, onChunk model.Stream) (model.Reply, error) {
+	reply, err := c.Generate(ctx, r)
+	if err == nil && onChunk != nil {
+		onChunk(model.Chunk{Text: reply.Text})
+	}
+	return reply, err
+}
+
 func (c *scriptedClient) Generate(ctx context.Context, r model.Request) (model.Reply, error) {
 	c.lastReq = r
 	if c.calls >= len(c.replies) {

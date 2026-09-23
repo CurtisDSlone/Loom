@@ -29,7 +29,7 @@ Everything, terse. [COOKBOOK.md](COOKBOOK.md) is how to use it and
 | `--trace <file>` | | run | write every event as JSONL |
 | `--in name=value` | | run | fill an input by name; repeatable |
 | `-f <file>` \| `-f -` | | run, ask, tool | append a file or stdin |
-| `--verbose` | `-v` | run, trace | every prompt and reply |
+| `--verbose` | `-v` | run, trace | every prompt, and the reply streamed as it arrives |
 | `--quiet` | `-q` | run | result only |
 | `--bare` | | ask | ask without the buffer |
 | `--label <name>` | | ctx add | the block's label |

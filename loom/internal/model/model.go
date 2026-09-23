@@ -54,10 +54,26 @@ func (r Reply) Truncated() bool {
 	return r.FinishReason == "length"
 }
 
+// Chunk is one piece of a streamed reply. Text and Thinking arrive separately, because thinking is
+// shown and traced but never becomes output or context.
+type Chunk struct {
+	Text     string
+	Thinking string
+}
+
+// Stream receives chunks as they arrive. A nil Stream means the caller wants the whole reply and
+// nothing live.
+type Stream func(Chunk)
+
 // Client is a provider. Two exist: openai (which also serves Ollama through its /v1 endpoint) and
 // claude.
+//
+// Generate returns the whole reply. When onChunk is non-nil the provider streams, calling it as
+// text arrives and still returning the assembled reply - so a caller that wants both gets both,
+// and one that wants neither passes nil and reads the return value.
 type Client interface {
 	Generate(ctx context.Context, req Request) (Reply, error)
+	GenerateStream(ctx context.Context, req Request, onChunk Stream) (Reply, error)
 	Name() string
 }
 

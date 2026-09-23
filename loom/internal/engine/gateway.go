@@ -40,7 +40,6 @@ type RepairContext struct {
 type Gateway struct {
 	Router   model.Clients
 	Defaults Defaults
-	Live     func(scope, delta string)
 }
 
 // Defaults are the settings a step inherits, most specific first.
@@ -151,13 +150,29 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		"options": optionsOf(opts, window, reserve),
 	})
 
+	// Stream when something is watching. The chunks go to the terminal as they arrive; the
+	// assembled reply is still what the step acts on, so nothing downstream knows the difference.
+	var onChunk model.Stream
+	if live := call.Trace.Live(); live != nil {
+		scope := call.Trace.Scope()
+		onChunk = func(c model.Chunk) {
+			if c.Thinking != "" {
+				live.Thinking(scope, c.Thinking)
+			}
+			if c.Text != "" {
+				live.Reply(scope, c.Text)
+			}
+		}
+		defer live.EndBlock(scope)
+	}
+
 	start := time.Now()
-	reply, err := client.Generate(ctx, model.Request{
+	reply, err := client.GenerateStream(ctx, model.Request{
 		System: prompt.System, Input: prompt.Input,
 		NumCtx: window, Temperature: opts.Temperature, NumPredict: &numPredict,
 		Think:  opts.Think,
 		Schema: call.Schema,
-	})
+	}, onChunk)
 	if err != nil {
 		return "", err
 	}

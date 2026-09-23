@@ -58,7 +58,8 @@ func cmdRun(e Env, flags flagSet, words []string) int {
 	if flags.Get("verbose") == "true" || flags.Get("v") == "true" {
 		verbosity = engine.Verbose
 	}
-	sinks := []engine.Sink{&engine.ConsoleSink{W: e.Stderr, Verbosity: verbosity}}
+	console := &engine.ConsoleSink{W: e.Stderr, Verbosity: verbosity}
+	sinks := []engine.Sink{console}
 	var jsonl *engine.JSONLSink
 	if path := flags.Get("trace"); path != "" {
 		jsonl, err = engine.NewJSONLSink(path)
@@ -79,7 +80,7 @@ func cmdRun(e Env, flags flagSet, words []string) int {
 		Recipes: l.recipes,
 		Tools:   l.tools,
 		Models:  model.Router{Models: models, Getenv: e.Getenv},
-		Hub:     engine.NewHub(sinks...),
+		Hub:     engine.NewHub(sinks...).WithLive(console),
 		Getenv:  func(n string) (string, bool) { v := e.Getenv(n); return v, v != "" },
 		Now:     time.Now,
 	}

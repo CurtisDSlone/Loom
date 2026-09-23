@@ -514,7 +514,7 @@
         {
           "name": "parseIn",
           "kind": "func",
-          "line": 145,
+          "line": 146,
           "doc": "parseIn reads the repeatable --in name=value.",
           "keywords": [
             "name",
@@ -528,7 +528,7 @@
         {
           "name": "parseCtx",
           "kind": "func",
-          "line": 162,
+          "line": 163,
           "doc": "parseCtx accepts a number or a k suffix: 32k is 32,768.",
           "keywords": [
             "32k",
@@ -1508,7 +1508,7 @@
         {
           "name": "Defaults",
           "kind": "type",
-          "line": 47,
+          "line": 46,
           "doc": "Defaults are the settings a step inherits, most specific first.",
           "keywords": [
             "defaults",
@@ -1521,7 +1521,7 @@
         {
           "name": "resolveModel",
           "kind": "method",
-          "line": 60,
+          "line": 59,
           "doc": "resolveModel settles which profile answers this call.",
           "keywords": [
             "answers",
@@ -1537,7 +1537,7 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 73,
+          "line": 72,
           "doc": "Generate makes the call and returns the reply text.",
           "keywords": [
             "call",
@@ -1549,7 +1549,7 @@
         {
           "name": "RoleTokensIn",
           "kind": "func",
-          "line": 204,
+          "line": 219,
           "doc": "RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.",
           "keywords": [
             "chat-template",
@@ -1565,7 +1565,7 @@
         {
           "name": "looksCut",
           "kind": "func",
-          "line": 220,
+          "line": 235,
           "doc": "looksCut reports whether the server truncated the prompt before reading it.",
           "keywords": [
             "alone",
@@ -1581,7 +1581,7 @@
         {
           "name": "MaxSummaryChunks",
           "kind": "const",
-          "line": 271,
+          "line": 286,
           "doc": "MaxSummaryChunks bounds how much a summarize policy can cost.",
           "keywords": [
             "big",
@@ -1597,7 +1597,7 @@
         {
           "name": "Summarize",
           "kind": "method",
-          "line": 273,
+          "line": 288,
           "doc": "",
           "keywords": [
             "summarize"
@@ -2679,25 +2679,49 @@
           ]
         },
         {
-          "name": "Hub",
+          "name": "Live",
           "kind": "type",
-          "line": 33,
+          "line": 35,
           "doc": "Hub stamps events with a sequence number and a time, and fans them out.",
           "keywords": [
+            "always",
+            "belongs",
             "better",
             "dropped",
             "events",
             "fails",
-            "fans",
-            "hub",
-            "losing",
-            "number"
+            "live",
+            "losing"
+          ]
+        },
+        {
+          "name": "Hub",
+          "kind": "type",
+          "line": 41,
+          "doc": "",
+          "keywords": [
+            "hub"
+          ]
+        },
+        {
+          "name": "WithLive",
+          "kind": "method",
+          "line": 51,
+          "doc": "WithLive attaches the writer streamed text goes to.",
+          "keywords": [
+            "attaches",
+            "goes",
+            "live",
+            "streamed",
+            "text",
+            "withlive",
+            "writer"
           ]
         },
         {
           "name": "NewHub",
           "kind": "func",
-          "line": 41,
+          "line": 53,
           "doc": "",
           "keywords": [
             "hub"
@@ -2706,7 +2730,7 @@
         {
           "name": "TraceScope",
           "kind": "type",
-          "line": 57,
+          "line": 69,
           "doc": "Scope is what a unit holds: it knows where it is, so callers do not pass it around.",
           "keywords": [
             "around",
@@ -2722,7 +2746,7 @@
         {
           "name": "Root",
           "kind": "method",
-          "line": 64,
+          "line": 76,
           "doc": "Root returns the scope a run starts from.",
           "keywords": [
             "root",
@@ -2732,9 +2756,24 @@
           ]
         },
         {
+          "name": "Live",
+          "kind": "method",
+          "line": 79,
+          "doc": "Live is where a unit sends streamed text, or nil when nothing is watching.",
+          "keywords": [
+            "live",
+            "nothing",
+            "sends",
+            "streamed",
+            "text",
+            "unit",
+            "watching"
+          ]
+        },
+        {
           "name": "Enter",
           "kind": "method",
-          "line": 67,
+          "line": 87,
           "doc": "Enter nests into a called recipe: \"triage/route \u003e csharp\".",
           "keywords": [
             "called",
@@ -2749,7 +2788,7 @@
         {
           "name": "ForStep",
           "kind": "method",
-          "line": 76,
+          "line": 96,
           "doc": "ForStep names the step within the current recipe.",
           "keywords": [
             "current",
@@ -2763,7 +2802,7 @@
         {
           "name": "Emit",
           "kind": "method",
-          "line": 85,
+          "line": 105,
           "doc": "Emit records one event.",
           "keywords": [
             "emit",
@@ -2774,7 +2813,7 @@
         {
           "name": "Scope",
           "kind": "method",
-          "line": 92,
+          "line": 112,
           "doc": "",
           "keywords": [
             "scope"
@@ -2783,7 +2822,7 @@
         {
           "name": "JSONLSink",
           "kind": "type",
-          "line": 96,
+          "line": 116,
           "doc": "JSONLSink writes one event per line, flushed, so a run that is interrupted still leaves a readable file.",
           "keywords": [
             "event",
@@ -2799,7 +2838,7 @@
         {
           "name": "NewJSONLSink",
           "kind": "func",
-          "line": 101,
+          "line": 121,
           "doc": "",
           "keywords": [
             "sink"
@@ -2808,7 +2847,7 @@
         {
           "name": "Emit",
           "kind": "method",
-          "line": 109,
+          "line": 129,
           "doc": "",
           "keywords": [
             "emit"
@@ -2817,7 +2856,7 @@
         {
           "name": "Close",
           "kind": "method",
-          "line": 119,
+          "line": 139,
           "doc": "",
           "keywords": [
             "close"
@@ -2826,7 +2865,7 @@
         {
           "name": "MemorySink",
           "kind": "type",
-          "line": 122,
+          "line": 142,
           "doc": "MemorySink keeps events for tests and for the totals.",
           "keywords": [
             "events",
@@ -2841,7 +2880,7 @@
         {
           "name": "Emit",
           "kind": "method",
-          "line": 127,
+          "line": 147,
           "doc": "",
           "keywords": [
             "emit"
@@ -2850,7 +2889,7 @@
         {
           "name": "Named",
           "kind": "method",
-          "line": 134,
+          "line": 154,
           "doc": "Named returns the events with this name.",
           "keywords": [
             "events",
@@ -2861,7 +2900,7 @@
         {
           "name": "Verbosity",
           "kind": "type",
-          "line": 147,
+          "line": 167,
           "doc": "Verbosity is how much the console shows.",
           "keywords": [
             "console",
@@ -2872,7 +2911,7 @@
         {
           "name": "Quiet",
           "kind": "const",
-          "line": 150,
+          "line": 170,
           "doc": "",
           "keywords": [
             "quiet"
@@ -2881,7 +2920,7 @@
         {
           "name": "Normal",
           "kind": "const",
-          "line": 151,
+          "line": 171,
           "doc": "",
           "keywords": [
             "normal"
@@ -2890,7 +2929,7 @@
         {
           "name": "Verbose",
           "kind": "const",
-          "line": 152,
+          "line": 172,
           "doc": "",
           "keywords": [
             "verbose"
@@ -2899,7 +2938,7 @@
         {
           "name": "ConsoleSink",
           "kind": "type",
-          "line": 156,
+          "line": 176,
           "doc": "ConsoleSink writes progress to stderr, so `loom run ...",
           "keywords": [
             "captures",
@@ -2913,9 +2952,57 @@
           ]
         },
         {
+          "name": "Thinking",
+          "kind": "method",
+          "line": 185,
+          "doc": "Thinking streams a model's reasoning.",
+          "keywords": [
+            "becomes",
+            "captures",
+            "code",
+            "context",
+            "goes",
+            "loom",
+            "main",
+            "thinking"
+          ]
+        },
+        {
+          "name": "Reply",
+          "kind": "method",
+          "line": 197,
+          "doc": "Reply streams the answer itself, under --verbose only: the result is already printed once, and printing it twice makes a redirect look wrong.",
+          "keywords": [
+            "already",
+            "answer",
+            "itself",
+            "look",
+            "printed",
+            "printing",
+            "redirect",
+            "reply"
+          ]
+        },
+        {
+          "name": "EndBlock",
+          "kind": "method",
+          "line": 208,
+          "doc": "EndBlock closes a live block so the next step line starts on its own.",
+          "keywords": [
+            "block",
+            "closes",
+            "end",
+            "endblock",
+            "line",
+            "live",
+            "starts",
+            "step"
+          ]
+        },
+        {
           "name": "Emit",
           "kind": "method",
-          "line": 162,
+          "line": 224,
           "doc": "",
           "keywords": [
             "emit"
@@ -2924,7 +3011,7 @@
         {
           "name": "cutNote",
           "kind": "func",
-          "line": 229,
+          "line": 296,
           "doc": "",
           "keywords": [
             "cut",
@@ -2934,7 +3021,7 @@
         {
           "name": "CleanTerminal",
           "kind": "func",
-          "line": 261,
+          "line": 328,
           "doc": "CleanTerminal makes control and bidi characters visible.",
           "keywords": [
             "bidi",
@@ -3725,7 +3812,7 @@
         {
           "name": "Claude",
           "kind": "type",
-          "line": 21,
+          "line": 22,
           "doc": "Claude talks to the Anthropic Messages API.",
           "keywords": [
             "anthropic",
@@ -3741,7 +3828,7 @@
         {
           "name": "Name",
           "kind": "method",
-          "line": 28,
+          "line": 29,
           "doc": "",
           "keywords": [
             "name"
@@ -3750,10 +3837,25 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 77,
+          "line": 80,
           "doc": "",
           "keywords": [
             "generate"
+          ]
+        },
+        {
+          "name": "GenerateStream",
+          "kind": "method",
+          "line": 85,
+          "doc": "GenerateStream streams when onChunk is given, and blocks when it is not.",
+          "keywords": [
+            "blocks",
+            "generate",
+            "generatestream",
+            "given",
+            "onchunk",
+            "stream",
+            "streams"
           ]
         }
       ]
@@ -3831,25 +3933,57 @@
           ]
         },
         {
-          "name": "Client",
+          "name": "Chunk",
           "kind": "type",
           "line": 59,
+          "doc": "Chunk is one piece of a streamed reply.",
+          "keywords": [
+            "arrive",
+            "becomes",
+            "chunk",
+            "context",
+            "never",
+            "output",
+            "piece",
+            "thinking"
+          ]
+        },
+        {
+          "name": "Stream",
+          "kind": "type",
+          "line": 66,
+          "doc": "Stream receives chunks as they arrive.",
+          "keywords": [
+            "arrive",
+            "caller",
+            "chunks",
+            "live",
+            "means",
+            "nothing",
+            "receives",
+            "stream"
+          ]
+        },
+        {
+          "name": "Client",
+          "kind": "type",
+          "line": 74,
           "doc": "Client is a provider.",
           "keywords": [
-            "claude",
+            "arrives",
+            "assembled",
+            "caller",
+            "calling",
             "client",
-            "endpoint",
-            "exist",
-            "ollama",
-            "openai",
             "provider",
-            "serves"
+            "reply",
+            "wants"
           ]
         },
         {
           "name": "Error",
           "kind": "type",
-          "line": 65,
+          "line": 81,
           "doc": "Error is a model call that failed, with enough to tell the operator what to do.",
           "keywords": [
             "call",
@@ -3863,14 +3997,14 @@
         {
           "name": "Error",
           "kind": "method",
-          "line": 71,
+          "line": 87,
           "doc": "",
           "keywords": null
         },
         {
           "name": "ErrTruncated",
           "kind": "var",
-          "line": 80,
+          "line": 96,
           "doc": "ErrTruncated is returned when a reply stopped for lack of room.",
           "keywords": [
             "acting",
@@ -3907,7 +4041,7 @@
         {
           "name": "OpenAI",
           "kind": "type",
-          "line": 22,
+          "line": 23,
           "doc": "OpenAI talks to any OpenAI-compatible chat-completions endpoint.",
           "keywords": [
             "2026-09-22",
@@ -3923,7 +4057,7 @@
         {
           "name": "Name",
           "kind": "method",
-          "line": 29,
+          "line": 30,
           "doc": "",
           "keywords": [
             "name"
@@ -3932,10 +4066,25 @@
         {
           "name": "Generate",
           "kind": "method",
-          "line": 67,
+          "line": 71,
           "doc": "",
           "keywords": [
             "generate"
+          ]
+        },
+        {
+          "name": "GenerateStream",
+          "kind": "method",
+          "line": 76,
+          "doc": "GenerateStream streams when onChunk is given, and blocks when it is not.",
+          "keywords": [
+            "blocks",
+            "generate",
+            "generatestream",
+            "given",
+            "onchunk",
+            "stream",
+            "streams"
           ]
         }
       ]

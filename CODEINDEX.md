@@ -79,8 +79,8 @@ Package cli holds loom's verbs.
 **kw:** run · verb · command · model · trace · workspace · input · append · stdin · signal · interrupt · exit-code
 
 - `cmdRun` (func :23)
-- `parseIn` (func :145) — parseIn reads the repeatable --in name=value.
-- `parseCtx` (func :162) — parseCtx accepts a number or a k suffix: 32k is 32,768.
+- `parseIn` (func :146) — parseIn reads the repeatable --in name=value.
+- `parseCtx` (func :163) — parseCtx accepts a number or a k suffix: 32k is 32,768.
 
 ### `loom/internal/cli/tool.go`
 
@@ -189,13 +189,13 @@ Package config finds the loom root and reads the model profiles.
 - `ModelCall` (type :16) — ModelCall is one request from a step.
 - `RepairContext` (type :30) — RepairContext is what a repair adds: the attempt that failed and what the check said.
 - `Gateway` (type :40) — Gateway is the one way a step reaches a model: it settles which model and which settings, makes the context fit, spends the budget, and traces all of it.
-- `Defaults` (type :47) — Defaults are the settings a step inherits, most specific first.
-- `resolveModel` (method :60) — resolveModel settles which profile answers this call.
-- `Generate` (method :73) — Generate makes the call and returns the reply text.
-- `RoleTokensIn` (func :204) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
-- `looksCut` (func :220) — looksCut reports whether the server truncated the prompt before reading it.
-- `MaxSummaryChunks` (const :271) — MaxSummaryChunks bounds how much a summarize policy can cost.
-- `Summarize` (method :273)
+- `Defaults` (type :46) — Defaults are the settings a step inherits, most specific first.
+- `resolveModel` (method :59) — resolveModel settles which profile answers this call.
+- `Generate` (method :72) — Generate makes the call and returns the reply text.
+- `RoleTokensIn` (func :219) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
+- `looksCut` (func :235) — looksCut reports whether the server truncated the prompt before reading it.
+- `MaxSummaryChunks` (const :286) — MaxSummaryChunks bounds how much a summarize policy can cost.
+- `Summarize` (method :288)
 
 ### `loom/internal/engine/prompt.go`
 
@@ -302,29 +302,35 @@ Package config finds the loom root and reads the model profiles.
 
 - `Event` (type :17) — Event is one thing that happened.
 - `Sink` (type :27) — Sink is somewhere events go.
-- `Hub` (type :33) — Hub stamps events with a sequence number and a time, and fans them out.
-- `NewHub` (func :41)
-- `TraceScope` (type :57) — Scope is what a unit holds: it knows where it is, so callers do not pass it around.
-- `Root` (method :64) — Root returns the scope a run starts from.
-- `Enter` (method :67) — Enter nests into a called recipe: "triage/route > csharp".
-- `ForStep` (method :76) — ForStep names the step within the current recipe.
-- `Emit` (method :85) — Emit records one event.
-- `Scope` (method :92)
-- `JSONLSink` (type :96) — JSONLSink writes one event per line, flushed, so a run that is interrupted still leaves a readable file.
-- `NewJSONLSink` (func :101)
-- `Emit` (method :109)
-- `Close` (method :119)
-- `MemorySink` (type :122) — MemorySink keeps events for tests and for the totals.
-- `Emit` (method :127)
-- `Named` (method :134) — Named returns the events with this name.
-- `Verbosity` (type :147) — Verbosity is how much the console shows.
-- `Quiet` (const :150)
-- `Normal` (const :151)
-- `Verbose` (const :152)
-- `ConsoleSink` (type :156) — ConsoleSink writes progress to stderr, so `loom run ...
-- `Emit` (method :162)
-- `cutNote` (func :229)
-- `CleanTerminal` (func :261) — CleanTerminal makes control and bidi characters visible.
+- `Live` (type :35) — Hub stamps events with a sequence number and a time, and fans them out.
+- `Hub` (type :41)
+- `WithLive` (method :51) — WithLive attaches the writer streamed text goes to.
+- `NewHub` (func :53)
+- `TraceScope` (type :69) — Scope is what a unit holds: it knows where it is, so callers do not pass it around.
+- `Root` (method :76) — Root returns the scope a run starts from.
+- `Live` (method :79) — Live is where a unit sends streamed text, or nil when nothing is watching.
+- `Enter` (method :87) — Enter nests into a called recipe: "triage/route > csharp".
+- `ForStep` (method :96) — ForStep names the step within the current recipe.
+- `Emit` (method :105) — Emit records one event.
+- `Scope` (method :112)
+- `JSONLSink` (type :116) — JSONLSink writes one event per line, flushed, so a run that is interrupted still leaves a readable file.
+- `NewJSONLSink` (func :121)
+- `Emit` (method :129)
+- `Close` (method :139)
+- `MemorySink` (type :142) — MemorySink keeps events for tests and for the totals.
+- `Emit` (method :147)
+- `Named` (method :154) — Named returns the events with this name.
+- `Verbosity` (type :167) — Verbosity is how much the console shows.
+- `Quiet` (const :170)
+- `Normal` (const :171)
+- `Verbose` (const :172)
+- `ConsoleSink` (type :176) — ConsoleSink writes progress to stderr, so `loom run ...
+- `Thinking` (method :185) — Thinking streams a model's reasoning.
+- `Reply` (method :197) — Reply streams the answer itself, under --verbose only: the result is already printed once, and printing it twice makes a redirect look wrong.
+- `EndBlock` (method :208) — EndBlock closes a live block so the next step line starts on its own.
+- `Emit` (method :224)
+- `cutNote` (func :296)
+- `CleanTerminal` (func :328) — CleanTerminal makes control and bidi characters visible.
 
 ### `loom/internal/engine/values.go`
 
@@ -417,9 +423,10 @@ Package lint holds the static checks that run over recipes and tools before anyt
 
 **kw:** claude · anthropic · messages-api · client · system · max-tokens · tool-use · constrained · stop-reason
 
-- `Claude` (type :21) — Claude talks to the Anthropic Messages API.
-- `Name` (method :28)
-- `Generate` (method :77)
+- `Claude` (type :22) — Claude talks to the Anthropic Messages API.
+- `Name` (method :29)
+- `Generate` (method :80)
+- `GenerateStream` (method :85) — GenerateStream streams when onChunk is given, and blocks when it is not.
 
 ### `loom/internal/model/model.go`
 
@@ -431,18 +438,21 @@ Package model is the one way a step reaches a language model.
 - `Schema` (type :36) — Schema is a JSON Schema for a constrained reply.
 - `Reply` (type :43) — Reply is what came back.
 - `Truncated` (method :53) — Truncated reports whether the model stopped because it ran out of room rather than because it was done.
-- `Client` (type :59) — Client is a provider.
-- `Error` (type :65) — Error is a model call that failed, with enough to tell the operator what to do.
-- `Error` (method :71)
-- `ErrTruncated` (var :80) — ErrTruncated is returned when a reply stopped for lack of room.
+- `Chunk` (type :59) — Chunk is one piece of a streamed reply.
+- `Stream` (type :66) — Stream receives chunks as they arrive.
+- `Client` (type :74) — Client is a provider.
+- `Error` (type :81) — Error is a model call that failed, with enough to tell the operator what to do.
+- `Error` (method :87)
+- `ErrTruncated` (var :96) — ErrTruncated is returned when a reply stopped for lack of room.
 
 ### `loom/internal/model/openai.go`
 
 **kw:** openai · client · chat-completions · request · reply · schema · response-format · token · usage · truncate · ollama · openrouter
 
-- `OpenAI` (type :22) — OpenAI talks to any OpenAI-compatible chat-completions endpoint.
-- `Name` (method :29)
-- `Generate` (method :67)
+- `OpenAI` (type :23) — OpenAI talks to any OpenAI-compatible chat-completions endpoint.
+- `Name` (method :30)
+- `Generate` (method :71)
+- `GenerateStream` (method :76) — GenerateStream streams when onChunk is given, and blocks when it is not.
 
 ### `loom/internal/model/router.go`
 

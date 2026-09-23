@@ -30,13 +30,25 @@ type Sink interface {
 
 // Hub stamps events with a sequence number and a time, and fans them out. A sink that fails is
 // dropped rather than stopping the run: losing the trace is better than losing the work.
+// Live receives streamed text. Thinking is always shown; a reply only under --verbose, because a
+// recipe's result belongs on stdout once, not twice.
+type Live interface {
+	Thinking(scope, delta string)
+	Reply(scope, delta string)
+	EndBlock(scope string)
+}
+
 type Hub struct {
 	mu     sync.Mutex
 	seq    int
 	sinks  []Sink
+	live   Live
 	Now    func() time.Time
 	OnFail func(string)
 }
+
+// WithLive attaches the writer streamed text goes to.
+func (h *Hub) WithLive(l Live) *Hub { h.live = l; return h }
 
 func NewHub(sinks ...Sink) *Hub {
 	return &Hub{sinks: sinks, Now: time.Now}
@@ -62,6 +74,14 @@ type TraceScope struct {
 
 // Root returns the scope a run starts from.
 func (h *Hub) Root() TraceScope { return TraceScope{hub: h} }
+
+// Live is where a unit sends streamed text, or nil when nothing is watching.
+func (s TraceScope) Live() Live {
+	if s.hub == nil {
+		return nil
+	}
+	return s.hub.live
+}
 
 // Enter nests into a called recipe: "triage/route > csharp".
 func (s TraceScope) Enter(recipe string) TraceScope {
@@ -157,6 +177,48 @@ type ConsoleSink struct {
 	mu        sync.Mutex
 	W         io.Writer
 	Verbosity Verbosity
+	streaming bool // a live block is open, so the next event line needs a newline first
+}
+
+// Thinking streams a model's reasoning. It goes to stderr and never becomes output or context, so
+// `loom run ... > main.go` still captures only the code.
+func (s *ConsoleSink) Thinking(scope, delta string) {
+	if s.Verbosity == Quiet {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.open()
+	fmt.Fprint(s.W, CleanTerminal(delta))
+}
+
+// Reply streams the answer itself, under --verbose only: the result is already printed once, and
+// printing it twice makes a redirect look wrong.
+func (s *ConsoleSink) Reply(scope, delta string) {
+	if s.Verbosity < Verbose {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.open()
+	fmt.Fprint(s.W, CleanTerminal(delta))
+}
+
+// EndBlock closes a live block so the next step line starts on its own.
+func (s *ConsoleSink) EndBlock(scope string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.streaming {
+		fmt.Fprintln(s.W)
+		s.streaming = false
+	}
+}
+
+func (s *ConsoleSink) open() {
+	if !s.streaming {
+		fmt.Fprint(s.W, "      ")
+		s.streaming = true
+	}
 }
 
 func (s *ConsoleSink) Emit(e Event) {
@@ -168,6 +230,11 @@ func (s *ConsoleSink) Emit(e Event) {
 	line := renderEvent(e, s.Verbosity)
 	if line == "" {
 		return
+	}
+	// A line printed while text is streaming would land mid-word.
+	if s.streaming {
+		fmt.Fprintln(s.W)
+		s.streaming = false
 	}
 	fmt.Fprintln(s.W, line)
 }
