@@ -103,17 +103,18 @@ Package cli holds loom's verbs.
 **kw:** model · profile · config · json · openai · claude · apikey · apikeyenv · baseurl · numctx · openrouter · ollama · xdg
 
 - `Model` (type :20) — Model is one configured model profile.
-- `Key` (method :32) — Key resolves the usable secret: stored directly, else the named environment variable.
-- `KindOpenAI` (const :43)
-- `KindClaude` (const :44)
-- `DefaultNumCtx` (const :46)
-- `DefaultTimeout` (const :47)
-- `Models` (type :51) — Models is the configured set.
-- `Find` (method :57) — Find returns a profile by name.
-- `Names` (method :67) — Names lists the configured profile names.
-- `ModelsPath` (func :76) — ModelsPath returns where models.json is looked for, in order.
-- `LoadModels` (func :94) — LoadModels reads the first models.json that exists.
-- `check` (method :119) — check applies the defaults and refuses a profile that could not be used.
+- `Droppable` (var :36) — Droppable is what DropOptions may name: the sampling options a recipe can set per call.
+- `Key` (method :39) — Key resolves the usable secret: stored directly, else the named environment variable.
+- `KindOpenAI` (const :50)
+- `KindClaude` (const :51)
+- `DefaultNumCtx` (const :53)
+- `DefaultTimeout` (const :54)
+- `Models` (type :58) — Models is the configured set.
+- `Find` (method :64) — Find returns a profile by name.
+- `Names` (method :74) — Names lists the configured profile names.
+- `ModelsPath` (func :83) — ModelsPath returns where models.json is looked for, in order.
+- `LoadModels` (func :101) — LoadModels reads the first models.json that exists.
+- `check` (method :126) — check applies the defaults and refuses a profile that could not be used.
 
 ### `loom/internal/config/root.go`
 
@@ -192,10 +193,10 @@ Package config finds the loom root and reads the model profiles.
 - `Defaults` (type :46) — Defaults are the settings a step inherits, most specific first.
 - `resolveModel` (method :59) — resolveModel settles which profile answers this call.
 - `Generate` (method :72) — Generate makes the call and returns the reply text.
-- `RoleTokensIn` (func :219) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
-- `looksCut` (func :235) — looksCut reports whether the server truncated the prompt before reading it.
-- `MaxSummaryChunks` (const :286) — MaxSummaryChunks bounds how much a summarize policy can cost.
-- `Summarize` (method :288)
+- `RoleTokensIn` (func :222) — RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.
+- `looksCut` (func :238) — looksCut reports whether the server truncated the prompt before reading it.
+- `MaxSummaryChunks` (const :289) — MaxSummaryChunks bounds how much a summarize policy can cost.
+- `Summarize` (method :291)
 
 ### `loom/internal/engine/prompt.go`
 
@@ -250,12 +251,12 @@ Package config finds the loom root and reads the model profiles.
 - `BudgetError` (type :99) — BudgetError ends the whole run, whatever the nesting: it is not a step failure to be routed around.
 - `Error` (method :104)
 - `CountStep` (method :106)
-- `EnsureTokensLeft` (method :116) — EnsureTokensLeft is checked before a call, so a budget stops the call rather than reporting it after the tokens are already spent.
-- `AddTokens` (method :123)
-- `Tokens` (method :124)
-- `Steps` (method :125)
-- `NewRunID` (func :128) — NewRunID is a sortable id with enough randomness that two runs in the same second differ.
-- `Totals` (type :133) — Totals are what a run spent.
+- `EnsureTokensLeft` (method :117) — EnsureTokensLeft is checked before a call, so a budget stops the call rather than reporting it after the tokens are already spent.
+- `AddTokens` (method :124)
+- `Tokens` (method :125)
+- `Steps` (method :126)
+- `NewRunID` (func :129) — NewRunID is a sortable id with enough randomness that two runs in the same second differ.
+- `Totals` (type :134) — Totals are what a run spent.
 
 ### `loom/internal/engine/steps.go`
 
@@ -268,18 +269,18 @@ Package config finds the loom root and reads the model profiles.
 - `runGenerate` (func :76)
 - `buildOutput` (func :132) — buildOutput applies extract, and for a fills step parses and checks the JSON.
 - `runCheck` (func :174) — runCheck runs the step's check and, when it fails, repairs a bounded number of times.
-- `runCheckOnce` (func :240)
-- `runToolStep` (func :271)
-- `runToolProcess` (func :317) — runToolProcess runs a tool and folds its exports into the run's environment.
-- `runChoose` (func :349)
-- `runBranch` (func :435)
-- `runRecipeStep` (func :480)
-- `runForeach` (func :509)
-- `runExit` (func :591)
-- `resolveArgs` (func :604) — resolveArgs turns named bindings into string values.
-- `ExtractCodeBlock` (func :643) — ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.
-- `SplitItems` (func :667) — SplitItems turns a resolved value into canonical items.
-- `truncate` (func :716)
+- `runCheckOnce` (func :247)
+- `runToolStep` (func :278)
+- `runToolProcess` (func :324) — runToolProcess runs a tool and folds its exports into the run's environment.
+- `runChoose` (func :356)
+- `runBranch` (func :442)
+- `runRecipeStep` (func :487)
+- `runForeach` (func :516)
+- `runExit` (func :598)
+- `resolveArgs` (func :611) — resolveArgs turns named bindings into string values.
+- `ExtractCodeBlock` (func :650) — ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.
+- `SplitItems` (func :674) — SplitItems turns a resolved value into canonical items.
+- `truncate` (func :723)
 
 ### `loom/internal/engine/toolrun.go`
 
@@ -329,8 +330,8 @@ Package config finds the loom root and reads the model profiles.
 - `Reply` (method :197) — Reply streams the answer itself, under --verbose only: the result is already printed once, and printing it twice makes a redirect look wrong.
 - `EndBlock` (method :208) — EndBlock closes a live block so the next step line starts on its own.
 - `Emit` (method :224)
-- `cutNote` (func :296)
-- `CleanTerminal` (func :328) — CleanTerminal makes control and bidi characters visible.
+- `cutNote` (func :298)
+- `CleanTerminal` (func :330) — CleanTerminal makes control and bidi characters visible.
 
 ### `loom/internal/engine/values.go`
 
@@ -458,10 +459,12 @@ Package model is the one way a step reaches a language model.
 
 **kw:** router · profile · client · resolve · kind · default · window · key · openai · claude
 
-- `Clients` (type :15) — Clients resolves a profile name to a client and its window.
-- `Router` (type :24) — Router turns a configured profile into a client.
-- `For` (method :30) — For returns the client for a profile name, and the window that profile is configured with.
-- `Default` (method :59) — Default is the first configured profile, so a root with one model needs no model: line anywhere.
+- `Clients` (type :16) — Clients resolves a profile name to a client and its window.
+- `Router` (type :25) — Router turns a configured profile into a client.
+- `For` (method :31) — For returns the client for a profile name, and the window that profile is configured with.
+- `Generate` (method :84)
+- `GenerateStream` (method :88)
+- `Default` (method :93) — Default is the first configured profile, so a root with one model needs no model: line anywhere.
 
 ## loom/internal/pathx
 
@@ -577,25 +580,25 @@ Package recipes turns operator YAML into checked records.
 
 **kw:** recipe · model · limit · option · input · env · step · catalog · name · summary
 
-- `Limits` (type :7) — Limits bound a run.
-- `DefaultLimitSteps` (const :14)
-- `MaxLimitSteps` (const :15)
-- `DefaultLimitTokens` (const :16)
-- `MaxLimitTokens` (const :17)
-- `DefaultLimitSeconds` (const :18)
-- `MaxLimitSeconds` (const :19)
-- `DefaultLimits` (func :22)
-- `Options` (type :28) — Options are the model settings a recipe or step may set.
-- `Over` (method :36) — Over returns o layered on baseline: what o sets wins, and what it leaves unset is inherited.
-- `Input` (type :55) — Input is one value a recipe takes.
-- `Required` (method :62)
-- `NamedBinding` (type :66) — NamedBinding is one entry of an ordered mapping of bindings: a step's context, a tool's args, a call's inputs.
-- `Recipe` (type :73) — Recipe is one file in recipes/, checked.
-- `EnvEntry` (type :88) — EnvEntry is one name=value a recipe or step adds to the environment of every tool it runs.
-- `Find` (method :95) — Find returns the step with this id, and whether there is one.
-- `IndexOf` (method :105) — IndexOf returns the position of a step id, or -1.
-- `InputNames` (method :115) — InputNames returns the declared input names in order.
-- `HasInput` (method :124) — HasInput reports whether name is a declared input.
+- `Limits` (type :13) — Limits bound a run.
+- `DefaultLimitSteps` (const :20)
+- `MaxLimitSteps` (const :21)
+- `DefaultLimitTokens` (const :22)
+- `MaxLimitTokens` (const :23)
+- `DefaultLimitSeconds` (const :24)
+- `MaxLimitSeconds` (const :25)
+- `DefaultLimits` (func :28)
+- `Options` (type :34) — Options are the model settings a recipe or step may set.
+- `Over` (method :42) — Over returns o layered on baseline: what o sets wins, and what it leaves unset is inherited.
+- `Input` (type :61) — Input is one value a recipe takes.
+- `Required` (method :68)
+- `NamedBinding` (type :72) — NamedBinding is one entry of an ordered mapping of bindings: a step's context, a tool's args, a call's inputs.
+- `Recipe` (type :79) — Recipe is one file in recipes/, checked.
+- `EnvEntry` (type :94) — EnvEntry is one name=value a recipe or step adds to the environment of every tool it runs.
+- `Find` (method :101) — Find returns the step with this id, and whether there is one.
+- `IndexOf` (method :111) — IndexOf returns the position of a step id, or -1.
+- `InputNames` (method :121) — InputNames returns the declared input names in order.
+- `HasInput` (method :130) — HasInput reports whether name is a declared input.
 
 ### `loom/internal/recipes/reference.go`
 

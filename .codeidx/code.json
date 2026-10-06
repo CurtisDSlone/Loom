@@ -646,9 +646,24 @@
           ]
         },
         {
+          "name": "Droppable",
+          "kind": "var",
+          "line": 36,
+          "doc": "Droppable is what DropOptions may name: the sampling options a recipe can set per call.",
+          "keywords": [
+            "call",
+            "dropoptions",
+            "droppable",
+            "name",
+            "options",
+            "recipe",
+            "sampling"
+          ]
+        },
+        {
           "name": "Key",
           "kind": "method",
-          "line": 32,
+          "line": 39,
           "doc": "Key resolves the usable secret: stored directly, else the named environment variable.",
           "keywords": [
             "directly",
@@ -664,7 +679,7 @@
         {
           "name": "KindOpenAI",
           "kind": "const",
-          "line": 43,
+          "line": 50,
           "doc": "",
           "keywords": [
             "kind",
@@ -674,7 +689,7 @@
         {
           "name": "KindClaude",
           "kind": "const",
-          "line": 44,
+          "line": 51,
           "doc": "",
           "keywords": [
             "claude",
@@ -684,7 +699,7 @@
         {
           "name": "DefaultNumCtx",
           "kind": "const",
-          "line": 46,
+          "line": 53,
           "doc": "",
           "keywords": [
             "ctx",
@@ -695,7 +710,7 @@
         {
           "name": "DefaultTimeout",
           "kind": "const",
-          "line": 47,
+          "line": 54,
           "doc": "",
           "keywords": [
             "default",
@@ -705,7 +720,7 @@
         {
           "name": "Models",
           "kind": "type",
-          "line": 51,
+          "line": 58,
           "doc": "Models is the configured set.",
           "keywords": [
             "configured",
@@ -715,7 +730,7 @@
         {
           "name": "Find",
           "kind": "method",
-          "line": 57,
+          "line": 64,
           "doc": "Find returns a profile by name.",
           "keywords": [
             "find",
@@ -726,7 +741,7 @@
         {
           "name": "Names",
           "kind": "method",
-          "line": 67,
+          "line": 74,
           "doc": "Names lists the configured profile names.",
           "keywords": [
             "configured",
@@ -738,7 +753,7 @@
         {
           "name": "ModelsPath",
           "kind": "func",
-          "line": 76,
+          "line": 83,
           "doc": "ModelsPath returns where models.json is looked for, in order.",
           "keywords": [
             "json",
@@ -752,7 +767,7 @@
         {
           "name": "LoadModels",
           "kind": "func",
-          "line": 94,
+          "line": 101,
           "doc": "LoadModels reads the first models.json that exists.",
           "keywords": [
             "exists",
@@ -768,7 +783,7 @@
         {
           "name": "check",
           "kind": "method",
-          "line": 119,
+          "line": 126,
           "doc": "check applies the defaults and refuses a profile that could not be used.",
           "keywords": [
             "applies",
@@ -1549,7 +1564,7 @@
         {
           "name": "RoleTokensIn",
           "kind": "func",
-          "line": 219,
+          "line": 222,
           "doc": "RoleTokensIn returns the chat-template tokens present in text, each once, in a stable order.",
           "keywords": [
             "chat-template",
@@ -1565,7 +1580,7 @@
         {
           "name": "looksCut",
           "kind": "func",
-          "line": 235,
+          "line": 238,
           "doc": "looksCut reports whether the server truncated the prompt before reading it.",
           "keywords": [
             "alone",
@@ -1581,7 +1596,7 @@
         {
           "name": "MaxSummaryChunks",
           "kind": "const",
-          "line": 286,
+          "line": 289,
           "doc": "MaxSummaryChunks bounds how much a summarize policy can cost.",
           "keywords": [
             "big",
@@ -1597,7 +1612,7 @@
         {
           "name": "Summarize",
           "kind": "method",
-          "line": 288,
+          "line": 291,
           "doc": "",
           "keywords": [
             "summarize"
@@ -2128,23 +2143,23 @@
         {
           "name": "EnsureTokensLeft",
           "kind": "method",
-          "line": 116,
+          "line": 117,
           "doc": "EnsureTokensLeft is checked before a call, so a budget stops the call rather than reporting it after the tokens are already spent.",
           "keywords": [
             "after",
+            "alone",
             "already",
             "before",
+            "bounded",
             "budget",
             "call",
-            "checked",
-            "ensure",
             "tokens"
           ]
         },
         {
           "name": "AddTokens",
           "kind": "method",
-          "line": 123,
+          "line": 124,
           "doc": "",
           "keywords": [
             "add",
@@ -2154,7 +2169,7 @@
         {
           "name": "Tokens",
           "kind": "method",
-          "line": 124,
+          "line": 125,
           "doc": "",
           "keywords": [
             "tokens"
@@ -2163,7 +2178,7 @@
         {
           "name": "Steps",
           "kind": "method",
-          "line": 125,
+          "line": 126,
           "doc": "",
           "keywords": [
             "steps"
@@ -2172,7 +2187,7 @@
         {
           "name": "NewRunID",
           "kind": "func",
-          "line": 128,
+          "line": 129,
           "doc": "NewRunID is a sortable id with enough randomness that two runs in the same second differ.",
           "keywords": [
             "differ",
@@ -2188,7 +2203,7 @@
         {
           "name": "Totals",
           "kind": "type",
-          "line": 133,
+          "line": 134,
           "doc": "Totals are what a run spent.",
           "keywords": [
             "run",
@@ -2326,7 +2341,7 @@
         {
           "name": "runCheckOnce",
           "kind": "func",
-          "line": 240,
+          "line": 247,
           "doc": "",
           "keywords": [
             "check",
@@ -2336,7 +2351,7 @@
         {
           "name": "runToolStep",
           "kind": "func",
-          "line": 271,
+          "line": 278,
           "doc": "",
           "keywords": [
             "run",
@@ -2347,7 +2362,7 @@
         {
           "name": "runToolProcess",
           "kind": "func",
-          "line": 317,
+          "line": 324,
           "doc": "runToolProcess runs a tool and folds its exports into the run's environment.",
           "keywords": [
             "environment",
@@ -2363,7 +2378,7 @@
         {
           "name": "runChoose",
           "kind": "func",
-          "line": 349,
+          "line": 356,
           "doc": "",
           "keywords": [
             "choose",
@@ -2373,7 +2388,7 @@
         {
           "name": "runBranch",
           "kind": "func",
-          "line": 435,
+          "line": 442,
           "doc": "",
           "keywords": [
             "branch",
@@ -2383,7 +2398,7 @@
         {
           "name": "runRecipeStep",
           "kind": "func",
-          "line": 480,
+          "line": 487,
           "doc": "",
           "keywords": [
             "recipe",
@@ -2394,7 +2409,7 @@
         {
           "name": "runForeach",
           "kind": "func",
-          "line": 509,
+          "line": 516,
           "doc": "",
           "keywords": [
             "foreach",
@@ -2404,7 +2419,7 @@
         {
           "name": "runExit",
           "kind": "func",
-          "line": 591,
+          "line": 598,
           "doc": "",
           "keywords": [
             "exit",
@@ -2414,7 +2429,7 @@
         {
           "name": "resolveArgs",
           "kind": "func",
-          "line": 604,
+          "line": 611,
           "doc": "resolveArgs turns named bindings into string values.",
           "keywords": [
             "args",
@@ -2429,7 +2444,7 @@
         {
           "name": "ExtractCodeBlock",
           "kind": "func",
-          "line": 643,
+          "line": 650,
           "doc": "ExtractCodeBlock keeps the first fenced block, or the reply unchanged when there is none.",
           "keywords": [
             "block",
@@ -2445,7 +2460,7 @@
         {
           "name": "SplitItems",
           "kind": "func",
-          "line": 667,
+          "line": 674,
           "doc": "SplitItems turns a resolved value into canonical items.",
           "keywords": [
             "array",
@@ -2461,7 +2476,7 @@
         {
           "name": "truncate",
           "kind": "func",
-          "line": 716,
+          "line": 723,
           "doc": "",
           "keywords": [
             "truncate"
@@ -3011,7 +3026,7 @@
         {
           "name": "cutNote",
           "kind": "func",
-          "line": 296,
+          "line": 298,
           "doc": "",
           "keywords": [
             "cut",
@@ -3021,7 +3036,7 @@
         {
           "name": "CleanTerminal",
           "kind": "func",
-          "line": 328,
+          "line": 330,
           "doc": "CleanTerminal makes control and bidi characters visible.",
           "keywords": [
             "bidi",
@@ -4109,7 +4124,7 @@
         {
           "name": "Clients",
           "kind": "type",
-          "line": 15,
+          "line": 16,
           "doc": "Clients resolves a profile name to a client and its window.",
           "keywords": [
             "client",
@@ -4125,7 +4140,7 @@
         {
           "name": "Router",
           "kind": "type",
-          "line": 24,
+          "line": 25,
           "doc": "Router turns a configured profile into a client.",
           "keywords": [
             "client",
@@ -4141,7 +4156,7 @@
         {
           "name": "For",
           "kind": "method",
-          "line": 30,
+          "line": 31,
           "doc": "For returns the client for a profile name, and the window that profile is configured with.",
           "keywords": [
             "client",
@@ -4152,9 +4167,28 @@
           ]
         },
         {
+          "name": "Generate",
+          "kind": "method",
+          "line": 84,
+          "doc": "",
+          "keywords": [
+            "generate"
+          ]
+        },
+        {
+          "name": "GenerateStream",
+          "kind": "method",
+          "line": 88,
+          "doc": "",
+          "keywords": [
+            "generate",
+            "stream"
+          ]
+        },
+        {
           "name": "Default",
           "kind": "method",
-          "line": 59,
+          "line": 93,
           "doc": "Default is the first configured profile, so a root with one model needs no model: line anywhere.",
           "keywords": [
             "anywhere",
@@ -5140,23 +5174,23 @@
         {
           "name": "Limits",
           "kind": "type",
-          "line": 7,
+          "line": 13,
           "doc": "Limits bound a run.",
           "keywords": [
-            "asks",
-            "bound",
+            "adds",
             "cap",
-            "clamp",
             "default",
             "limits",
-            "never",
-            "quietly"
+            "model",
+            "recipe",
+            "tokens",
+            "total"
           ]
         },
         {
           "name": "DefaultLimitSteps",
           "kind": "const",
-          "line": 14,
+          "line": 20,
           "doc": "",
           "keywords": [
             "default",
@@ -5167,7 +5201,7 @@
         {
           "name": "MaxLimitSteps",
           "kind": "const",
-          "line": 15,
+          "line": 21,
           "doc": "",
           "keywords": [
             "limit",
@@ -5178,7 +5212,7 @@
         {
           "name": "DefaultLimitTokens",
           "kind": "const",
-          "line": 16,
+          "line": 22,
           "doc": "",
           "keywords": [
             "default",
@@ -5189,7 +5223,7 @@
         {
           "name": "MaxLimitTokens",
           "kind": "const",
-          "line": 17,
+          "line": 23,
           "doc": "",
           "keywords": [
             "limit",
@@ -5200,7 +5234,7 @@
         {
           "name": "DefaultLimitSeconds",
           "kind": "const",
-          "line": 18,
+          "line": 24,
           "doc": "",
           "keywords": [
             "default",
@@ -5211,7 +5245,7 @@
         {
           "name": "MaxLimitSeconds",
           "kind": "const",
-          "line": 19,
+          "line": 25,
           "doc": "",
           "keywords": [
             "limit",
@@ -5222,7 +5256,7 @@
         {
           "name": "DefaultLimits",
           "kind": "func",
-          "line": 22,
+          "line": 28,
           "doc": "",
           "keywords": [
             "default",
@@ -5232,7 +5266,7 @@
         {
           "name": "Options",
           "kind": "type",
-          "line": 28,
+          "line": 34,
           "doc": "Options are the model settings a recipe or step may set.",
           "keywords": [
             "erasing",
@@ -5248,7 +5282,7 @@
         {
           "name": "Over",
           "kind": "method",
-          "line": 36,
+          "line": 42,
           "doc": "Over returns o layered on baseline: what o sets wins, and what it leaves unset is inherited.",
           "keywords": [
             "baseline",
@@ -5262,7 +5296,7 @@
         {
           "name": "Input",
           "kind": "type",
-          "line": 55,
+          "line": 61,
           "doc": "Input is one value a recipe takes.",
           "keywords": [
             "default",
@@ -5278,7 +5312,7 @@
         {
           "name": "Required",
           "kind": "method",
-          "line": 62,
+          "line": 68,
           "doc": "",
           "keywords": [
             "required"
@@ -5287,7 +5321,7 @@
         {
           "name": "NamedBinding",
           "kind": "type",
-          "line": 66,
+          "line": 72,
           "doc": "NamedBinding is one entry of an ordered mapping of bindings: a step's context, a tool's args, a call's inputs.",
           "keywords": [
             "args",
@@ -5303,7 +5337,7 @@
         {
           "name": "Recipe",
           "kind": "type",
-          "line": 73,
+          "line": 79,
           "doc": "Recipe is one file in recipes/, checked.",
           "keywords": [
             "checked",
@@ -5315,7 +5349,7 @@
         {
           "name": "EnvEntry",
           "kind": "type",
-          "line": 88,
+          "line": 94,
           "doc": "EnvEntry is one name=value a recipe or step adds to the environment of every tool it runs.",
           "keywords": [
             "adds",
@@ -5331,7 +5365,7 @@
         {
           "name": "Find",
           "kind": "method",
-          "line": 95,
+          "line": 101,
           "doc": "Find returns the step with this id, and whether there is one.",
           "keywords": [
             "find",
@@ -5342,7 +5376,7 @@
         {
           "name": "IndexOf",
           "kind": "method",
-          "line": 105,
+          "line": 111,
           "doc": "IndexOf returns the position of a step id, or -1.",
           "keywords": [
             "index",
@@ -5354,7 +5388,7 @@
         {
           "name": "InputNames",
           "kind": "method",
-          "line": 115,
+          "line": 121,
           "doc": "InputNames returns the declared input names in order.",
           "keywords": [
             "declared",
@@ -5367,7 +5401,7 @@
         {
           "name": "HasInput",
           "kind": "method",
-          "line": 124,
+          "line": 130,
           "doc": "HasInput reports whether name is a declared input.",
           "keywords": [
             "declared",

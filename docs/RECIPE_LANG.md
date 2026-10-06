@@ -62,11 +62,17 @@ would change what a run does without saying so.
 | Limit | Default | Cap |
 |---|---|---|
 | `steps` | 50 | 200 |
-| `tokens` | 200,000 | 10,000,000 |
+| `tokens` | none | none |
 | `seconds` | 1,800 | 86,400 |
 
 Over the cap is an error, never a clamp. A recipe that asks for more than it can have should say so
 rather than quietly do less.
+
+`tokens` is a run-wide total, and by default there isn't one. Every call is already held to the
+model's window by the fit stage, so a total would only let a long batch of small calls die part-way
+through. Set `limits.tokens` when you want a spend guard, such as on a paid model: the total covers
+every call in the run, child recipes and `foreach` items included, and the call that would start
+past it is refused before it is sent.
 
 ### Inputs
 
@@ -132,6 +138,8 @@ check:
 The check runs the tool over the attempt. On failure the model is given the attempt and the check's
 output and asked again, up to `attempts` times. A step that never passes **keeps its last attempt**,
 so `on_fail` can carry it to an exit.
+A repair that returns the attempt unchanged ends the repairs there: the check would only say the
+same thing again.
 
 ### `tool` — run a declared tool
 

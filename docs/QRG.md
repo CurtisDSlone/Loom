@@ -93,7 +93,7 @@ limits: {steps: 50, tokens: 200000, seconds: 1800}
 steps: [...]          # at least one
 ```
 
-Limits: `steps` 50/cap 200 · `tokens` 200,000/cap 10,000,000 · `seconds` 1,800/cap 86,400. Over the
+Limits: `steps` 50/cap 200 · `tokens` none by default, no cap (opt-in run-wide total) · `seconds` 1,800/cap 86,400. Over the
 cap is an error, never a clamp.
 
 ### How inputs are filled
@@ -229,6 +229,8 @@ A tool exports a value for later tools by appending `NAME=value` to `$LOOM_ENV`.
 
 `kind` is `openai` (any OpenAI-compatible endpoint) or `claude`. Key from `apiKey` or `apiKeyEnv`.
 The first profile is the default. `numCtx` is what the fit stage sizes against.
+`dropOptions` (`temperature`, `num_predict`, `think`) names options the model refuses; they are left
+out of its requests, so a recipe that sets them still runs on that profile.
 
 ## Lint rules
 
@@ -244,7 +246,7 @@ The first profile is the default. `numCtx` is what the fit stage sizes against.
 `run.started` `run.finished` `run.crashed` · `recipe.entered` `recipe.exited` ·
 `step.started` `step.finished` · `context.bound` `find.ranked` · `fit.planned` `fit.summarized` ·
 `prompt.assembled` `reply.checked` · `model.called` `model.replied` `model.warning`
-`model.thinking` · `check.result` `repair.started` · `choice.made` `branch.taken` ·
+`model.thinking` · `check.result` `repair.started` `repair.repeated` · `choice.made` `branch.taken` ·
 `foreach.item` `foreach.items` · `tool.ran` `env.exported` · `engine.notice`
 
 `loom stats` sections: step table · `checks` · `retrieval` · `choices` · `foreach` · `tools` ·
