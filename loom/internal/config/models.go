@@ -26,7 +26,14 @@ type Model struct {
 	APIKeyEnv string `json:"apiKeyEnv,omitempty"`
 	NumCtx    int    `json:"numCtx,omitempty"`
 	Timeout   int    `json:"timeoutSeconds,omitempty"`
+
+	// DropOptions names recipe options this model refuses (some hosted models reject temperature
+	// outright). They are left out of its requests, so one recipe runs on any profile unchanged.
+	DropOptions []string `json:"dropOptions,omitempty"`
 }
+
+// Droppable is what DropOptions may name: the sampling options a recipe can set per call.
+var Droppable = map[string]bool{"temperature": true, "num_predict": true, "think": true}
 
 // Key resolves the usable secret: stored directly, else the named environment variable.
 func (m Model) Key(getenv func(string) string) string {
@@ -135,6 +142,11 @@ func (m *Models) check() error {
 		}
 		if p.ModelID == "" {
 			return fmt.Errorf("model %q: a model id is required", p.Name)
+		}
+		for _, o := range p.DropOptions {
+			if !Droppable[o] {
+				return fmt.Errorf("model %q: dropOptions can name temperature, num_predict or think, not %q", p.Name, o)
+			}
 		}
 		if p.Kind == KindOpenAI && p.BaseURL == "" {
 			return fmt.Errorf("model %q: an openai profile needs a baseUrl", p.Name)

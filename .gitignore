@@ -15,3 +15,6 @@ scratch/
 
 # models.json IS tracked: it names apiKeyEnv, so it carries no secret and serves as the worked
 # example. A local override that carries an apiKey outright goes in scratch/ or ~/.config/loom/.
+
+# Pinned third-party toolchains (tools/psx/toolchain.lock says what), installed by their tools.
+toolchain/

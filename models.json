@@ -25,5 +25,24 @@
     "apiKeyEnv": "OPENROUTER_API_KEY",
     "numCtx": 200000,
     "timeoutSeconds": 300
+  },
+  {
+    "name": "local",
+    "kind": "openai",
+    "baseUrl": "http://172.18.160.1:11434/v1",
+    "model": "qwen3-coder-16k",
+    "numCtx": 14336,
+    "timeoutSeconds": 600
+  },
+  {
+    "name": "claude",
+    "kind": "claude",
+    "model": "claude-opus-5-5",
+    "apiKeyEnv": "ANTHROPIC_API_KEY",
+    "numCtx": 16384,
+    "timeoutSeconds": 300,
+    "dropOptions": [
+      "temperature"
+    ]
   }
 ]

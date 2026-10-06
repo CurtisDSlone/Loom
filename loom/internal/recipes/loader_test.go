@@ -101,6 +101,18 @@ func TestLimitsErrorOverCap(t *testing.T) {
 	}
 }
 
+// limits.tokens has no default total and no cap: an explicit total of any size loads as written.
+func TestTokenLimitDefaultsToNoneAndHasNoCap(t *testing.T) {
+	r, ps := load(t, "a", "recipe: a\nsummary: s\nsteps:\n  - {id: x, kind: exit}\n")
+	if ps.HasError() || r.Limits.Tokens != 0 {
+		t.Fatalf("default tokens = %d, problems = %v", r.Limits.Tokens, ps)
+	}
+	r, ps = load(t, "a", "recipe: a\nsummary: s\nlimits: {tokens: 50000000}\nsteps:\n  - {id: x, kind: exit}\n")
+	if ps.HasError() || r.Limits.Tokens != 50_000_000 {
+		t.Fatalf("explicit tokens = %d, problems = %v", r.Limits.Tokens, ps)
+	}
+}
+
 func TestReservedAndDuplicateNames(t *testing.T) {
 	cases := []struct{ name, text string }{
 		{"step id input", "recipe: a\nsummary: s\nsteps:\n  - {id: input, kind: exit}\n"},

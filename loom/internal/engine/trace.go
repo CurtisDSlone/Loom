@@ -265,6 +265,8 @@ func renderEvent(e Event, v Verbosity) string {
 		return fmt.Sprintf("%s    check %s: %s", indent, str(f["tool"]), status)
 	case "repair.started":
 		return fmt.Sprintf("%s    repair %v of %v", indent, f["attempt"], f["of"])
+	case "repair.repeated":
+		return fmt.Sprintf("%s    repair %v repeated the attempt: stopped", indent, f["attempt"])
 	case "tool.ran":
 		return fmt.Sprintf("%s    tool %s: exit %v in %vms", indent, str(f["tool"]), f["exit"], f["ms"])
 	case "choice.made":

@@ -2,8 +2,14 @@ package recipes
 
 // file-kw: recipe model limit option input env step catalog name summary
 
-// Limits bound a run. Each has a default and a cap; over the cap is an error, never a clamp,
-// because a recipe that asks for more than it can have should say so rather than quietly do less.
+// Limits bound a run. Steps and seconds have a default and a cap; over the cap is an error, never a
+// clamp, because a recipe that asks for more than it can have should say so rather than quietly do
+// less.
+//
+// Tokens is different: 0, the default, means no run-wide total. Every call is already held to the
+// model's window by the fit stage, so a total only adds a way for a long batch of small calls to die
+// part-way through. A recipe that sets limits.tokens gets that total enforced, with no cap - a spend
+// guard for a paid model.
 type Limits struct {
 	Steps   int
 	Tokens  int
@@ -13,8 +19,8 @@ type Limits struct {
 const (
 	DefaultLimitSteps   = 50
 	MaxLimitSteps       = 200
-	DefaultLimitTokens  = 200_000
-	MaxLimitTokens      = 10_000_000
+	DefaultLimitTokens  = 0 // no run-wide total
+	MaxLimitTokens      = 0 // no cap on an explicit total
 	DefaultLimitSeconds = 1800
 	MaxLimitSeconds     = 86_400
 )

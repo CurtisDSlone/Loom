@@ -233,6 +233,13 @@ func runCheck(ctx context.Context, s *recipes.GenerateStep, instruction string,
 		if err != nil {
 			return StepResult{Failed: true, Output: out, Message: fmt.Sprintf("repair: %v", err)}, nil
 		}
+		// The same attempt again would get the same verdict: the model has nothing new, so the
+		// remaining repairs are not spent on it.
+		if next.Text == out.Text {
+			env.Trace.Emit("repair.repeated", map[string]any{"attempt": attempt + 1})
+			return StepResult{Failed: true, Output: out,
+				Message: fmt.Sprintf("check %s failed: the repair repeated the attempt: %s", chk.Tool, firstLineOf(res.Output()))}, nil
+		}
 		out = next
 	}
 }

@@ -268,6 +268,30 @@ steps:
 	}
 }
 
+// A repair that returns the same attempt stops repairing: the check would say the same again.
+func TestRepeatedRepairStops(t *testing.T) {
+	client := &scriptedClient{replies: []string{"bad", "bad", "good"}}
+	f := newFixture(t, client, map[string]string{
+		"tools/check.sh":   "#!/bin/sh\nread line\n[ \"$line\" = good ] && exit 0\necho 'not good'\nexit 1\n",
+		"tools/tools.yaml": "tools:\n  - {name: checker, description: Checks., script: tools/check.sh, stdin: true}\n",
+		"recipes/a.yaml": `
+recipe: a
+summary: s
+steps:
+  - {id: code, kind: generate, instruction: i, check: {tool: checker, stdin: code, repair: {attempts: 3}}, on_fail: failed}
+  - {id: done, kind: exit, output: code}
+  - {id: failed, kind: exit, status: failure, message: nope}
+`,
+	})
+	res := f.run(t, "a")
+	if res.Status != recipes.ExitFailure {
+		t.Fatalf("status = %v, want failure: the third reply should never be asked for", res.Status)
+	}
+	if res.Totals.Repairs != 1 || len(f.sink.Named("repair.repeated")) != 1 {
+		t.Errorf("repairs = %d, repeated events = %d; want 1 and 1", res.Totals.Repairs, len(f.sink.Named("repair.repeated")))
+	}
+}
+
 func TestChooseRoutes(t *testing.T) {
 	client := &scriptedClient{replies: []string{`{"reason":"it is code","choice":"code"}`}}
 	f := newFixture(t, client, map[string]string{
@@ -403,6 +427,21 @@ steps:
 	res := f.run(t, "a")
 	if res.Status != recipes.ExitFailure || !strings.Contains(res.Message, "budget: steps") {
 		t.Errorf("status = %v message = %q", res.Status, res.Message)
+	}
+}
+
+// With no limits.tokens there is no run-wide total: however much a long batch of calls adds up to,
+// the next call is still allowed, because each call is bounded by its own window.
+func TestNoTokenLimitMeansNoRunWideTotal(t *testing.T) {
+	b := NewBudget(recipes.DefaultLimits())
+	b.AddTokens(1 << 40)
+	if err := b.EnsureTokensLeft(); err != nil {
+		t.Errorf("default limits refused a call after %d tokens: %v", b.Tokens(), err)
+	}
+	b = NewBudget(recipes.Limits{Steps: 1, Tokens: 100, Seconds: 1})
+	b.AddTokens(100)
+	if err := b.EnsureTokensLeft(); err == nil {
+		t.Error("an explicit limits.tokens of 100 allowed a call after 100 tokens")
 	}
 }
 

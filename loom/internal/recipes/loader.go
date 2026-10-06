@@ -685,7 +685,7 @@ func parseLimits(n *yamlx.Node, file string, ps *Problems) Limits {
 }
 
 // limitValue reports over-cap as a problem rather than clamping, so a recipe never quietly runs
-// with a smaller budget than it asked for.
+// with a smaller budget than it asked for. A cap of 0 means the limit has none.
 func limitValue(n *yamlx.Node, cap int, file, label string, ps *Problems) (int, bool) {
 	text, ok := scalarText(n, file, label, ps)
 	if !ok {
@@ -700,7 +700,7 @@ func limitValue(n *yamlx.Node, cap int, file, label string, ps *Problems) (int, 
 		ps.Errorf(file, n.Line, "%s: %d is not a positive number", label, num)
 		return 0, false
 	}
-	if num > cap {
+	if cap > 0 && num > cap {
 		ps.Errorf(file, n.Line, "%s: %d is over the cap of %d", label, num, cap)
 		return 0, false
 	}

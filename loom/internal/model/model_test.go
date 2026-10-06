@@ -366,3 +366,13 @@ func TestClaudeStream(t *testing.T) {
 		t.Errorf("usage = %d/%d", r.PromptTokens, r.ReplyTokens)
 	}
 }
+
+// A profile's dropOptions keep refused options out of the request, whatever the recipe set.
+func TestDropOptionsStripsRequest(t *testing.T) {
+	temp, n := 0.2, 100
+	d := dropping{drop: []string{"temperature"}}
+	got := d.strip(Request{Temperature: &temp, NumPredict: &n})
+	if got.Temperature != nil || got.NumPredict == nil {
+		t.Errorf("temperature should be dropped and num_predict kept: %+v", got)
+	}
+}

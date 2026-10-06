@@ -112,9 +112,10 @@ func (b *Budget) CountStep() error {
 }
 
 // EnsureTokensLeft is checked before a call, so a budget stops the call rather than reporting it
-// after the tokens are already spent.
+// after the tokens are already spent. A limit of 0 is no run-wide total: each call is bounded by
+// its window alone.
 func (b *Budget) EnsureTokensLeft() error {
-	if b.tokens >= b.limits.Tokens {
+	if b.limits.Tokens > 0 && b.tokens >= b.limits.Tokens {
 		return &BudgetError{"tokens", fmt.Sprintf("%d tokens used of %d", b.tokens, b.limits.Tokens)}
 	}
 	return nil

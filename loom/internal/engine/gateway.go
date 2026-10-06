@@ -198,6 +198,9 @@ func (g *Gateway) Generate(ctx context.Context, call ModelCall) (string, error) 
 		"promptCut": looksCut(prompt.Tokens(), reply.PromptTokens, window),
 		"replyCut":  reply.Truncated(),
 		"purpose":   purposeOf(call),
+		// The reply itself, beside the prompt that prompt.assembled records: a run's trace is its
+		// receipt, and what the model said is the part that cannot be recomputed.
+		"text": reply.Text,
 	})
 	return reply.Text, nil
 }

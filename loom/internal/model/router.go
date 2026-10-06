@@ -3,6 +3,7 @@ package model
 // file-kw: router profile client resolve kind default window key openai claude
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"time"
@@ -42,17 +43,50 @@ func (r Router) For(name string) (Client, int, error) {
 	key := p.Key(getenv)
 	httpClient := &http.Client{Timeout: time.Duration(p.Timeout) * time.Second}
 
+	var c Client
 	switch p.Kind {
 	case config.KindOpenAI:
-		return OpenAI{BaseURL: p.BaseURL, APIKey: key, Model: p.ModelID, HTTP: httpClient}, p.NumCtx, nil
+		c = OpenAI{BaseURL: p.BaseURL, APIKey: key, Model: p.ModelID, HTTP: httpClient}
 	case config.KindClaude:
 		if key == "" {
 			return nil, 0, fmt.Errorf("model %q: no API key; set %s or apiKey", p.Name, p.APIKeyEnv)
 		}
-		return Claude{BaseURL: p.BaseURL, APIKey: key, Model: p.ModelID, HTTP: httpClient}, p.NumCtx, nil
+		c = Claude{BaseURL: p.BaseURL, APIKey: key, Model: p.ModelID, HTTP: httpClient}
 	default:
 		return nil, 0, fmt.Errorf("model %q: unknown kind %q", p.Name, p.Kind)
 	}
+	if len(p.DropOptions) > 0 {
+		c = dropping{Client: c, drop: p.DropOptions}
+	}
+	return c, p.NumCtx, nil
+}
+
+// dropping leaves out the options a profile says its model refuses.
+type dropping struct {
+	Client
+	drop []string
+}
+
+func (d dropping) strip(req Request) Request {
+	for _, o := range d.drop {
+		switch o {
+		case "temperature":
+			req.Temperature = nil
+		case "num_predict":
+			req.NumPredict = nil
+		case "think":
+			req.Think = nil
+		}
+	}
+	return req
+}
+
+func (d dropping) Generate(ctx context.Context, req Request) (Reply, error) {
+	return d.Client.Generate(ctx, d.strip(req))
+}
+
+func (d dropping) GenerateStream(ctx context.Context, req Request, onChunk Stream) (Reply, error) {
+	return d.Client.GenerateStream(ctx, d.strip(req), onChunk)
 }
 
 // Default is the first configured profile, so a root with one model needs no model: line anywhere.
